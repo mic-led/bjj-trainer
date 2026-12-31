@@ -1,6 +1,7 @@
 // Single leg
 module.exports={
  rig:{
+   physics:.65,
    spine:[
      [[-2,2,0],[-3,-2,0]],
      [[0,1,0],[-2,0,0]],
