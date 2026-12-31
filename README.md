@@ -19,7 +19,7 @@ Always name the moves you changed (`node build.js b21,b1`). The others stay as t
 
 ## Who is doing what
 
-**Still to animate:** b3 elbow-knee escape, b5 underhook escape, b6 half guard sweep, b7 knee shield, b8 scissor sweep. Make a new file in `animation-source/moves/` for each. Only touch those five files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
+**Still to animate:** b3 elbow-knee escape, b5 underhook escape, b6 half guard sweep, b7 knee shield, b8 scissor sweep. Make a new file in `animation-source/moves/` for each. For move-only work, only touch your move files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
 
 **Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break.
 
@@ -48,6 +48,27 @@ Each file exports `steps`, a list of `{pose, depth, grips}`, plus `glow`. `pose`
 
 Optional: `pin: 0` keeps you flat where you are placed, and `pin: 1` does that for the partner. Use it when grips lift the bottom person off the mat. `warm: true` helps when the first pose comes out tangled.
 
+## Articulation and validation
+
+Run these commands from `animation-source` after installing dependencies.
+
+    node test.js
+    node validate.js
+    node validate.js b4 --strict
+    node validate.js --json > report.json
+
+The validator reads the saved playback data without rebuilding it. It samples each interval at tenths of a frame. JSON gives the frame and body part for each peak. Distances use model units, speed uses model units per second at the player’s eased timing, and overbend uses degrees. A blank table entry means no positive peak was recorded or no matching constraint was declared.
+
+- `overlap`, `self` and `floor` measure capsule penetration. Self contacts use the solver’s reduced radii.
+- `contactGap` checks highlighted contacts at stops and shared contacts in between. `gripError` checks authored attachment targets at stops and uninterrupted identical grips between them.
+- `stretch` measures absolute segment length error. `overbend` checks elbows and knees against the model's flexion limits.
+- `slide` and `lift` track declared supports. For older moves, unchanged ankle targets close to the mat are treated as intended plants.
+- `unsupported` estimates clearance above the mat or partner. `jump` and `speed` measure the largest point displacement and estimated speed. Review fast movements and intentional releases visually.
+
+The optional `rig` field in `moves/b4.js` enables refinement. Supply one pair of local XYZ angle triples per written stop in `rig.spine`, in degrees for you and partner. The upper body pivots 23 units above the pelvis. `rig.plants` entries specify athlete 0 or 1, point, first stop and last stop inclusive, numbered from 1. The solver follows compatible grips, settles weight toward supporting contacts and limits elbow and knee flexion. The support model is quasi-static. It cannot predict forces or determine technique correctness.
+
+Builds require explicit move IDs. Articulated moves must pass the tolerances in `validate.js` before the generated file is written. Use `--strict` for a nonzero exit on out-of-tolerance diagnostics. These are regression checks, not medical joint limits or a guarantee of zero clipping. Older moves retain their original packed format.
+
 ## Accuracy rules
 
 - Seatbelt: one arm over the shoulder, one under the armpit, hands clasped.
@@ -61,7 +82,7 @@ Optional: `pin: 0` keeps you flat where you are placed, and `pin: 1` does that f
 ## Known issues
 
 - Back escape: the shoulders do not fully reach the mat on step 3.
-- Torsos do not bend, and hands have no fingers.
+- Only b4 has an articulated waist. Hands have no fingers.
 
 ## Saving
 

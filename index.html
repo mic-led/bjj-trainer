@@ -178,7 +178,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     const trunk=new T.Group();g.add(trunk);
     // local axes: x = their right, y = head, z = their back
     add(new T.SphereGeometry(1,24,16),M.gi,[0,3,0],[15.5,12,11.5]);
-    add(new T.CylinderGeometry(15.5,13.5,34,24),M.gi,[0,23,0],[1,1,.72]);
+    const waist=add(new T.CylinderGeometry(15.5,13.5,34,24),M.gi,[0,23,0],[1,1,.72]);
     add(new T.SphereGeometry(1,24,16),M.gi,[0,42,0],[18,14,11.5]);
     add(new T.TorusGeometry(14.8,2.1,8,28).rotateX(Math.PI/2),M.bt,[0,11,0],[1,1,.72]);
     add(new T.BoxGeometry(6,5,4),M.bt,[0,11,-11.4]);
@@ -193,20 +193,40 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     const all=[...Object.values(M)],own=(list)=>{const c={};for(const o of list){const k=o.material.uuid;o.material=c[k]||(c[k]=o.material.clone());if(!all.includes(o.material))all.push(o.material)}return Object.values(c)};
     const kids=trunk.children,at=(lo,hi)=>kids.filter(o=>o.position.y>=lo&&o.position.y<hi),part={W:own(at(-5,20)),C:own(at(20,50)),N:own(at(50,65)),H:own(at(65,99))};
     ['Ru','Lu','Rt','Lt'].forEach((n,i)=>{const L=R[i];part[n]=own([L.u,L.t]);part[n[0]+(i>1?'s':'f')]=own([L.l,L.j,L.c]);part[n[0]+(i>1?'k':'h')]=own([L.e])});
-    return {g,trunk,R,all,part}};
+    // Keep the pelvis and belt on the root. The upper gi and head pivot
+    // together, and the waist cylinder bridges their two orientations.
+    const upper=new T.Group();
+    upper.position.y=23;
+    for(const mesh of [...kids]) if(mesh.position.y>23){
+      upper.add(mesh);
+      mesh.position.y-=23;
+    }
+    trunk.add(upper);
+    return {g,trunk,upper,waist,R,all,part}};
   const you=body(0x1746c4,0x0a2566,0x3a2618),them=body(0xc01020,0x5c0610,0x17171a);
   const lay=(o,a,b)=>{const d=b.clone().sub(a),n=d.length()||1;o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,n,1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(n))};
   const setLimb=(L,a,k,e,s,pole)=>{const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
     L.t.position.copy(a);lay(L.u,a,k);lay(L.l,k,e);L.j.position.copy(k);const w=e.clone().sub(k).normalize();lay(L.c,e.clone().addScaledVector(w,-4),e);
     if(L.leg){const toe=p.clone().addScaledVector(w,-p.dot(w)).normalize();if(L.hook){const d=L.hook.clone();d.addScaledVector(w,-d.dot(w)).normalize();toe.lerp(d,L.hk).normalize()}if(e.y<14&&toe.y<-.2){toe.y=-.05;toe.normalize()}L.e.position.copy(e).addScaledVector(toe,5);L.e.scale.set(4.6,4.4,10);L.e.quaternion.setFromUnitVectors(V(0,0,1),toe)}else L.e.position.copy(e).addScaledVector(w,3)};
   const place=(b,p)=>{const hk=p.s>2.5?Math.min(1,(p.s-1.4)/10):0,sp=p.s>2.5?1.4:p.s;b.R.forEach(L=>{L.hk=hk;L.hook=hk?V(0,-1,-.35).applyQuaternion(p.q):null});const q=p.q,h=p.v[0],rt=V(1,0,0).applyQuaternion(q),at=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(h);b.trunk.position.copy(h);b.trunk.quaternion.copy(q);
-    [1,-1].forEach((k,i)=>{setLimb(b.R[i],p.v[9+i],p.v[1+i],p.v[5+i],0,u=>rt.clone().cross(u).negate().addScaledVector(rt,k*.55).add(V(0,-.25,0)));
-      setLimb(b.R[2+i],at(k*8.5,0,0),p.v[3+i],p.v[7+i],0,u=>rt.clone().cross(u).addScaledVector(rt,k*sp))});b.head=at(0,73,0)};
+    const bend=b.upper.quaternion;
+    if(p.spine) bend.copy(p.spine); else bend.identity();
+    const top=V(0,17,0).applyQuaternion(bend),bottom=V(0,-17,0);
+    b.waist.position.copy(top).lerp(bottom,.5).addScaledVector(UP,23);
+    const axis=top.sub(bottom);
+    b.waist.scale.y=axis.length()/34;
+    b.waist.quaternion.identity().slerp(bend,.5);
+    const upperRight=V(1,0,0).applyQuaternion(bend).applyQuaternion(q);
+    [1,-1].forEach((k,i)=>{setLimb(b.R[i],p.v[9+i],p.v[1+i],p.v[5+i],0,u=>upperRight.clone().cross(u).negate().addScaledVector(upperRight,k*.55).add(V(0,-.25,0)));
+      setLimb(b.R[2+i],at(k*8.5,0,0),p.v[3+i],p.v[7+i],0,u=>rt.clone().cross(u).addScaledVector(rt,k*sp))});b.head=V(0,50,0).applyQuaternion(bend).addScaledVector(UP,23).applyQuaternion(q).add(h)};
   // unpack a move: per body 11 points (hip, 2 elbows, 2 knees, 2 hands, 2 feet, 2 shoulders), a rotation and the knee spread
   const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id],b=Uint8Array.from(atob(m.d),c=>c.charCodeAt(0)),n=new Int16Array(b.buffer),F=[];
     for(let i=0;i<n.length;i+=76)F.push([0,38].map(o=>{const a=n.subarray(i+o,i+o+38);return {v:Array.from({length:11},(_,k)=>V(a[k*3]/40,a[k*3+1]/40,a[k*3+2]/40)),q:new T.Quaternion(a[33],a[34],a[35],a[36]).normalize(),s:a[37]/1000}}));
+    if(m.spine) F.forEach((pair,k)=>pair.forEach((p,j)=>{
+      p.spine=new T.Quaternion().fromArray(m.spine,8*k+4*j).normalize();
+    }));
     return {F,at:m.i,c:m.c}})());
-  const mix=(a,b,e)=>({v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
+  const mix=(a,b,e)=>({spine:a.spine?.clone().slerp(b.spine,e),v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
   // contact glow
   const dot=document.createElement('canvas');dot.width=dot.height=128;{const c=dot.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.22,'rgba(255,226,60,.95)');g.addColorStop(.5,'rgba(255,190,0,.38)');g.addColorStop(1,'rgba(255,180,0,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}
   const tex=new T.CanvasTexture(dot),halos=[0,1,2,3].map(()=>{const h=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,opacity:0,depthTest:false,depthWrite:false}));h.renderOrder=9;h.visible=false;sc.add(h);return h});
@@ -245,7 +265,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   return W={open(b){if(box===b)return;box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
       box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol')?.children||[];
       const still=b.dataset.still?.split(':');swap=still?.[2]==='1';once='once' in b.dataset;mv=load(still?still[0]:b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);if(still){S=[S[+still[1]]||S[S.length-1]];cons=[[]]}
-      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,85,0).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
+      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
     play(d){if(d){run=false;stepTo(cur+d)}else{run=!run;if(run&&once&&cur>=fin())stepTo(0);t0=performance.now()-(run?1100:0);mark()}},
     cam(v){const a=v==='top'?[0,1.5]:[0,.12];az=Math.atan2(Math.sin(az),Math.cos(az));goal=a;if(calm.matches){[az,el]=a;goal=null;dirty=true}},
     fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]').setAttribute('aria-pressed',on);dirty=true}}};
