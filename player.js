@@ -241,7 +241,14 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     if(lock)e=e.clone().lerp(lock.at,lock.on);
     const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
     L.t.position.copy(a);lay(L.u,a,k);lay(L.l,k,e);L.u.position.copy(a);L.l.position.copy(k);L.j.position.copy(k);const w=e.clone().sub(k).normalize();lay(L.c,e.clone().addScaledVector(w,-4),e);
-    if(L.leg){const toe=p.clone().addScaledVector(w,-p.dot(w)).normalize();if(L.hook){const d=L.hook.clone();d.addScaledVector(w,-d.dot(w)).normalize();toe.lerp(d,L.hk).normalize()}const low=Math.min(1,Math.max(-1,(4.3-e.y)/11));
+    if(L.leg){
+      const toe=L.aim?.clone() || p.clone().addScaledVector(w,-p.dot(w)).normalize();
+      if(!L.aim && L.hook){
+        const d=L.hook.clone();
+        d.addScaledVector(w,-d.dot(w)).normalize();
+        toe.lerp(d,L.hk).normalize();
+      }
+      const low=Math.min(1,Math.max(-1,(4.3-e.y)/11));
       if(toe.y<low) toe.setY(0).setLength(Math.sqrt(1-low*low)).setY(low);
       L.e.position.copy(e);
       const width=toe.clone().cross(w).normalize();
@@ -298,10 +305,15 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       leg,side,t:scratch(),u:scratch(),j:scratch(),l:scratch(),c:scratch(),e:scratch(),
       toes:{rotation:{}},fingers:[]
     }))};
-    for(const pair of F)pair.forEach((p,j)=>{
+    // Read independent left/right instep tracks before smoothing. The
+    // resulting quaternions travel with the existing seek and flow tracks.
+    F.forEach((pair,k)=>pair.forEach((p,j)=>{
+      if(m.feet)for(let side=0;side<2;side++){
+        dummy.R[2+side].aim=V(0,0,0).fromArray(m.feet,k*12+j*6+side*3).normalize();
+      }
       place(dummy,p,pair[1-j]);
       p.ends=dummy.R.map(L=>L.e.quaternion.clone());
-    });
+    }));
     for(let pass=0;pass<8;pass++){
       const direction=pass%2?-1:1;
       for(let k=direction===1?1:F.length-2;k>=0&&k<F.length;k+=direction){

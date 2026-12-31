@@ -199,3 +199,29 @@ test('side control: the hands are locked behind the far shoulder',()=>{
     }
   }
 });
+
+test('ankle tracks preserve side and direction between samples',()=>{
+  const count=decode(b4).length;
+  const feet=Array.from({length:count*4},(_,i)=>i%2?[30000,0,0]:[0,0,30000]).flat();
+  feet.splice(12,3,30000,0,0);
+  const f=decode({...b4,feet});
+  const body=sample(f[0][0],f[1][0],.5);
+  assert.ok(rig.toe(body,2).distanceTo(rig.V(1,0,1).normalize())<1e-6);
+  assert.ok(rig.toe(body,3).equals(rig.V(1,0,0)));
+  assert.throws(()=>decode({...b4,feet:feet.slice(3)}),/timeline/);
+  feet.fill(0,0,3);
+  assert.throws(()=>decode({...b4,feet}),/foot direction/);
+});
+
+for(const [id,clip] of Object.entries(w.POSES)){
+  const {rig:settings}=require('./moves/'+id);
+  if(!settings?.checkFrame)continue;
+  test(id+' maintains its contacts and joint directions through playback',()=>{
+    const F=decode(clip);
+    for(let n=0;n<=clip.i.at(-1)*10;n++){
+      const k=Math.floor(n/10),next=Math.min(k+1,F.length-1);
+      const pair=F[k].map((p,j)=>sample(p,F[next][j],n/10-k));
+      assert.ok(settings.checkFrame(rig,...pair,n/10,clip.i),id+' invalid pose at '+n/10);
+    }
+  });
+}
