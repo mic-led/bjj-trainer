@@ -7,6 +7,7 @@
 // (move, step, 1 to swap you and your partner). data-once plays a move a single
 // time and then fires a "played" event.
 // Free flow: W.flow(box, ref) opens one endless scene, W.go(list) plays a list of
+// (W.snap() and W.adopt(s) carry the same pose and camera from one box to another)
 // {link:'a>b', to:'b9:0:0'} (move to a pose) and {clip:'b9', end:3} (play a move)
 // from wherever the bodies are. It fires "flow" events: step, land, idle.
 // 3D moves live in poses.js: solved frames where the bodies rest against each other, and the contacts to light up.
@@ -149,7 +150,10 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(!k)return;e.preventDefault();az+=k[0];el=Math.max(.05,Math.min(1.5,el+k[1]));dirty=true});
   requestAnimationFrame(tick);
   return W={
-    flow(b,ref){this.open(b);FL.on=true;FL.q=[];FL.seg=null;FL.last=performance.now();swap=false;run=false;path=[];S=[poseOf(ref)];cons=[[]];cur=0;put(S[0]);lines.forEach(l=>l.scale.z=3);ground.scale.set(3,1,3)},
+    // the exact pose and camera on screen, to carry into another box
+    snap:()=>({f:(swap?[shownPose[1],shownPose[0]]:shownPose),az,el,cx,cy,cz,dist,flowing:FL.on}),
+    adopt(s){swap=false;put(s.f);S=[s.f];cons=[[]];cur=0;path=[];run=false;({az,el,cx,cy,cz,dist}=s);if(s.flowing){ground.position.set(cx-615,0,cz);ground.scale.set(3,1,3);sun.position.set(cx-80,320,cz+200);sun.target.position.set(cx,0,cz);lines.forEach((l,i)=>{l.scale.z=3;l.position.set(Math.round(cx/120)*120+(i-1)*120,.1,cz)})}render()},
+    flow(b,ref,snap){this.open(b);FL.on=true;FL.q=[];FL.seg=null;FL.last=performance.now();swap=false;run=false;path=[];S=[poseOf(ref)];cons=[[]];cur=0;put(S[0]);lines.forEach(l=>l.scale.z=3);ground.scale.set(3,1,3);ground.position.set(cx-615,0,cz);if(snap){this.adopt(snap);if(apart(snap.f,shift(poseOf(ref),fit(snap.f,poseOf(ref))))>1)FL.q.push({to:ref})}render()},
     go(list){FL.q.push(...list)},stop(){FL.q=[];if(FL.seg)FL.seg.hold=0},rate(r){FL.rate=r},busy:()=>!!(FL.seg||FL.q.length),
     open(b){if(box===b)return;FL.on=false;FL.q=[];FL.seg=null;cz=0;ground.position.set(0,0,0);ground.scale.set(1,1,1);sun.position.set(120,320,200);sun.target.position.set(200,0,0);lines.forEach((l,i)=>{l.scale.z=1;l.position.set(85+i*120,.1,0)});box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
       box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol')?.children||[];
@@ -157,7 +161,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
     play(d){if(d){run=false;stepTo(cur+d)}else{run=!run;if(run&&once&&cur>=fin())stepTo(0);t0=performance.now()-(run?1100:0);mark()}},
     cam(v){const a=v==='top'?[0,1.5]:[0,.12];az=Math.atan2(Math.sin(az),Math.cos(az));goal=a;if(calm.matches){[az,el]=a;goal=null;dirty=true}},
-    fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]').setAttribute('aria-pressed',on);dirty=true}}};
+    fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]')?.setAttribute('aria-pressed',on);dirty=true}}};
 const openAnim=b=>{const w=world();if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
 const mountAll=()=>{const b=document.querySelector('#card .anim');if(b)openAnim(b)};
 document.addEventListener('toggle',e=>{const b=e.target.open&&e.target.querySelector(':scope>.anim');if(b)openAnim(b)},true);
