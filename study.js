@@ -53,21 +53,21 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 5 | W | Square up | Turn your hips to face them. Being sideways is how the pass starts again.
 5 ! Lying flat and waiting. Get a sleeve or collar grip right away.
 @b9 | Their hand is posted, so one side has no arm to catch them. Your hip pushes them over the corner they can't defend. | You are sitting tall with your hip under their chest, not leaning back.
-1 | Lh | Post behind you | Plant your hand behind you, fingers pointing away, so you can sit all the way up.
-1 | Rk-Lk | Open late | Open your ankles as you sit up, not before. An early open lets them posture.
-1 ! Sitting up with your guard still locked. Your hips can't move.
-2 | Rf-pRu | Over the far shoulder | Reach across and wrap over the shoulder on the side you're sweeping to.
-2 | Rh-pRu | Catch the triceps | Cup above the elbow so they can't pull the arm out to post.
-2 ! Reaching around the neck. They'll just sit back, and the arm stays free.
-3 | W-pW | Hip bump, not a push | Lift your hips off the mat and drive them into their ribs. The hand on the mat holds you up.
-3 | C-pC | Stay chest to chest | Keep your chest glued to them so your weight moves with your hip.
-3 ! Pushing with your arms while your hips stay on the mat.
-4 | Rh-pRu | Take them over the arm | Turn toward the trapped arm and look over that shoulder.
-4 | Rn | Knee follows | Bring your knee up and over as they fall and land in mount.
-4 ! Falling back down when they get heavy. Keep walking your hips.
-5 | Rf-pN | If they drive back | Their head comes to you, so wrap it for the guillotine as you sit back.
-5 | Rh-Lh | Lock and close | Connect your hands and close your guard before you squeeze.
-5 ! Forcing the sweep when they've already defended it. Take what they gave you.
+1 | pRh | Their hand is the signal | A hand on the mat has weight on it, so it's slow to move. No posted hand, no hip bump.
+1 | Le-Lh | Elbow first, then hand | Come up onto your elbow and then your palm, a foot behind your hip. Sit up diagonally, toward their posted arm.
+1 ! Sitting straight up. You run into their chest and stop halfway.
+2 | Rf-pRu | Over the far shoulder | Your arm crosses over their opposite shoulder, not around their neck. Your armpit ends up on top of it.
+2 | Rh-pRu | Clamp above the elbow | Hold the triceps tight to your ribs. Below the elbow, they pull it out and post.
+2 ! Hugging the head. Their arm stays free and they catch themselves.
+3 | W-pW | Hips up, then into them | Your seat leaves the mat and your hip lands under their belly. It's a bridge, not a push with your chest.
+3 | Rk | This foot drives | Push off this foot, planted close to your seat. Your other knee can drop under you.
+3 ! Leaning back as you bump. The space lets them sit their weight down.
+4 | Rf-pRu | Turn over the arm | Look over the shoulder you trapped and turn that way. The arm you're holding is the corner they fall across.
+4 | W-pW | Hips stay glued | Follow them the whole way down. If you stop, they turn to their knees.
+4 ! Driving straight forward. They step a foot back and stop it.
+5 | Rn-Ln | Knees by the ribs | Both knees land beside their ribs, and you're already in mount.
+5 | Rh-pRu | Keep the arm | Don't let go to celebrate. The arm you trapped is still there to attack.
+5 ! Landing on your feet or with your legs straight. They bridge before you settle.
 @b10 | Your thigh closes one side of the neck, and their own shoulder closes the other. The angle makes both sides tight. | You look into their ear, and your thigh is snug on their neck before you squeeze.
 1 | Lh-pRf | One arm stays in | Keep this wrist pinned to your chest. It's the arm that will help choke them.
 1 | Rh-pLf | One arm goes out | Push this hand to their belly so your leg can come over the shoulder.
