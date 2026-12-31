@@ -7,7 +7,7 @@ const pose=(a,z)=>{const r=a[2]*D,f=a[3],t=V(Math.cos(r),Math.sin(r),0),right=V(
   return {h:V(a[0],200-a[1],z[0]),q,sh:Z4(),t:f>0?P:[P[1],P[0],P[3],P[2]],s:z[8]}};
 const mix=(a,b,e)=>({h:a.h.clone().lerp(b.h,e),q:a.q.clone().slerp(b.q,e),t:a.t.map((v,i)=>v.clone().lerp(b.t[i],e)),s:a.s+(b.s-a.s)*e});
 const LEN=[31,31,44,44],AN=[V(17,47,0),V(-17,47,0),V(8.5,0,0),V(-8.5,0,0)];
-const anchor=(b,i)=>AN[i].clone().add(b.sh[i]).applyQuaternion(b.q).add(b.h);const Z4=()=>[V(0,0,0),V(0,0,0),V(0,0,0),V(0,0,0)];
+const anchor=(b,i)=>localPoint(b,AN[i].clone().add(b.sh[i]));const Z4=()=>[V(0,0,0),V(0,0,0),V(0,0,0),V(0,0,0)];
 const pole=(b,i,u)=>{const rt=V(1,0,0).applyQuaternion(b.q),k=i%2?-1:1,c=rt.clone().cross(u);const p=i<2?c.negate().addScaledVector(rt,k*.55).add(V(0,-.25,0)):c.addScaledVector(rt,k*SP(b));p.addScaledVector(u,-p.dot(u));return p.normalize()};
 const ideal=(b,i)=>{const a=anchor(b,i),d=b.E[i].clone().sub(a),L=LEN[i];let n=d.length()||1;const u=d.clone().divideScalar(n);n=Math.min(n,2*L-.5);return a.addScaledVector(u,n/2).addScaledVector(pole(b,i,u),Math.sqrt(L*L-n*n/4))};
 const HK=b=>b.s>2.5?Math.min(1,(b.s-1.4)/10):0,SP=b=>b.s>2.5?1.4:b.s;
@@ -15,9 +15,22 @@ const toe=(b,i)=>{const w=b.E[i].clone().sub(b.J[i]).normalize(),u=b.E[i].clone(
 const make=p=>{const b={h:p.h.clone(),q:p.q.clone(),s:p.s,sh:Z4(),E:p.t.map(v=>v.clone()),J:[]};b.E.forEach((e,i)=>{const a=anchor(b,i),d=e.clone().sub(a),n=d.length();if(n>2*LEN[i]-1)e.copy(a).addScaledVector(d,(2*LEN[i]-1)/n)});b.J=[0,1,2,3].map(i=>ideal(b,i));return b};
 // capsules: end points, radii, how a push at param u is shared
 let TW=.22,RI=.0011;
-const loc=(b,x,y,z)=>V(x,y,z).applyQuaternion(b.q).add(b.h);
+// Upper body rotates about the waist. All upper anchors, grips and collision
+// shapes share this transform with the renderer.
+const waist=V(0,23,0);
+function localPoint(b,v){
+  if(b.spine && v.y>waist.y) v.sub(waist).applyQuaternion(b.spine).add(waist);
+  return v.applyQuaternion(b.q).add(b.h);
+}
+const loc=(b,x,y,z)=>localPoint(b,V(x,y,z));
 const caps=b=>{const c=[],tor=(n,p,q,r1,r2)=>c.push({n,b,a:loc(b,...p),z:loc(b,...q),r1,r2,k:'t'});
-  tor('T',[6,2,0],[6,43,0],11,10.6);tor('T',[-6,2,0],[-6,43,0],11,10.6);tor('N',[0,48,0],[0,62,0],5,5);tor('H',[0,71.5,-.5],[0,75,-.5],9.8,9.8);
+  for(const x of [6,-6]){
+    if(b.spine){
+      tor('T',[x,2,0],[x,23,0],11,10.8);
+      tor('T',[x,23.001,0],[x,43,0],10.8,10.6);
+    }else tor('T',[x,2,0],[x,43,0],11,10.6);
+  }
+  tor('N',[0,48,0],[0,62,0],5,5);tor('H',[0,71.5,-.5],[0,75,-.5],9.8,9.8);
   for(let i=0;i<4;i++){const s=i%2?'L':'R',leg=i>1,a=anchor(b,i);c.push({n:s+(leg?'t':'u'),b,i,a,z:b.J[i].clone(),r1:leg?9.6:7,r2:leg?7.4:5.6,k:'u'});
     const w=b.E[i].clone().sub(b.J[i]).normalize();c.push({n:s+(leg?'s':'f'),b,i,a:b.J[i].clone(),z:b.E[i].clone().addScaledVector(w,leg?0:3),r1:leg?7.4:5.6,r2:leg?5.8:5.2,k:'l'});
     if(leg){const t=toe(b,i);c.push({n:s+'k',b,i,a:b.E[i].clone(),z:b.E[i].clone().addScaledVector(t,11),r1:4.8,r2:4.3,k:'k'})}}return c};
@@ -48,17 +61,24 @@ const pen=S=>{let w=0,who='';for(const x of caps(S[0]))for(const y of caps(S[1])
 const CAP=1.6,to=(v,t,k)=>{const d=t.clone().sub(v).multiplyScalar(k),n=d.length();v.addScaledVector(d,n>CAP?CAP/n:1)};
 const LI={Rh:['E',0],Lh:['E',1],Re:['J',0],Le:['J',1],Rk:['E',2],Lk:['E',3],Rn:['J',2],Ln:['J',3]};
 const patt=s=>!s?[]:s.trim().split(/\s+(?=(?:P:)?[RL][heknu][>~<=])/).map(t=>{const p=t.startsWith('P:'),m=t.replace('P:','').match(/^(\w\w)([>~<=])(\w+)(?:\(([^)]*)\)|(\.\d+))$/);if(!m)throw 'att '+t;const me=p?1:0,own=m[2]==='<'||m[2]==='=';return {me,L:LI[m[1]],on:own?me:1-me,part:m[3],loc:m[4]&&V(...m[4].split(',').map(Number)),u:m[5]&&+m[5]}});
-const attach=(S,list)=>{for(const [t,w] of list){const b=S[t.me],o=S[t.on],[k,i]=t.L,v=b[k][i];if(t.loc){const g=t.loc.clone().applyQuaternion(o.q).add(o.h),d=g.sub(v).multiplyScalar(.3*w),n=d.length();if(n>2.2)d.multiplyScalar(2.2/n);v.add(d);if(n>.2){tmove(b,v,d,.03);tmove(o,v,d.clone().negate(),.03)}}
+const attach=(S,list)=>{for(const [t,w] of list){const b=S[t.me],o=S[t.on],[k,i]=t.L,v=b[k][i];if(t.loc){const g=localPoint(o,t.loc.clone()),d=g.sub(v).multiplyScalar(.3*w),n=d.length();if(n>2.2)d.multiplyScalar(2.2/n);v.add(d);if(n>.2){tmove(b,v,d,.03);tmove(o,v,d.clone().negate(),.03)}}
   else{const c=caps(o).find(c=>c.n===t.part),p=c.a.clone().lerp(c.z,t.u),R=c.r1+(c.r2-c.r1)*t.u+(k==='E'?5.2:5.6),d=v.clone().sub(p),n=d.length()||1,g=d.multiplyScalar((R-n)/n*.3*w),m=g.length();if(m>2.2)g.multiplyScalar(2.2/m);v.addScaledVector(g,.75);shove(c,t.u,p,g.clone().multiplyScalar(-.25))}}};
 let HELD=[new Set(),new Set()];
 const goal=(S,G,k)=>S.forEach((b,j)=>{const g=G[j];b.s=g.s;to(b.h,g.h,.10*k);b.q.slerp(g.q,.16*k);for(let i=0;i<4;i++){if(!HELD[j].has('E'+i))to(b.E[i],g.t[i],.10*k);if(!HELD[j].has('J'+i))to(b.J[i],ideal(b,i),.12*k)}});
 const solve=(S,G,C,n,m,AL=[])=>{HELD=[new Set(),new Set()];AL.forEach(([t,w])=>{if(w>.3)HELD[t.me].add(t.L.join(''))});for(let i=0;i<n;i++){goal(S,G,1);C.forEach(([c,w])=>pull(S,c,.5*w));attach(S,AL);lens(S);hits(S);floor(S)}
   for(let i=0;i<m;i++){for(const b of S)for(let k=0;k<4;k++)if(!HELD[S.indexOf(b)].has('J'+k))b.J[k].lerp(ideal(b,k),.02);if(i<m*.8)attach(S,AL.map(([t,w])=>[t,w*.8]));if(i<m*.6)C.forEach(([c,w])=>pull(S,c,.25*w));lens(S);hits(S);floor(S);if(i>8&&i>m*.6&&pen(S)[0]>-.35)break}lens(S)};
 const copy=b=>({pin:b.pin,sh:b.sh.map(v=>v.clone()),h:b.h.clone(),q:b.q.clone(),s:b.s,E:b.E.map(v=>v.clone()),J:b.J.map(v=>v.clone())});
-const only=process.argv[2]?.split(',')||Object.keys(A),out={},N=36,SET=30,KEEP=3;
+const rig={T,V,loc,anchor,caps,pick,best,near,selfOK,SELF,pen,LEN,parse,patt,localPoint,
+  lens,hits,floor,remember,pull,attach,reset:()=>{SIDE=new Map()}};
+module.exports=rig;
+if(require.main===module){
+const {refine,smoothRig}=require('./refine');
+if(!process.argv[2]) throw Error('Name the moves to build, e.g. node build.js b4');
+const only=process.argv[2].split(','),out={},N=36,SET=30;
+for(const id of only) if(!Object.hasOwn(A,id)) throw Error('Unknown move '+id);
 for(const id of only){const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A[id]];AT[id]=[AT[id][0],AT[id][1],...AT[id]];K[id]=[K[id][0],K[id][1],...K[id]]}let last,poses=A[id].map(([p,z])=>{last=z||last;const n=x=>x.split('/').map(k=>k.trim().split(' ').map(Number)),a=n(p.replace('~','')),b=n(last);return {via:p[0]==='~',f:[pose(a[0],b[0]),pose(a[1],b[1])]}});
   const con=K[id].map(parse),att=poses.map((_,i)=>patt((AT[id]||[])[i])),same2=(a,b)=>a.me===b.me&&a.L.join('')===b.L.join('');SIDE=new Map();let S=poses[0].f.map(make);if(PIN[id]!=null)S[PIN[id]].pin=1;let F=[],idx=[],st=0;
-  att[0].forEach(t=>{if(t.loc)S[t.me][t.L[0]][t.L[1]].copy(t.loc.clone().applyQuaternion(S[t.on].q).add(S[t.on].h))});att[0].forEach(t=>{if(!t.loc){const c=caps(S[t.on]).find(c=>c.n===t.part);S[t.me][t.L[0]][t.L[1]].copy(c.a.clone().lerp(c.z,t.u)).add(V(0,0,-10).applyQuaternion(S[t.on].q))}});remember(S);TW=.012;solve(S,poses[0].f,con[0].map(c=>[c,1]),500,300,att[0].map(t=>[t,1]));TW=.1;solve(S,poses[0].f,con[0].map(c=>[c,1]),200,300,att[0].map(t=>[t,1]));TW=.22;F.push(S.map(copy));idx.push(0);remember(S);
+  att[0].forEach(t=>{if(t.loc)S[t.me][t.L[0]][t.L[1]].copy(localPoint(S[t.on],t.loc.clone()))});att[0].forEach(t=>{if(!t.loc){const c=caps(S[t.on]).find(c=>c.n===t.part);S[t.me][t.L[0]][t.L[1]].copy(c.a.clone().lerp(c.z,t.u)).add(V(0,0,-10).applyQuaternion(S[t.on].q))}});remember(S);TW=.012;solve(S,poses[0].f,con[0].map(c=>[c,1]),500,300,att[0].map(t=>[t,1]));TW=.1;solve(S,poses[0].f,con[0].map(c=>[c,1]),200,300,att[0].map(t=>[t,1]));TW=.22;F.push(S.map(copy));idx.push(0);remember(S);
   for(let k=1;k<poses.length;k++){const nx=st+1,via=poses[k].via,after=poses[k-1].via;for(let j=1;j<=N+(via?0:SET);j++){const e=Math.min(1,j/N),G=poses[k-1].f.map((p,i)=>mix(p,poses[k].f[i],e));const g0=poses[k-1].f.map((p,i)=>mix(p,poses[k].f[i],Math.min(1,(j-1)/N)));
       S.forEach((b,i)=>{const d=G[i].h.clone().sub(g0[i].h);b.h.add(d);const r=G[i].q.clone().multiply(g0[i].q.clone().invert());b.q.premultiply(r);b.J.forEach(v=>v.add(d));b.E.forEach((v,t)=>v.add(G[i].t[t].clone().sub(g0[i].t[t])))});
       const same=c=>con[nx].some(x=>x.a===c.a&&x.b===c.b);
@@ -74,11 +94,27 @@ for(const id of only){const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A
   const half=(f,g)=>f.map((a,j)=>{const b=g[j],m=(x,y)=>x.clone().lerp(y,.5);return {pin:a.pin,sh:a.sh.map((v,t)=>m(v,b.sh[t])),h:m(a.h,b.h),q:a.q.clone().slerp(b.q,.5),s:(a.s+b.s)/2,E:a.E.map((v,t)=>m(v,b.E[t])),J:a.J.map((v,t)=>m(v,b.J[t]))}});
   const fill=(f,g,d)=>{if(d>4||move(f,g)<6)return [];const m=half(f,g);SIDE=new Map();remember(f);for(let n=0;n<120;n++){lens(m);hits(m);floor(m);if(n>3&&pen(m)[0]>-.3)break}return [...fill(f,m,d+1),m,...fill(m,g,d+1)]};
   const H=[F[0]],I=[0];let lastK=0;for(let i=1;i<F.length;i++){const key=idx.includes(i);if(key||i===F.length-1||move(F[i+1],H[H.length-1])>6.5||i-lastK>=8){H.push(...fill(H[H.length-1],F[i],0),F[i]);lastK=i;if(key)I.push(H.length-1)}}F=H;idx=I;if(warm){const c=idx[2];F=F.slice(c);idx=idx.slice(2).map(i=>i-c);con.splice(0,2);poses=poses.slice(2);att.splice(0,2)}
+  const settings=require('./moves/'+id).rig;
+  if(settings){
+    refine(rig,F,idx,settings,con,require("./moves/"+id).steps);
+    smoothRig(rig,F,idx);
+  }
   const ps=F.map(pen),bad=ps.map((p,i)=>[i,+p[0].toFixed(1),p[1]]).sort((a,b)=>a[1]-b[1]).slice(0,3);let jump=0,len=0;F.forEach((f,i)=>f.forEach((b,j)=>{if(i)[...b.E,...b.J].forEach((v,t)=>jump=Math.max(jump,v.distanceTo([...F[i-1][j].E,...F[i-1][j].J][t])));b.J.forEach((v,t)=>{len=Math.max(len,Math.abs(v.distanceTo(anchor(b,t))-LEN[t]),Math.abs(v.distanceTo(b.E[t])-LEN[t]))})}));
   const cts=con.map((C,i)=>C.map(c=>{const S=F[idx[i]],X=pick(S[0],c.a);let p,g=0;if(!c.b){p=S[0].h.clone()}else if(c.b==='mat'){const x=X[0];p=(x.a.y<x.z.y?x.a:x.z).clone();g=p.y-x.r1;p.y=1}else{const o=best(X,pick(S[c.own?0:1],c.b));g=o.g;const n=o.m.v.length()||1;p=o.m.q.clone().addScaledVector(o.m.v,(o.y.r1+o.y.r2)/2/n)}return {a:c.a,b:c.b||'',o:c.own?1:0,p:p.toArray().map(Math.round),g:+g.toFixed(1)}}));
   const old=poses.filter(p=>!p.via).map(p=>pen(p.f.map(make))[0].toFixed(0)).join(' ');
-  let mid=0,mi='';F.forEach((f,i)=>{if(i)for(const e of [.25,.5,.75]){const g=f.map((b,j)=>{const a=F[i-1][j],m=(x,y)=>x.clone().lerp(y,e);return {sh:a.sh.map((v,t)=>m(v,b.sh[t])),h:m(a.h,b.h),q:a.q.clone().slerp(b.q,e),s:b.s,E:b.E.map((v,t)=>m(a.E[t],v)),J:b.J.map((v,t)=>m(a.J[t],v))}});const p=pen(g);if(p[0]<mid){mid=p[0];mi=i+p[1]}}});const ag=idx.map((x,q)=>{const ki=poses.map((p,i)=>i).filter(i=>!poses[i].via)[q];return att[ki].map(t=>{const S=F[x],v=S[t.me][t.L[0]][t.L[1]];let g;if(t.loc)g=t.loc.clone().applyQuaternion(S[t.on].q).add(S[t.on].h).distanceTo(v);else{const c=caps(S[t.on]).find(c=>c.n===t.part);g=c.a.clone().lerp(c.z,t.u).distanceTo(v)-c.r1-5.2}return [(q+1)+(t.me?'P':'Y')+t.L.join('')+'>'+t.part,+g.toFixed(0)]}).filter(x=>x[1]>4).map(x=>x.join(':')).join(' ')}).join(' | ');console.log('  grips off by',ag);console.log('  between frames',mid.toFixed(1),mi);console.log(id,'frames',F.length,'worst',JSON.stringify(bad),'before',old,'jump',jump.toFixed(0),'len',len.toFixed(1),'gaps',cts.flatMap((C,i)=>C.filter(c=>c.g>2).map(c=>i+1+c.a+'-'+c.b+':'+c.g)).join(' '));
+  let mid=0,mi='';F.forEach((f,i)=>{if(i)for(const e of [.25,.5,.75]){const g=f.map((b,j)=>{const a=F[i-1][j],m=(x,y)=>x.clone().lerp(y,e);return {spine:a.spine?.clone().slerp(b.spine,e),sh:a.sh.map((v,t)=>m(v,b.sh[t])),h:m(a.h,b.h),q:a.q.clone().slerp(b.q,e),s:b.s,E:b.E.map((v,t)=>m(a.E[t],v)),J:b.J.map((v,t)=>m(a.J[t],v))}});const p=pen(g);if(p[0]<mid){mid=p[0];mi=i+p[1]}}});const ag=idx.map((x,q)=>{const ki=poses.map((p,i)=>i).filter(i=>!poses[i].via)[q];return att[ki].map(t=>{const S=F[x],v=S[t.me][t.L[0]][t.L[1]];let g;if(t.loc)g=localPoint(S[t.on],t.loc.clone()).distanceTo(v);else{const c=caps(S[t.on]).find(c=>c.n===t.part);g=c.a.clone().lerp(c.z,t.u).distanceTo(v)-c.r1-5.2}return [(q+1)+(t.me?'P':'Y')+t.L.join('')+'>'+t.part,+g.toFixed(0)]}).filter(x=>x[1]>4).map(x=>x.join(':')).join(' ')}).join(' | ');console.log('  grips off by',ag);console.log('  between frames',mid.toFixed(1),mi);console.log(id,'frames',F.length,'worst',JSON.stringify(bad),'before',old,'jump',jump.toFixed(0),'len',len.toFixed(1),'gaps',cts.flatMap((C,i)=>C.filter(c=>c.g>2).map(c=>i+1+c.a+'-'+c.b+':'+c.g)).join(' '));
   const buf=[];for(const f of F)for(const b of f){for(const v of [b.h,...b.J,...b.E,anchor(b,0),anchor(b,1)])buf.push(...v.toArray().map(x=>Math.round(x*40)));buf.push(...b.q.toArray().map(x=>Math.round(x*30000)),Math.round(b.s*1000))}
-  out[id]={i:idx,c:cts.map(C=>C.map(({g,...c})=>c)),d:Buffer.from(new Int16Array(buf).buffer).toString('base64')}}
-if(process.argv[2]){const w={};new Function('window',fs.readFileSync(__dirname+'/../poses.js','utf8'))(w);for(const k in w.POSES)if(!out[k])out[k]=w.POSES[k]}
+  out[id]={i:idx,c:cts.map(C=>C.map(({g,...c})=>c)),d:Buffer.from(new Int16Array(buf).buffer).toString('base64')};
+  if(settings) out[id].spine=F.flatMap(pair=>pair.flatMap(b=>b.spine.toArray().map(x=>Math.round(x*30000))));
+}
+// Validate the packed data the player will actually read before replacing
+// poses.js. Existing moves are inspected separately and never rebuilt here.
+const {audit,violations}=require('./validate');
+for(const [id,clip] of Object.entries(out)){
+  if(!clip.spine) continue;
+  const failures=violations(audit(id,clip,10));
+  if(failures.length) throw Error(failures.join('\n'));
+}
+{const w={};new Function('window',fs.readFileSync(__dirname+'/../poses.js','utf8'))(w);for(const k in w.POSES)if(!out[k])out[k]=w.POSES[k]}
 fs.writeFileSync(__dirname+'/../poses.js','// Baked 3D poses: collision-free frames for each move, plus the contacts to light up at each step.\nwindow.POSES={\n'+Object.entries(out).map(([k,v])=>k+':'+JSON.stringify(v)).join(',\n')+'\n};\n');
+}
