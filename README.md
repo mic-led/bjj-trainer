@@ -1,6 +1,6 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 20 moves.
+A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 22 moves.
 
 ## Files
 
@@ -32,7 +32,7 @@ Always name the moves you changed (`node build.js b21,b1`). The others stay as t
 
 **Still to animate:** b3 elbow-knee escape, b5 underhook escape, b6 half guard sweep, b7 knee shield, b8 scissor sweep. Make a new file in `animation-source/moves/` for each. For move-only work, only touch your move files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
 
-**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break.
+**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break, b129 S-mount armbar, b133 high mount climb.
 
 Cards b26 to b86 (there is no b40) have written steps but no animation yet. Good ones to do after the five above: b26 double leg, b28 arm drag, b31 front headlock guillotine, b46 kimura from side control, b51 cross collar choke from mount, b59 seatbelt from turtle, b62 kimura from guard, b71 butterfly sweep, b76 old school sweep.
 
