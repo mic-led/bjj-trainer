@@ -48,7 +48,7 @@ Free flow keeps one scene going. Each move is turned to line up with wherever th
 Each file exports `steps`, a list of `{pose, depth, grips}`, plus `glow`. `pose` and `depth` are written `you / partner`. Look at `b18.js` for an example.
 
 - Figure: hip x,y | torso angle (90 upright) | facing (1 right, -1 left) | near hand | far hand | near foot | far foot. y is 200 at the mat and gets smaller going up.
-- Depth: hip z | yaw | roll | lean | near hand z | far hand z | near foot z | far foot z | knee spread. A knee spread of 11.4 means "hooks in", with toes pointing down.
+- Depth: hip z | yaw | roll | lean | near hand z | far hand z | near foot z | far foot z | knee spread. A knee spread of 11.4 means "hooks in". Older clips infer toe direction from that value.
 - A pose starting with `~` is passed through without stopping.
 
 `grips`:
@@ -131,3 +131,9 @@ This is a short adjustment to a guided movement. Pressure arrows remain estimate
 ## Saving
 
 Inside Claude, progress saves through `window.claude`. Anywhere else, the app falls back to the browser's local storage, so progress does not carry over.
+
+## Foot orientation
+
+A move can assign two normalized world-space vectors to each body's `feet` in its finishing pass, right then left. They run from the ankle toward the toes. Supply them on both bodies at every frame. The builder, swept collision checks and validator use these directions for the foot capsules. The player interpolates the same tracks and rotates them with the athletes in free flow. Existing clips without tracks keep their original foot placement.
+
+For a move-specific playback check, define `rig.checkFrame(rig, athlete, partner, frame, stops)`. The test suite calls it at tenths of a frame so a release can be checked separately from a sustained contact.

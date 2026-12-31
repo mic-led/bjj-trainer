@@ -98,7 +98,7 @@ function sweepFrames(r,F,idx){
     const mid=a.map((x,j)=>{
       const y=b[j],mix=(v,w)=>v.clone().lerp(w,.5);
       const row=k=>x[k].map((v,i)=>mix(v,y[k][i]));
-      return {pin:x.pin,h:mix(x.h,y.h),sh:row('sh'),J:row('J'),E:row('E'),
+      return {feet:x.feet?.map((v,i)=>mix(v,y.feet[i]).normalize()),pin:x.pin,h:mix(x.h,y.h),sh:row('sh'),J:row('J'),E:row('E'),
         q:x.q.clone().slerp(y.q,.5),spine:x.spine.clone().slerp(y.spine,.5),s:(x.s+y.s)/2};
     });
     mid.constraints={targets:[],locks:[],active:a.constraints.active.filter(([p])=>
