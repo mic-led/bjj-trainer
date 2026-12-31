@@ -90,6 +90,7 @@ The optional `rig` field enables refinement. Supply one pair of local XYZ angle 
 
 - Optional `step.approach` specifies targets to guide a limb into position. A move can supply `rig.finish(rig, frames, stops, holds, lengths)` to resolve the final `grips` after the initial approach. The builder then checks the swept path again. The validator always measures the final grips.
 - A move may supply `rig.checkHold(rig, athlete, partner)`. The test suite checks this predicate at tenths of a frame from the penultimate stop through the last.
+- `rig.soft` lists pairs of parts, yours first, that may press into each other and by how much, for example `{'Rt/H':5}` for your right thigh against their head. Use it only where a choke or squeeze really compresses flesh, and keep it to 5 or less.
 - `rig.resistance` scales the contact response. The default is 0.6. `rig.share` lets the torso rotate to help a constrained socket, with zero as the default.
 - `rig.arcs` entries give athlete, point, fractional stop, half-width in stops and world X, Y, Z offsets. A cosine taper guides a hand or foot around an obstacle.
 - `rig.floorLocks` uses the same intervals as plants but allows the hand to slide on the mat.

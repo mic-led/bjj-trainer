@@ -38,8 +38,10 @@ const caps=b=>{const c=[],tor=(n,p,q,r1,r2)=>c.push({n,b,a:loc(b,...p),z:loc(b,.
   for(let i=0;i<4;i++){const s=i%2?'L':'R',leg=i>1,a=anchor(b,i);c.push({n:s+(leg?'t':'u'),b,i,a,z:b.J[i].clone(),r1:leg?9.6:7,r2:leg?7.4:5.6,k:'u'});
     const w=b.E[i].clone().sub(b.J[i]).normalize();c.push({n:s+(leg?'s':'f'),b,i,a:b.J[i].clone(),z:b.E[i].clone().addScaledVector(w,leg?0:3),r1:leg?7.4:5.6,r2:leg?5.8:5.2,k:'l'});
     if(leg){const t=toe(b,i);c.push({n:s+'k',b,i,a:b.E[i].clone(),z:b.E[i].clone().addScaledVector(t,11),r1:4.8,r2:4.3,k:'k'})}}return c};
+// Flesh gives where a choke squeezes. A move can list pairs of parts, yours first, and how far each may press in.
+let SOFT={};const setSoft=m=>{SOFT=m||{}},give=(A,B)=>A.b!==B.b&&SOFT[A.n+'/'+B.n]||0;
 const near=(A,B)=>{const d1=A.z.clone().sub(A.a),d2=B.z.clone().sub(B.a),r=A.a.clone().sub(B.a),a=d1.dot(d1)+1e-9,e=d2.dot(d2)+1e-9,f=d2.dot(r),c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b;let s=den>1e-6?Math.min(1,Math.max(0,(b*f-c*e)/den)):.5,t=(b*s+f)/e;if(t<0){t=0;s=Math.min(1,Math.max(0,-c/a))}else if(t>1){t=1;s=Math.min(1,Math.max(0,(b-c)/a))}
-  const p=A.a.clone().addScaledVector(d1,s),q=B.a.clone().addScaledVector(d2,t);return {s,t,p,q,v:p.clone().sub(q),R:A.r1+(A.r2-A.r1)*s+B.r1+(B.r2-B.r1)*t}};
+  const p=A.a.clone().addScaledVector(d1,s),q=B.a.clone().addScaledVector(d2,t);return {s,t,p,q,v:p.clone().sub(q),R:A.r1+(A.r2-A.r1)*s+B.r1+(B.r2-B.r1)*t-give(A,B)}};
 const tmove=(b,p,d,w)=>{if(b.pin)w*=b.spine ? .55 : .05;b.h.addScaledVector(d,w);const ax=p.clone().sub(b.h).cross(d),n=ax.length();if(n>1e-6){const g=Math.min(.05,n*(b.spine ? .000075:RI)*w/TW);const h=b.h.clone();b.q.premultiply(new T.Quaternion().setFromAxisAngle(ax.divideScalar(n),g)).normalize()}};
 const wt=(c,u)=>c.k==='t'?TW:c.k==='u'?TW*(1-u)+u:1;
 const shove=(c,u,p,d)=>{const b=c.b;if(c.k==='t')tmove(b,p,d,TW);else if(c.k==='u'){b.J[c.i].addScaledVector(d,u);if(b.spine && c.i<2){
@@ -91,7 +93,7 @@ const copy=b=>({pin:b.pin,sh:b.sh.map(v=>v.clone()),h:b.h.clone(),q:b.q.clone(),
 const rig={T,V,toe,seat,loc,anchor,caps,pick,best,near,selfOK,selfK,SELF,pen,LEN,parse,patt,localPoint,
   lens,hits,floor,remember,pull,attach,reset:()=>{SIDE=new Map()}};
 {const j=require('./joints');rig.twist=(b,i)=>j.twist(rig,b,i);rig.ease=(b,i,k)=>LOOSE?0:j.ease(rig,b,i,k)}
-rig.setLoose=setLoose;
+rig.setLoose=setLoose;rig.setSoft=setSoft;rig.give=give;
 module.exports=rig;
 if(require.main===module) build().catch(err=>{console.error(err);process.exitCode=1});
 async function build(){
@@ -100,7 +102,7 @@ const {smooth,sweepFrames}=require('./polish');
 if(!process.argv[2]) throw Error('Name the moves to build, e.g. node build.js b4');
 const only=process.argv[2].split(','),out={},N=36,SET=30;
 for(const id of only) if(!Object.hasOwn(A,id)) throw Error('Unknown move '+id);
-for(const id of only){setLoose(require('./moves/'+id).rig?.loose);const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A[id]];AT[id]=[AT[id][0],AT[id][1],...AT[id]];K[id]=[K[id][0],K[id][1],...K[id]]}let last,poses=A[id].map(([p,z])=>{last=z||last;const n=x=>x.split('/').map(k=>k.trim().split(' ').map(Number)),a=n(p.replace('~','')),b=n(last);return {via:p[0]==='~',f:[pose(a[0],b[0]),pose(a[1],b[1])]}});
+for(const id of only){setLoose(require('./moves/'+id).rig?.loose);setSoft(require('./moves/'+id).rig?.soft);const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A[id]];AT[id]=[AT[id][0],AT[id][1],...AT[id]];K[id]=[K[id][0],K[id][1],...K[id]]}let last,poses=A[id].map(([p,z])=>{last=z||last;const n=x=>x.split('/').map(k=>k.trim().split(' ').map(Number)),a=n(p.replace('~','')),b=n(last);return {via:p[0]==='~',f:[pose(a[0],b[0]),pose(a[1],b[1])]}});
   const con=K[id].map(parse),att=poses.map((_,i)=>patt((AT[id]||[])[i])),same2=(a,b)=>a.me===b.me&&a.L.join('')===b.L.join('');SIDE=new Map();let S=poses[0].f.map(make);if(PIN[id]!=null)for(const j of [].concat(PIN[id]))S[j].pin=1;let F=[],idx=[],st=0;
   att[0].forEach(t=>{if(t.loc)S[t.me][t.L[0]][t.L[1]].copy(localPoint(S[t.on],t.loc.clone()))});att[0].forEach(t=>{if(!t.loc){const c=caps(S[t.on]).find(c=>c.n===t.part);S[t.me][t.L[0]][t.L[1]].copy(c.a.clone().lerp(c.z,t.u)).add(V(0,0,-10).applyQuaternion(S[t.on].q))}});remember(S);TW=.012;solve(S,poses[0].f,con[0].map(c=>[c,1]),500,300,att[0].map(t=>[t,1]));TW=.1;solve(S,poses[0].f,con[0].map(c=>[c,1]),200,300,att[0].map(t=>[t,1]));TW=.22;F.push(S.map(copy));idx.push(0);remember(S);
   for(let k=1;k<poses.length;k++){const nx=st+1,via=poses[k].via,after=poses[k-1].via;for(let j=1;j<=N+(via?0:SET);j++){const e=Math.min(1,j/N),G=poses[k-1].f.map((p,i)=>mix(p,poses[k].f[i],e));const g0=poses[k-1].f.map((p,i)=>mix(p,poses[k].f[i],Math.min(1,(j-1)/N)));

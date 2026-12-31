@@ -77,11 +77,14 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 2 | W | Hips off the mat | Push off your other foot and lift. Reach comes from your hips, not just a long leg.
 2 ! Shooting the leg while your hips stay flat on the mat.
 3 | Rs-pN | Shin across the neck | Your shin lies straight across the back of the neck, not down the spine.
-3 | Lh-Rs | Hold your shin | Grab your shin while you adjust so nothing slips. Holding toes hurts your ankle.
+3 | Lh-Rs | Grab your own shin | Wrap your hand around the shin, near the ankle. It keeps their head down and stops the leg from slipping. Holding toes hurts your ankle.
 3 ! Locking right away with a bad angle and hoping to squeeze harder.
-4 | W | Cut the angle | Move your hips to the side until you're almost at a right angle to them.
-4 | Rk-Ls | Ankle behind the knee | Tuck the ankle deep behind your other knee. Toes pulled back keep the lock strong.
-4 ! Crossing your ankles instead of making the figure four.
+4 | Lh-Rs | Keep pulling the shin | Your hand pulls the shin down and across while your other knee comes over it. Don't let go until the ankle is trapped.
+4 | Rk-Ls | Ankle behind the knee | Slide the ankle all the way through, until the foot comes out past your other knee. Toes pulled back keep the lock strong.
+4 | Ls | Locking leg points out | Aim that shin out and back along their side, not across their back. It bends the knee straight down on the ankle, so the cinch is tighter.
+4 | W | Cut the angle | Turn your hips as you lock, until you're almost at a right angle to them.
+4 ! Letting go of the shin early, or folding the locking leg inward so the ankle slips out.
+5 | Lh-pH | Now both hands go to the head | With the lock closed, your hands are free to pull the head down.
 5 | Rt-pN | Squeeze the knees | Bring your knees toward each other and pull your heel down.
 5 | pRu | Their shoulder chokes them | Check that their shoulder is pressed into their neck. If there's a gap, pull the arm across more.
 5 ! Pulling the head hard with a loose lock. Fix the legs first.

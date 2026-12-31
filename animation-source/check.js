@@ -5,6 +5,8 @@ const fs=require('fs'),rig=require('./build'),{decode,sample}=require('./validat
 const {near,caps,pen,twist,selfK}=rig;
 function look(id,m){
   rig.setLoose(false);
+  let soft;try{soft=require('./moves/'+id).rig?.soft}catch{}
+  rig.setSoft(soft);
   const F=decode(m),worst={};
   const note=(k,v,at)=>{if(v>0&&(!worst[k]||v>worst[k][0]))worst[k]=[v,at]};
   let still=false;try{still=require('./moves/'+id).still}catch{}

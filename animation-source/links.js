@@ -50,7 +50,7 @@ for(const p of joins){const [x,y]=p.split('>');if(gap(still(ref(x)),still(ref(y)
 if(ONLY)pairs.clear();if(ONE)for(const p of [...pairs])if(!p.split(/[>:]/).some(k=>ONE.includes(k)))pairs.delete(p);if(!ONE)for(const p of sidePairs)pairs.add(p);
 const out={};if(ONLY||ONE){const old={};new Function('window',fs.readFileSync(__dirname+'/../links.js','utf8'))(old);Object.assign(out,old.LINKS)}
 let rows=[];
-for(const p of pairs){const [x,y]=p.split('>'),tries=[];for(const way of [0,1,2,3]){tries.push(link(still(ref(x)),still(ref(y)),way));const back=link(still(ref(y)),still(ref(x)),way);back.F.reverse();back.back=1;tries.push(back)}
+for(const p of pairs){const [x,y]=p.split('>'),tries=[];rig.setSoft(Object.assign({},...[x,y].map(r=>require('./moves/'+ref(r).split(':')[0]).rig?.soft)));for(const way of [0,1,2,3]){tries.push(link(still(ref(x)),still(ref(y)),way));const back=link(still(ref(y)),still(ref(x)),way);back.F.reverse();back.back=1;tries.push(back)}
   const score=t=>t.miss+t.jump*.5-t.worst*5,r=tries.sort((a,b)=>score(a)-score(b))[0];rows.push([p,r.miss,r.jump,r.worst]);
   if(r.miss<30){const keep=r.F.filter((_,i)=>i%2===0||i===r.F.length-1),buf=[];for(const f of keep)for(const b of f){for(const v of [b.h,...b.J,...b.E,anchor(b,0),anchor(b,1)])buf.push(...v.toArray().map(n=>Math.round(n*40)));buf.push(...b.q.toArray().map(n=>Math.round(n*30000)),Math.round(b.s*1000))}
     out[p]=Buffer.from(new Int16Array(buf).buffer).toString('base64')}}

@@ -49,6 +49,7 @@ function sample(a,b,t){
 function audit(id,m,subdivisions=4){
   const F=decode(m), source=require('./moves/'+id), peaks={};
   rig.setLoose(source.rig?.loose);
+  rig.setSoft(source.rig?.soft);
   if(source.steps.filter(s=>!s.pose.startsWith('~')).length!==m.i.length) throw Error(id+' step count');
   const record=(name,value,part)=>{
     if(!Number.isFinite(value)) throw Error(id+' non-finite '+name);
