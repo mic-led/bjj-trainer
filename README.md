@@ -4,7 +4,7 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree that opens 
 
 ## Files
 
-- `index.html`: the site. Three.js 0.147.0 loads from a CDN. Open it in a browser with the other `.js` files beside it.
+- `index.html`: the site. Three.js 0.147.0 is `three.min.js`. Open it in a browser with the other `.js` files beside it.
 - `player.js`: the 3D player that draws and controls the animations.
 - `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
 - `study.js`: the detailed notes for study mode, two details and one common mistake per step. The format is at the top of the file.
@@ -14,6 +14,7 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree that opens 
 - `openers.js`: small adjustments that make a stable partner react, what each reaction opens, and arrows for the 3D view. Closed guard so far.
 - `sides.js`: the eight types of side control with advantages, disadvantages and switches. The poses are stills in `animation-source/moves/sc*.js`. `node links.js sides` rebuilds only the motion between them, and `node links.js b9` only the motion into and out of one move.
 - `grips.js`: the gable grip and S-grip, a close-up 3D view of two hands locking, and which moves use each one (`GRIPUSE`).
+- `sw.js`, `manifest.webmanifest`, `icon-*.png`, `archivo.woff2`: the Home Screen version. GitHub Pages serves `main` at https://mic-led.github.io/bjj-trainer/. The whole app is kept on the phone for offline use, and a merge to `main` shows up there as "A new version is ready". New `.js` files are picked up from the script tags in `index.html`.
 - `poses.js`: generated animation frames. Do not edit by hand.
 - `animation-source/moves/<id>.js`: one file per move, with its poses, grips and highlighted contacts. **Edit these.**
 - `animation-source/build.js`: solves limb lengths and collisions, then writes `poses.js`.

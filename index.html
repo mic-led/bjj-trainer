@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BJJ recall trainer</title>
-<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a study library as the home screen, where each animated move can be taken apart step by step with small details and arrows for the forces, leverage and pivots, a move tree with one flow chart per position to pan and zoom, with roots for bottom positions, a canopy for top positions and submissions as red fruit, and a free flow mode where one continuous 3D roll moves from position to position, and 85 moves with written steps. Study goes position, then a tie, grip or guard such as the Russian tie or De La Riva (42 of them), then the move. The gable grip and S-grip are shown up close with where to use each. Eight types of side control can be compared, with their advantages and disadvantages and the switches between them in 3D. Closed guard has ten small adjustments that make a stable partner react and open attacks. Every move opens a study page with its steps, why it works and how partners counter it. Twenty moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a study library as the home screen, where each animated move can be taken apart step by step with small details and arrows for the forces, leverage and pivots, a move tree with one flow chart per position to pan and zoom, with roots for bottom positions, a canopy for top positions and submissions as red fruit, and a free flow mode where one continuous 3D roll moves from position to position, and 206 moves with written steps. Study goes position, then a tie, grip or guard such as the Russian tie or De La Riva (72 of them), then the move. The gable grip and S-grip are shown up close with where to use each. Eight types of side control can be compared, with their advantages and disadvantages and the switches between them in 3D. Closed guard has ten small adjustments that make a stable partner react and open attacks. Every move opens a study page with its steps, why it works and how partners counter it. Twenty moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d5bd1"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BJJ Trainer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>@font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#14161a,#f2f3f5);--soft:light-dark(#5a606b,#a9afba);--line:light-dark(#d9dce2,#30343c);--mat:light-dark(#1d5bd1,#173f8f);--tint:light-dark(#e8effc,#182339);--link:light-dark(#1a50b8,#8db4ff);--red:light-dark(#c8182a,#ff6b78)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .band{padding:24px max(5vw,16px)}.in{max-width:760px;margin:auto}
 h1,h2,h3{line-height:1.12;margin:0;font-weight:800;text-wrap:balance}h2{font-size:26px}h3{font-size:19px}p{margin:8px 0}
 button,select,textarea,input{font:inherit;color:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:10px 14px}
@@ -27,6 +30,8 @@ nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid
 nav button{flex:1 1 auto;padding:10px 4px;max-width:250px;border:0;border-radius:0;border-bottom:4px solid transparent;background:none}
 nav button[aria-current=page]{border-color:var(--red)}
 </style>
+<div id="bar" role="status" hidden></div>
+<style>#bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.35;box-shadow:0 6px 24px rgba(10,20,50,.3)}#bar p{margin:0;flex:1}#bar button{flex:none}#bar button{color:var(--ink)}</style>
 <header class="band mat"><div class="in"><h1>BJJ recall trainer</h1><p id="count">Loading your progress</p></div>
 <svg viewBox="0 0 720 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <path d="M-900 34H1620V74H-900Z" fill="#fff"/><path d="M-900 62H1620V74H-900Z" fill="#d3d9e4"/>
@@ -168,7 +173,7 @@ summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid v
 </main>
 
 <script src="poses.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="three.min.js"></script>
 <script src="player.js"></script>
 <script src="study.js"></script>
 <script src="forces.js"></script>
@@ -296,7 +301,7 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const say=t=>{$('save').textContent=t};
 const chain={};
 const push=(k,id)=>{const p=k+'/'+id;chain[p]=(chain[p]||Promise.resolve()).then(()=>db.doc(p).set({...S[k][id]})).then(()=>say('Progress saved'),()=>say('Could not sync. Your progress is kept on this device.'))};
-const put=(k,id,v)=>{S[k][id]={...v,t:Date.now(),...(synced?{}:{off:true})};keep();if(synced)push(k,id);else say('Kept on this device for now')};
+const put=(k,id,v)=>{S[k][id]={...v,t:Date.now(),...(synced?{}:{off:true})};keep();if(synced)push(k,id);else say(db?'Kept on this device for now':'Saved on this device')};
 const live=k=>Object.entries(S[k]).filter(([,v])=>!v.del).map(([id,v])=>({...v,id}));
 const deck=()=>[...C,...live('moves').map(m=>({id:m.id,p:m.p,q:m.q,s:m.s||[],t:'',own:1}))];
 const pos=id=>P.find(p=>p[0]===id)||P[0];
@@ -900,7 +905,7 @@ const sync=async()=>{
   const timer=setTimeout(()=>{open();say('Saved progress has not loaded yet. Ratings are kept on this device.')},10000);
   try{
     db=await window.claude?.use?.('db')||null;
-    if(!db){clearTimeout(timer);open();say('Progress is kept on this device only');return}
+    if(!db){clearTimeout(timer);open();say('Progress is saved on this device');return}
     const got=new Set();
     for(const k of K)db.collection(k).onSnapshot(s=>{
       if(s.metadata?.fromCache)return;
@@ -913,7 +918,18 @@ const sync=async()=>{
       if(got.size===K.length){synced=true;for(const j of K)for(const id in S[j])if(S[j][id].off){delete S[j][id].off;push(j,id)}
         clearTimeout(timer);if(!ready){open();say('')}elsehead()}
     },()=>{clearTimeout(timer);open();say('Could not load saved progress. Ratings are kept on this device.')});
-  }catch{clearTimeout(timer);open();say('Progress is kept on this device only')}};
+  }catch{clearTimeout(timer);open();say('Progress is saved on this device')}};
+// the web version, outside Claude: works offline, offers updates, and says how to put it on the Home Screen
+if('serviceWorker' in navigator&&isSecureContext&&!window.claude&&!/claude/.test(location.hostname)){
+  const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches,sw=navigator.serviceWorker,had=!!sw.controller;let seen=Date.now();
+  const bar=(t,b,f)=>{$('bar').innerHTML=`<p>${t}</p><button>${b}</button>`;$('bar').hidden=false;$('bar').querySelector('button').onclick=()=>{$('bar').hidden=true;f?.()}};
+  const check=()=>sw.controller?.postMessage('check');
+  sw.register('sw.js').then(()=>{if(had)setTimeout(check,3000)}).catch(()=>{});
+  sw.addEventListener('message',e=>{if(e.data==='fresh')bar('A new version is ready.','Reload',()=>location.reload())});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-seen>6e5){seen=Date.now();check()}});
+  navigator.storage?.persist?.().catch?.(()=>{});
+  let told=true;try{told=localStorage.getItem('bjj-told')}catch{}
+  if(!app&&!told&&(/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))bar('<b>Put this on your Home Screen.</b> In Safari, tap Share, then Add to Home Screen. Share may be under the three dots.','Got it',()=>{try{localStorage.setItem('bjj-told',1)}catch{}})}
 window.claude?.hot?.snapshot?.(snap);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
