@@ -153,7 +153,7 @@ summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid v
 <div id="lab"><div class="anim" id="sbox"><div class="stage"><svg id="fx" aria-hidden="true"></svg><div class="cap" id="scap" hidden><b></b><span></span></div></div></div>
 <div id="s3d"><input id="scrub" type="range" min="0" max="100" step="any" value="0" aria-label="Move through the technique">
 <div class="stops" id="stops"></div>
-<div class="ctl"><button data-sloop aria-pressed="false">Loop step</button><button data-wide>Zoom out</button><button data-xr aria-pressed="false">X-ray</button></div>
+<div class="ctl4"><button data-sloop aria-pressed="false">Loop step</button><button data-wide>Zoom out</button><button data-xr aria-pressed="false">X-ray</button><button data-body aria-pressed="false">New body</button></div>
 <div class="seg" role="group" aria-label="What to look at"><button data-layer="d" aria-pressed="true">Technique</button><button data-layer="f" aria-pressed="false">Forces</button></div></div>
 <div id="sstill"></div>
 <div id="notes"></div></div><div id="deep"></div>
@@ -174,6 +174,7 @@ summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid v
 
 <script src="poses.js"></script>
 <script src="three.min.js"></script>
+<script src="person.js"></script>
 <script src="player.js"></script>
 <script src="study.js"></script>
 <script src="forces.js"></script>
@@ -794,11 +795,13 @@ const loopStep=()=>sd.w?.loop(sd.at[Math.max(0,sd.i-1)],sd.at[Math.max(1,sd.i)])
 const note=j=>{const same=sd.f===j;sd.f=same?null:j;document.querySelectorAll('#study [data-note]').forEach(e=>e.classList.toggle('on',!same&&+e.dataset.note===j));sd.w?.focus(same?null:items()[j].at);scap(same?null:items()[j])};
 const scap=d=>{const c=$('scap');c.hidden=!d;if(d){c.children[0].textContent=d.n;c.children[1].textContent=d.t}};
 document.addEventListener('study',e=>{$('scrub').value=e.detail.x});
+$('study').querySelector('[data-body]').setAttribute('aria-pressed',realBody());
 $('scrub').addEventListener('input',e=>{const x=+e.target.value;if(sd.loop){sd.loop=false;$('study').querySelector('[data-sloop]').setAttribute('aria-pressed',false)}sd.w?.seek(x);
   let n=0;sd.at.forEach((a,j)=>{if(Math.abs(a-x)<Math.abs(sd.at[n]-x))n=j});if(n!==sd.i){const keep=x;step3(n);sd.w.seek(keep)}});
-const studyClick=d=>{if(d.g)sd.g=d.g;if(d.grip&&d.grip!==sd.g){sd.g=d.grip;gripCard()}if(d.gv==='again')GV.show(sd.g);if(d.gv==='flip')GV.back();if(d.type)typeTo(d.type,d.say);if(d.t)sd.t=d.t;if(d.study)openStudy(d.study,'keep' in d,d.nudge!=null?+d.nudge:null);if(d.nud!=null){nudge(sd.i===+d.nud?-1:+d.nud);document.querySelector(`[data-nud="${d.nud}"]`)?.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}if(d.layer){sd.layer=d.layer;step3('first' in d?0:sd.i)}if(d.stop!=null){step3(+d.stop);const y=$('study').getBoundingClientRect().top+scrollY-46;if(scrollY>y+60)scrollTo({top:y,behavior:calm.matches?'auto':'smooth'})}
+const studyClick=(d,b)=>{if(d.g)sd.g=d.g;if(d.grip&&d.grip!==sd.g){sd.g=d.grip;gripCard()}if(d.gv==='again')GV.show(sd.g);if(d.gv==='flip')GV.back();if(d.type)typeTo(d.type,d.say);if(d.t)sd.t=d.t;if(d.study)openStudy(d.study,'keep' in d,d.nudge!=null?+d.nudge:null);if(d.nud!=null){nudge(sd.i===+d.nud?-1:+d.nud);document.querySelector(`[data-nud="${d.nud}"]`)?.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}if(d.layer){sd.layer=d.layer;step3('first' in d?0:sd.i)}if(d.stop!=null){step3(+d.stop);const y=$('study').getBoundingClientRect().top+scrollY-46;if(scrollY>y+60)scrollTo({top:y,behavior:calm.matches?'auto':'smooth'})}
   if(d.note!=null)note(+d.note);if('wide' in d){sd.f=null;document.querySelectorAll('#study .on').forEach(e=>e.classList.remove('on'));sd.w?.focus(null);scap(null)}
   if('xr' in d){sd.xr=!sd.xr;$('study').querySelector('[data-xr]').setAttribute('aria-pressed',sd.xr);sd.w?.fade(sd.xr)}
+  if('body' in d){const on=realBody(b?.getAttribute('aria-pressed')!=='true');b?.setAttribute('aria-pressed',on)}
   if('sloop' in d){sd.loop=!sd.loop;$('study').querySelector('[data-sloop]').setAttribute('aria-pressed',sd.loop);sd.loop?loopStep():sd.w?.seek(sd.at[sd.i],500)}
   if('back2' in d)backStudy()};
 const tree=snap=>{$('grove').hidden=!TR.all;$('guide').hidden=!!TR.all;if(!TR.all)return guide(snap);paint();mark();const {h}=room();if(TR.seenH!==h||!TR.sel){TR.seenH=h;if(!TR.sel)fitAll(true)}aim();const b=$('sheet').querySelector('.anim');if(b)openAnim(b)};
@@ -884,7 +887,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.r!=null)rate(+d.r);
   freeClick(d);
   if('more' in d){b.nextElementSibling.hidden=false;b.hidden=true}
-  treeClick(d);studyClick(d);
+  treeClick(d);studyClick(d,b);
   if(d.a==='show'){shown=true;card()}
   if(d.a==='ahead'){ahead=true;next()}
   if(d.a==='undo'&&last){const l=last;last=null;put('cards',l.id,l.was||{b:null,d:null});cur=l.id;shown=true;$('undo').hidden=true;head();card()}
