@@ -1,1 +1,1 @@
-{"name":"bjj-trainer-animations","private":true,"dependencies":{"three":"0.147.0"}}
+{"name":"bjj-trainer-animations","private":true,"dependencies":{"@dimforge/rapier3d-compat":"0.19.3","three":"0.147.0"}}

@@ -32,54 +32,219 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
   const floor=new T.Mesh(new T.BoxGeometry(480,8,300),mat(0xa9bad8));floor.position.set(205,-4,0);floor.receiveShadow=true;const ground=new T.Group(),lines=[];ground.add(floor);sc.add(ground);
   for(const x of [85,205,325]){const l=new T.Mesh(new T.BoxGeometry(1.2,.3,300),mat(0xe8eef9));l.position.set(x,.1,0);sc.add(l);lines.push(l)}
-  const body=(c,dark,hair)=>{const g=new T.Group(),M={gi:mat(c),dk:mat(dark),sk:mat(0xd08c60),hr:mat(hair),bt:mat(0xffffff),bk:mat(0x14161a)},
-      add=(geo,m,p,s,par=trunk)=>{const o=new T.Mesh(geo,m);if(p)o.position.set(...p);if(s)o.scale.set(...s);o.castShadow=true;o.receiveShadow=true;par.add(o);return o};
-    const trunk=new T.Group();g.add(trunk);
-    // local axes: x = their right, y = head, z = their back
-    add(new T.SphereGeometry(1,24,16),M.gi,[0,3,0],[15.5,12,11.5]);
-    const waist=add(new T.CylinderGeometry(15.5,13.5,34,24),M.gi,[0,23,0],[1,1,.72]);
-    add(new T.SphereGeometry(1,24,16),M.gi,[0,42,0],[18,14,11.5]);
-    add(new T.TorusGeometry(14.8,2.1,8,28).rotateX(Math.PI/2),M.bt,[0,11,0],[1,1,.72]);
-    add(new T.BoxGeometry(6,5,4),M.bt,[0,11,-11.4]);
-    for(const k of [-1,1]){const l=add(new T.BoxGeometry(3.4,36,1.6),M.dk,[k*4.4,31,-11.6]);l.rotation.z=-k*.24;const e=add(new T.CylinderGeometry(1.8,1.8,14,8),M.bt,[k*3,5,-11.2]);e.rotation.z=k*.35}
-    add(new T.CylinderGeometry(5,6,14,14),M.sk,[0,58,0]);add(new T.SphereGeometry(1,24,18),M.sk,[0,73,-.5],[9.6,12,10.8]);
-    add(new T.SphereGeometry(1,24,18,0,Math.PI*2,0,Math.PI*.55),M.hr,[0,74.5,1.4],[10.3,12.4,11]).rotation.x=.45;
-    add(new T.ConeGeometry(1.9,4.5,10),M.sk,[0,72,-11.6]).rotation.x=-.35;
-    for(const k of [-1,1]){add(new T.SphereGeometry(1.25,10,8),M.bk,[k*3.6,75,-10]);add(new T.SphereGeometry(2.3,10,8),M.sk,[k*9.6,73,0])}
-    const seg=(r1,r2,m)=>{const o=add(new T.CylinderGeometry(r2,r1,1,16),m,null,null,g);return o},ball=(r,m)=>add(new T.SphereGeometry(r,16,12),m,null,null,g);
-    const limb=(a,b,c2,leg)=>({u:seg(a,b,M.gi),l:seg(b,c2,M.gi),j:ball(b,M.gi),t:ball(a,M.gi),c:seg(c2+.7,c2+.7,M.dk),e:leg?ball(1,M.sk):ball(5,M.sk),leg});
-    const R=[limb(7.2,5.8,5,0),limb(7.2,5.8,5,0),limb(10,7.6,5.8,1),limb(10,7.6,5.8,1)];sc.add(g);
-    const all=[...Object.values(M)],own=(list)=>{const c={};for(const o of list){const k=o.material.uuid;o.material=c[k]||(c[k]=o.material.clone());if(!all.includes(o.material))all.push(o.material)}return Object.values(c)};
-    const kids=trunk.children,at=(lo,hi)=>kids.filter(o=>o.position.y>=lo&&o.position.y<hi),part={W:own(at(-5,20)),C:own(at(20,50)),N:own(at(50,65)),H:own(at(65,99))};
-    ['Ru','Lu','Rt','Lt'].forEach((n,i)=>{const L=R[i];part[n]=own([L.u,L.t]);part[n[0]+(i>1?'s':'f')]=own([L.l,L.j,L.c]);part[n[0]+(i>1?'k':'h')]=own([L.e])});
-    // Keep the pelvis and belt on the root. The upper gi and head pivot
-    // together, and the waist cylinder bridges their two orientations.
-    const upper=new T.Group();
-    upper.position.y=23;
-    for(const mesh of [...kids]) if(mesh.position.y>23){
-      upper.add(mesh);
-      mesh.position.y-=23;
+  // Elliptical sections [height, half width, half depth, forward offset].
+  // Join every ring around its seam so the shading is continuous.
+  function contour(rows,n=20,length=1){
+    const pos=[],index=[];
+    rows.forEach(([y,x,z=x,d=0],i)=>{
+      for(let j=0;j<n;j++){
+        const t=2*Math.PI*j/n,a=i*n+j,b=i*n+(j+1)%n;
+        pos.push(x*Math.sin(t),y*length,d+z*Math.cos(t));
+        if(i)index.push(a-n,b-n,a,b-n,b,a);
+      }
+    });
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.setIndex(index);geo.computeVertexNormals();
+    const coords=geo.getAttribute('position');
+    if(length!==1)for(let i=0;i<coords.count;i++)coords.setY(i,coords.getY(i)/length);
+    return geo;
+  }
+  // Blend the waist across pelvis, lumbar and chest bones. The final bone
+  // shares the upper body's authored transform so its sockets stay aligned.
+  function jacket(trunk,material){
+    const rows=[[-9,.1,.1],[-6,12,9],[1,16,11],[8,15.8,10.9],[14,14.8,10.2],
+      [19,14,9.9],[23,14.4,10],[27,15,10.2],[32,16.2,10.8],[39,18,11],
+      [44,18.7,11],[48,17,9.8],[51,12,8],[54,5.5,5],[54.2,.1,.1]];
+    const geo=contour(rows,28),indices=[],weights=[];
+    for(const [y] of rows)for(let i=0;i<28;i++){
+      const t=T.MathUtils.smoothstep(y,12,34)*2;
+      indices.push(0,1,2,0);
+      weights.push(Math.max(0,1-t),1-Math.abs(t-1),Math.max(0,t-1),0);
     }
-    trunk.add(upper);
-    return {g,trunk,upper,waist,R,all,part}};
+    geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4));
+    geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+    // Keep the belt line and rib cage separately addressable by study mode.
+    const split=5*28*6;
+    geo.addGroup(0,split,0);
+    geo.addGroup(split,geo.index.count-split,1);
+    const skin=new T.SkinnedMesh(geo,material),bones=[new T.Bone(),new T.Bone(),new T.Bone()];
+    skin.add(bones[0]);bones[0].add(bones[1]);bones[1].add(bones[2]);
+    bones[1].position.y=23;
+    skin.castShadow=skin.receiveShadow=true;
+    trunk.add(skin);skin.bind(new T.Skeleton(bones));
+    return bend=>{
+      bones[1].quaternion.identity().slerp(bend,.5);
+      bones[2].quaternion.copy(bones[1].quaternion);
+    };
+  }
+  const body=(c,dark,hair)=>{
+    const g=new T.Group(),trunk=new T.Group(),upper=new T.Group();
+    g.add(trunk);trunk.add(upper);upper.position.y=23;
+    const all=[],part={};
+    const paint=(name,color)=>{
+      const m=mat(color);all.push(m);(part[name]??=[]).push(m);return m;
+    };
+    const mesh=(parent,geo,m,x=0,y=0,z=0)=>{
+      const o=new T.Mesh(geo,m);o.position.set(x,y,z);
+      o.castShadow=o.receiveShadow=true;parent.add(o);return o;
+    };
+    const oval=(parent,m,x,y,z,w,h,d)=>{
+      const o=mesh(parent,new T.SphereGeometry(1,14,10),m,x,y,z);o.scale.set(w,h,d);return o;
+    };
+    const skin=0xd99770,belt=paint('W',0xf3f4f5),trim=paint('C',dark);
+    const flex=jacket(trunk,[paint('W',c),paint('C',c)]);
+    mesh(trunk,new T.CylinderGeometry(16,16.6,4,32),belt,0,11).scale.z=.73;
+    oval(trunk,belt,0,11,-12,3.7,2.6,2);
+    for(const k of [-1,1]){
+      mesh(trunk,new T.BoxGeometry(3,12,1.3),belt,k*3.4,5,-12).rotation.z=k*.35;
+      mesh(upper,new T.BoxGeometry(3.2,31,1.6),trim,k*4.2,12,-10.5).rotation.z=-k*.31;
+    }
+    // A short collar follows the base of the neck.
+    mesh(upper,new T.TorusGeometry(6.7,1.2,8,24).rotateX(Math.PI/2),trim,0,29).scale.z=1.1;
+    const face=paint('H',skin),ink=paint('H',hair);
+    // Broad cranium tapering into cheekbones and chin, above a separate neck.
+    mesh(upper,new T.CylinderGeometry(5.1,6.2,14,20),paint('N',skin),0,34);
+    const head=new T.Group();upper.add(head);head.position.y=50;
+    mesh(head,contour([[-11,.4,1,-5],[-10,4,5,-4],[-7,6.9,7.4,-2],
+      [-3,8.4,9.6,-.4],[1,8.8,10],[5,8.9,9.6],[9,6.3,7],[11,.2,.2]],24),face);
+    mesh(head,contour([[-1,8.7,8,2.5],[3,9.1,10,.6],[6,9,10.2],
+      [9,7.5,8.4],[11,4.8,5.6],[12,.1,.1]],24),ink).rotation.x=.28;
+    oval(head,face,0,-1.6,-9.9,1.25,2.1,1.4);
+    oval(head,paint('H',0x995d4c),0,-5.9,-9.45,2,.29,.32);
+    for(const k of [-1,1]){
+      oval(head,face,k*8.6,-1,.2,1.4,2.55,1.7);
+      oval(head,ink,k*3.5,.1,-9.25,1,.57,.48);
+      oval(head,ink,k*3.5,1.6,-9.15,1.9,.34,.48).rotation.z=k*.11;
+    }
+    function limb(i){
+      const leg=i>1,side=i%2?-1:1,prefix=side>0?'R':'L';
+      const prox=paint(prefix+(leg?'t':'u'),c),lower=prefix+(leg?'s':'f');
+      const distal=paint(lower,c),edge=paint(lower,dark),bare=paint(prefix+(leg?'k':'h'),skin);
+      const u=mesh(g,contour(leg?[[0,9.2],[.22,9.7],[.55,9],[.85,7.4],[1,7.2]]:
+        [[0,6.9],[.18,7.3],[.48,6.7],[.8,5.5],[1,5.4]],20,leg?44:31),prox);
+      const l=mesh(g,contour(leg?[[0,7.2],[.18,7.1],[.36,7.3],[.72,5.4],[1,4.5]]:
+        [[0,5.4],[.22,5.9],[.45,5.35],[.83,4.2],[1,3.8]],20,leg?44:31),distal);
+      const rad=leg?9.5:7,jr=leg?7.3:5.5;
+      const t=oval(g,prox,0,0,0,rad,rad,rad),j=oval(g,distal,0,0,0,jr,jr,jr);
+      const cuff=mesh(g,new T.CylinderGeometry(leg?5:4.25,leg?5.3:4.65,1,16),edge);
+      const e=new T.Group();g.add(e);
+      const fingers=[],toes=new T.Group();
+      if(leg){
+        oval(e,bare,0,0,0,4.3,4.5,4.6);
+        oval(e,bare,0,0,5,4,3.9,7.3);
+        oval(e,bare,0,0,9.5,4.6,3.1,4);
+        e.add(toes);toes.position.z=10;
+        for(let n=0;n<5;n++)oval(toes,bare,side*(n*1.72-3.4),0,2.4-.25*n,1.04,1.6,2.3-.16*n);
+      }else{
+        oval(e,bare,0,1.7,0,4.1,4.5,2.9);
+        oval(e,bare,-side*3.6,2.9,1.2,1.65,2.9,1.55).rotation.z=side*.28;
+        for(let n=0;n<4;n++){
+          const root=new T.Group();e.add(root);root.position.set((n-1.5)*1.85,4.3,0);
+          const len=[2.3,2.65,2.45,2][n];
+          oval(root,bare,0,len*.46,0,1.02,len*.73,1.16);
+          const tip=oval(root,bare,0,len,0,.95,len*.68,1.04);
+          fingers.push({root,tip,len});
+        }
+      }
+      return {leg,side,u,l,t,j,c:cuff,e,fingers,toes};
+    }
+    const R=[0,1,2,3].map(limb);sc.add(g);
+    return {g,trunk,upper,flex,R,all,part};
+  };
   const you=body(0x1746c4,0x0a2566,0x3a2618),them=body(0xc01020,0x5c0610,0x17171a);
   const lay=(o,a,b)=>{const d=b.clone().sub(a),n=d.length()||1;o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,n,1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(n))};
-  const setLimb=(L,a,k,e,s,pole)=>{const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
-    L.t.position.copy(a);lay(L.u,a,k);lay(L.l,k,e);L.j.position.copy(k);const w=e.clone().sub(k).normalize();lay(L.c,e.clone().addScaledVector(w,-4),e);
+  // Orient the palm from the elbow plane and flex the fingers around nearby
+  // limbs. Compute from this frame alone so seeking and reverse play agree.
+  function hand(L,a,k,e,w,other){
+    const end=e.clone().addScaledVector(w,3);
+    const v=other.v;
+    let gap=Infinity,contact;
+    const consider=(p,radius)=>{
+      const distance=p.distanceTo(end)-radius;
+      if(distance<gap){gap=distance;contact=p}
+    };
+    for(let i=0;i<4;i++){
+      const mid=v[i+1];
+      for(const point of [i<2?v[9+i]:v[0],v[5+i]]){
+        const p=new T.Line3(mid,point).closestPointToPoint(end,true,new T.Vector3());
+        consider(p,i<2?5.5:7);
+      }
+    }
+    const head=V(0,50,0).applyQuaternion(other.spine||new T.Quaternion())
+      .addScaledVector(UP,23).applyQuaternion(other.q).add(v[0]);
+    consider(head,10);
+    const post=1-T.MathUtils.smoothstep(end.y,5.5,10);
+    const curl=(1-T.MathUtils.smoothstep(gap,5,13))*(1-post);
+    const axis=w.clone();
+    // A planted wrist extends rather than pointing the fingers into the mat.
+    if(axis.y<0 && end.y<11){
+      const tangent=axis.clone().setY(0);
+      if(tangent.lengthSq()<.0001)tangent.copy(k).sub(a).setY(0);
+      if(tangent.lengthSq()<.0001)tangent.set(L.side,0,0);
+      axis.lerp(tangent.normalize(),1-T.MathUtils.smoothstep(end.y,6,11)).normalize();
+    }
+    const across=k.clone().sub(a).cross(axis);
+    if(across.lengthSq()<.0001)across.copy(Math.abs(axis.y)<.9?UP:V(1,0,0)).cross(axis);
+    across.normalize();
+    // Roll the palm toward the mat for a post, keeping the wrist at
+    // the solved forearm endpoint. Avoid reflecting the basis on swap.
+    if(post || curl){
+      const direction=contact.clone().sub(end).normalize().lerp(V(0,-1,0),post);
+      const flat=axis.clone().cross(direction);
+      if(flat.lengthSq()>1e-6){
+        flat.normalize();
+        const twist=Math.atan2(axis.dot(across.clone().cross(flat)),across.dot(flat));
+        const roll=T.MathUtils.clamp(twist,-1.35,1.35);
+        across.applyAxisAngle(axis,twist*post+roll*curl);
+      }
+    }
+    const normal=across.clone().cross(axis);
+    L.e.position.copy(e);
+    L.e.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(across,axis,normal));
+    L.fingers.forEach(({root,tip,len})=>{
+      root.rotation.x=.18*(1-post)+curl*.91;
+      const angle=.25*(1-post)+curl*1.07;
+      tip.rotation.x=angle;
+      tip.position.set(0,len+Math.cos(angle)*len*.46,Math.sin(angle)*len*.46);
+    });
+  }
+  const setLimb=(L,a,k,e,other,pole)=>{const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
+    L.t.position.copy(a);lay(L.u,a,k);lay(L.l,k,e);L.u.position.copy(a);L.l.position.copy(k);L.j.position.copy(k);const w=e.clone().sub(k).normalize();lay(L.c,e.clone().addScaledVector(w,-4),e);
     if(L.leg){const toe=p.clone().addScaledVector(w,-p.dot(w)).normalize();if(L.hook){const d=L.hook.clone();d.addScaledVector(w,-d.dot(w)).normalize();toe.lerp(d,L.hk).normalize()}const low=Math.min(1,Math.max(-1,(4.3-e.y)/11));
       if(toe.y<low) toe.setY(0).setLength(Math.sqrt(1-low*low)).setY(low);
-      L.e.position.copy(e).addScaledVector(toe,5);L.e.scale.set(4.6,4.4,10);L.e.quaternion.setFromUnitVectors(V(0,0,1),toe)}else L.e.position.copy(e).addScaledVector(w,3)};
-  const place=(b,p)=>{const hk=p.s>2.5?Math.min(1,(p.s-1.4)/10):0,sp=p.s>2.5?1.4:p.s;b.R.forEach(L=>{L.hk=hk;L.hook=hk?V(0,-1,-.35).applyQuaternion(p.q):null});const q=p.q,h=p.v[0],rt=V(1,0,0).applyQuaternion(q),at=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(h);b.trunk.position.copy(h);b.trunk.quaternion.copy(q);
+      L.e.position.copy(e);
+      const width=toe.clone().cross(w).normalize();
+      if(width.lengthSq()<1e-8) width.copy(Math.abs(toe.y)<.9?UP:V(1,0,0)).cross(toe).normalize();
+      const height=e.y+toe.y*14;
+      L.toes.rotation.x=(1-T.MathUtils.smoothstep(height,1.6,6))*.35*(toe.clone().cross(width).y>0?-1:1);
+      L.e.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(width,toe.clone().cross(width),toe));
+    }else hand(L,a,k,e,w,other)};
+  function clearMat(q,leg,height){
+      // Keep the end of a rotated sole or hand above the mat, including
+      // samples between stops. Only adjust its pitch, never its root.
+      const forward=(leg?V(0,0,1):V(0,1,0)).applyQuaternion(q);
+      const min=leg?Math.max((4.8-height)/11,(4.35-height)/15):(3.8-height)/9;
+      if(forward.y<min){
+        const side=forward.clone().cross(UP);
+        if(side.lengthSq()<1e-8)side.set(1,0,0);
+        const pitch=Math.asin(Math.min(1,min))-Math.asin(Math.max(-1,forward.y));
+        q.premultiply(new T.Quaternion().setFromAxisAngle(side.normalize(),pitch));
+      }
+  }
+  const place=(b,p,other)=>{const hk=p.s>2.5?Math.min(1,(p.s-1.4)/10):0,sp=p.s>2.5?1.4:p.s;b.R.forEach(L=>{L.hk=hk;L.hook=hk?V(0,-1,-.35).applyQuaternion(p.q):null});const q=p.q,h=p.v[0],rt=V(1,0,0).applyQuaternion(q),at=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(h);b.trunk.position.copy(h);b.trunk.quaternion.copy(q);
     const bend=b.upper.quaternion;
     if(p.spine) bend.copy(p.spine); else bend.identity();
-    const top=V(0,17,0).applyQuaternion(bend),bottom=V(0,-17,0);
-    b.waist.position.copy(top).lerp(bottom,.5).addScaledVector(UP,23);
-    const axis=top.sub(bottom);
-    b.waist.scale.y=axis.length()/34;
-    b.waist.quaternion.identity().slerp(bend,.5);
+    b.flex(bend);
     const upperRight=V(1,0,0).applyQuaternion(bend).applyQuaternion(q);
-    [1,-1].forEach((k,i)=>{setLimb(b.R[i],p.v[9+i],p.v[1+i],p.v[5+i],0,u=>upperRight.clone().cross(u).negate().addScaledVector(upperRight,k*.55).add(V(0,-.25,0)));
-      setLimb(b.R[2+i],at(k*8.5,0,0),p.v[3+i],p.v[7+i],0,u=>rt.clone().cross(u).addScaledVector(rt,k*sp))});b.head=V(0,50,0).applyQuaternion(bend).addScaledVector(UP,23).applyQuaternion(q).add(h)};
+    [1,-1].forEach((k,i)=>{setLimb(b.R[i],p.v[9+i],p.v[1+i],p.v[5+i],other,u=>upperRight.clone().cross(u).negate().addScaledVector(upperRight,k*.55).add(V(0,-.25,0)));
+      setLimb(b.R[2+i],at(k*8.5,0,0),p.v[3+i],p.v[7+i],other,u=>rt.clone().cross(u).addScaledVector(rt,k*sp))});
+    b.R.forEach((L,i)=>{
+      const q=L.e.quaternion;
+      if(p.ends)q.copy(p.ends[i]);
+      clearMat(q,L.leg,L.e.position.y);
+    });
+    b.head=V(0,50,0).applyQuaternion(bend).addScaledVector(UP,23).applyQuaternion(q).add(h)};
   // unpack a move: per body 11 points (hip, 2 elbows, 2 knees, 2 hands, 2 feet, 2 shoulders), a rotation and the knee spread
   const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id]||{d:LINKS[id],i:[],c:[]},b=Uint8Array.from(atob(m.d),c=>c.charCodeAt(0)),n=new Int16Array(b.buffer),F=[];
     for(let i=0;i<n.length;i+=76)F.push([0,38].map(o=>{const a=n.subarray(i+o,i+o+38);return {v:Array.from({length:11},(_,k)=>V(a[k*3]/40,a[k*3+1]/40,a[k*3+2]/40)),q:new T.Quaternion(a[33],a[34],a[35],a[36]).normalize(),s:a[37]/1000}}));
@@ -94,6 +259,32 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
           dir:new T.Vector3().fromArray(data,offset+3).normalize(),load:data[offset+6]/1000};
       }));
     }
+    // Near full extension, the elbow plane can flip by 180 degrees in
+    // a single frame. Bound rotation on a cached track in both directions
+    // so random seeking and backwards playback use the same orientation.
+    // Use a scratch rig here: loading a link must not move either player.
+    const scratch=()=>({position:new T.Vector3(),quaternion:new T.Quaternion(),scale:new T.Vector3()});
+    const dummy={trunk:scratch(),upper:scratch(),flex:()=>{},R:you.R.map(({leg,side})=>({
+      leg,side,t:scratch(),u:scratch(),j:scratch(),l:scratch(),c:scratch(),e:scratch(),
+      toes:{rotation:{}},fingers:[]
+    }))};
+    for(const pair of F)pair.forEach((p,j)=>{
+      place(dummy,p,pair[1-j]);
+      p.ends=dummy.R.map(L=>L.e.quaternion.clone());
+    });
+    for(let pass=0;pass<8;pass++){
+      const direction=pass%2?-1:1;
+      for(let k=direction===1?1:F.length-2;k>=0&&k<F.length;k+=direction){
+        F[k].forEach((p,j)=>p.ends.forEach((q,i)=>{
+          const prev=F[k-direction][j].ends[i];
+          const excess=prev.angleTo(q)-.42;
+          if(excess>0){
+            q.rotateTowards(prev,excess*.6);
+            clearMat(q,i>1,p.v[5+i].y);
+          }
+        }));
+      }
+    }
     return {F,at:m.i,c:m.c}})());
   const mixLoad=(a,b,t)=>{
     if(!a.load || !b.load || a.pos.distanceTo(b.pos)>26 || a.dir.dot(b.dir)<0){
@@ -102,7 +293,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     }
     return {pos:a.pos.clone().lerp(b.pos,t),dir:a.dir.clone().lerp(b.dir,t).normalize(),load:a.load+(b.load-a.load)*t};
   };
-  const mix=(a,b,e)=>({loads:b.loads&&a.loads?.map((v,i)=>mixLoad(v,b.loads[i],e)),spine:a.spine?.clone().slerp(b.spine,e),v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
+  const mix=(a,b,e)=>({ends:a.ends?.map((q,i)=>q.clone().slerp(b.ends[i],e)),loads:b.loads&&a.loads?.map((v,i)=>mixLoad(v,b.loads[i],e)),spine:a.spine?.clone().slerp(b.spine,e),v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
   // contact glow
   const dot=document.createElement('canvas');dot.width=dot.height=128;{const c=dot.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.22,'rgba(255,226,60,.95)');g.addColorStop(.5,'rgba(255,190,0,.38)');g.addColorStop(1,'rgba(255,180,0,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}
   const tex=new T.CanvasTexture(dot),halos=[0,1,2,3].map(()=>{const h=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,opacity:0,depthTest:false,depthWrite:false}));h.renderOrder=9;h.visible=false;sc.add(h);return h});
@@ -156,7 +347,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     });
     dirty=true;
   };
-  const put=f=>{shownPose=f;showLoads();place(you,f[swap?1:0]);place(them,f[swap?0:1]);dirty=true};
+  const put=f=>{shownPose=f;showLoads();place(you,f[swap?1:0],f[swap?0:1]);place(them,f[swap?0:1],f[swap?1:0]);dirty=true};
   const fin=()=>once&&STOP[box.dataset.anim]!=null?STOP[box.dataset.anim]:S.length-1;
   const btn=()=>box.querySelector('[data-p="0"]');
   const mark=()=>{[...li].forEach((e,j)=>e.classList.toggle('on',j===cur));const p=btn();if(p)p.textContent=run?'Pause':'Play'};
@@ -175,7 +366,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   // turn and slide b on the mat so it lines up with a
   const fit=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b),mid=X=>X.reduce((t,v)=>t.add(v),V(0,0,0)).divideScalar(X.length),p=mid(P),q=mid(Q);let c=0,x=0;P.forEach((u,i)=>{const ax=u.x-p.x,az=u.z-p.z,bx=Q[i].x-q.x,bz=Q[i].z-q.z;c+=ax*bx+az*bz;x+=ax*bz-az*bx});
     const R=new T.Quaternion().setFromAxisAngle(UP,Math.atan2(x,c));p.y=q.y=0;return {R,t:p.sub(q.applyQuaternion(R))}};
-  const shift=(f,X)=>f.map(p=>({...p,v:p.v.map(v=>v.clone().applyQuaternion(X.R).add(X.t)),q:X.R.clone().multiply(p.q)}));
+  const shift=(f,X)=>f.map(p=>({...p,ends:p.ends?.map(q=>X.R.clone().multiply(q)),v:p.v.map(v=>v.clone().applyQuaternion(X.R).add(X.t)),q:X.R.clone().multiply(p.q)}));
   const flat=f=>f.map(p=>p.spine?p:{...p,spine:new T.Quaternion()});
   const apart=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b);return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
   const expand=it=>{const out=[];
