@@ -12,7 +12,7 @@ const anchor=(b,i)=>localPoint(b,AN[i].clone().add(b.sh[i]));const Z4=()=>[V(0,0
 const pole=(b,i,u)=>{const rt=V(1,0,0).applyQuaternion(b.q),k=i%2?-1:1,c=rt.clone().cross(u);const p=i<2?c.negate().addScaledVector(rt,k*.55).add(V(0,-.25,0)):c.addScaledVector(rt,k*SP(b));p.addScaledVector(u,-p.dot(u));return p.normalize()};
 const ideal=(b,i)=>{const a=anchor(b,i),d=b.E[i].clone().sub(a),L=LEN[i];let n=d.length()||1;const u=d.clone().divideScalar(n);n=Math.min(n,2*L-.5);return a.addScaledVector(u,n/2).addScaledVector(pole(b,i,u),Math.sqrt(L*L-n*n/4))};
 const HK=b=>b.s>2.5?Math.min(1,(b.s-1.4)/10):0,SP=b=>b.s>2.5?1.4:b.s;
-const toe=(b,i)=>{const w=b.E[i].clone().sub(b.J[i]).normalize(),u=b.E[i].clone().sub(anchor(b,i)).normalize(),p=pole(b,i,u);const t=p.addScaledVector(w,-p.dot(w)).normalize();{const h=HK(b);if(h){const d=V(0,-1,-.35).applyQuaternion(b.q);d.addScaledVector(w,-d.dot(w)).normalize();t.lerp(d,h).normalize()}}if(b.spine){
+const toe=(b,i)=>{if(b.feet)return b.feet[i-2];const w=b.E[i].clone().sub(b.J[i]).normalize(),u=b.E[i].clone().sub(anchor(b,i)).normalize(),p=pole(b,i,u);const t=p.addScaledVector(w,-p.dot(w)).normalize();{const h=HK(b);if(h){const d=V(0,-1,-.35).applyQuaternion(b.q);d.addScaledVector(w,-d.dot(w)).normalize();t.lerp(d,h).normalize()}}if(b.spine){
   const low=Math.min(1,Math.max(-1,(4.3-b.E[i].y)/11));
   if(t.y<low) t.setY(0).setLength(Math.sqrt(1-low*low)).setY(low);
 }else if(b.E[i].y<14&&t.y<-.2){t.y=-.05;t.normalize()}return t};
@@ -38,8 +38,10 @@ const caps=b=>{const c=[],tor=(n,p,q,r1,r2)=>c.push({n,b,a:loc(b,...p),z:loc(b,.
   for(let i=0;i<4;i++){const s=i%2?'L':'R',leg=i>1,a=anchor(b,i);c.push({n:s+(leg?'t':'u'),b,i,a,z:b.J[i].clone(),r1:leg?9.6:7,r2:leg?7.4:5.6,k:'u'});
     const w=b.E[i].clone().sub(b.J[i]).normalize();c.push({n:s+(leg?'s':'f'),b,i,a:b.J[i].clone(),z:b.E[i].clone().addScaledVector(w,leg?0:3),r1:leg?7.4:5.6,r2:leg?5.8:5.2,k:'l'});
     if(leg){const t=toe(b,i);c.push({n:s+'k',b,i,a:b.E[i].clone(),z:b.E[i].clone().addScaledVector(t,11),r1:4.8,r2:4.3,k:'k'})}}return c};
+// Flesh gives where a choke squeezes. A move can list pairs of parts, yours first, and how far each may press in.
+let SOFT={};const setSoft=m=>{SOFT=m||{}},give=(A,B)=>A.b!==B.b&&SOFT[A.n+'/'+B.n]||0;
 const near=(A,B)=>{const d1=A.z.clone().sub(A.a),d2=B.z.clone().sub(B.a),r=A.a.clone().sub(B.a),a=d1.dot(d1)+1e-9,e=d2.dot(d2)+1e-9,f=d2.dot(r),c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b;let s=den>1e-6?Math.min(1,Math.max(0,(b*f-c*e)/den)):.5,t=(b*s+f)/e;if(t<0){t=0;s=Math.min(1,Math.max(0,-c/a))}else if(t>1){t=1;s=Math.min(1,Math.max(0,(b-c)/a))}
-  const p=A.a.clone().addScaledVector(d1,s),q=B.a.clone().addScaledVector(d2,t);return {s,t,p,q,v:p.clone().sub(q),R:A.r1+(A.r2-A.r1)*s+B.r1+(B.r2-B.r1)*t}};
+  const p=A.a.clone().addScaledVector(d1,s),q=B.a.clone().addScaledVector(d2,t);return {s,t,p,q,v:p.clone().sub(q),R:A.r1+(A.r2-A.r1)*s+B.r1+(B.r2-B.r1)*t-give(A,B)}};
 const tmove=(b,p,d,w)=>{if(b.pin)w*=b.spine ? .55 : .05;b.h.addScaledVector(d,w);const ax=p.clone().sub(b.h).cross(d),n=ax.length();if(n>1e-6){const g=Math.min(.05,n*(b.spine ? .000075:RI)*w/TW);const h=b.h.clone();b.q.premultiply(new T.Quaternion().setFromAxisAngle(ax.divideScalar(n),g)).normalize()}};
 const wt=(c,u)=>c.k==='t'?TW:c.k==='u'?TW*(1-u)+u:1;
 const shove=(c,u,p,d)=>{const b=c.b;if(c.k==='t')tmove(b,p,d,TW);else if(c.k==='u'){b.J[c.i].addScaledVector(d,u);if(b.spine && c.i<2){
@@ -88,10 +90,10 @@ const goal=(S,G,k)=>S.forEach((b,j)=>{const g=G[j];b.s=g.s;to(b.h,g.h,.10*k);b.q
 const solve=(S,G,C,n,m,AL=[])=>{HELD=[new Set(),new Set()];AL.forEach(([t,w])=>{if(w>.3)HELD[t.me].add(t.L.join(''))});for(let i=0;i<n;i++){goal(S,G,1);C.forEach(([c,w])=>pull(S,c,.5*w));attach(S,AL);if(i%2)for(const b of S)for(let k=0;k<4;k++)rig.ease(b,k,.2);lens(S);hits(S);floor(S)}
   for(let i=0;i<m;i++){for(const b of S)for(let k=0;k<4;k++)if(!HELD[S.indexOf(b)].has('J'+k))b.J[k].lerp(ideal(b,k),.02);if(i<m*.8)attach(S,AL.map(([t,w])=>[t,w*.8]));if(i<m*.6)C.forEach(([c,w])=>pull(S,c,.25*w));lens(S);hits(S);floor(S);if(i>8&&i>m*.6&&pen(S)[0]>-.35)break}lens(S)};
 const copy=b=>({pin:b.pin,sh:b.sh.map(v=>v.clone()),h:b.h.clone(),q:b.q.clone(),s:b.s,E:b.E.map(v=>v.clone()),J:b.J.map(v=>v.clone())});
-const rig={T,V,seat,loc,anchor,caps,pick,best,near,selfOK,selfK,SELF,pen,LEN,parse,patt,localPoint,
+const rig={T,V,toe,seat,loc,anchor,caps,pick,best,near,selfOK,selfK,SELF,pen,LEN,parse,patt,localPoint,
   lens,hits,floor,remember,pull,attach,reset:()=>{SIDE=new Map()}};
 {const j=require('./joints');rig.twist=(b,i)=>j.twist(rig,b,i);rig.ease=(b,i,k)=>LOOSE?0:j.ease(rig,b,i,k)}
-rig.setLoose=setLoose;
+rig.setLoose=setLoose;rig.setSoft=setSoft;rig.give=give;
 module.exports=rig;
 if(require.main===module) build().catch(err=>{console.error(err);process.exitCode=1});
 async function build(){
@@ -100,7 +102,7 @@ const {smooth,sweepFrames}=require('./polish');
 if(!process.argv[2]) throw Error('Name the moves to build, e.g. node build.js b4');
 const only=process.argv[2].split(','),out={},N=36,SET=30;
 for(const id of only) if(!Object.hasOwn(A,id)) throw Error('Unknown move '+id);
-for(const id of only){setLoose(require('./moves/'+id).rig?.loose);const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A[id]];AT[id]=[AT[id][0],AT[id][1],...AT[id]];K[id]=[K[id][0],K[id][1],...K[id]]}let last,poses=A[id].map(([p,z])=>{last=z||last;const n=x=>x.split('/').map(k=>k.trim().split(' ').map(Number)),a=n(p.replace('~','')),b=n(last);return {via:p[0]==='~',f:[pose(a[0],b[0]),pose(a[1],b[1])]}});
+for(const id of only){setLoose(require('./moves/'+id).rig?.loose);setSoft(require('./moves/'+id).rig?.soft);const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A[id]];AT[id]=[AT[id][0],AT[id][1],...AT[id]];K[id]=[K[id][0],K[id][1],...K[id]]}let last,poses=A[id].map(([p,z])=>{last=z||last;const n=x=>x.split('/').map(k=>k.trim().split(' ').map(Number)),a=n(p.replace('~','')),b=n(last);return {via:p[0]==='~',f:[pose(a[0],b[0]),pose(a[1],b[1])]}});
   const con=K[id].map(parse),att=poses.map((_,i)=>patt((AT[id]||[])[i])),same2=(a,b)=>a.me===b.me&&a.L.join('')===b.L.join('');SIDE=new Map();let S=poses[0].f.map(make);if(PIN[id]!=null)for(const j of [].concat(PIN[id]))S[j].pin=1;let F=[],idx=[],st=0;
   att[0].forEach(t=>{if(t.loc)S[t.me][t.L[0]][t.L[1]].copy(localPoint(S[t.on],t.loc.clone()))});att[0].forEach(t=>{if(!t.loc){const c=caps(S[t.on]).find(c=>c.n===t.part);S[t.me][t.L[0]][t.L[1]].copy(c.a.clone().lerp(c.z,t.u)).add(V(0,0,-10).applyQuaternion(S[t.on].q))}});remember(S);TW=.012;solve(S,poses[0].f,con[0].map(c=>[c,1]),500,300,att[0].map(t=>[t,1]));TW=.1;solve(S,poses[0].f,con[0].map(c=>[c,1]),200,300,att[0].map(t=>[t,1]));TW=.22;F.push(S.map(copy));idx.push(0);remember(S);
   for(let k=1;k<poses.length;k++){const nx=st+1,via=poses[k].via,after=poses[k-1].via;for(let j=1;j<=N+(via?0:SET);j++){const e=Math.min(1,j/N),G=poses[k-1].f.map((p,i)=>mix(p,poses[k].f[i],e));const g0=poses[k-1].f.map((p,i)=>mix(p,poses[k].f[i],Math.min(1,(j-1)/N)));
@@ -137,9 +139,12 @@ for(const id of only){setLoose(require('./moves/'+id).rig?.loose);const warm=WAR
   const ps=F.map(pen),bad=ps.map((p,i)=>[i,+p[0].toFixed(1),p[1]]).sort((a,b)=>a[1]-b[1]).slice(0,3);let jump=0,len=0;F.forEach((f,i)=>f.forEach((b,j)=>{if(i)[...b.E,...b.J].forEach((v,t)=>jump=Math.max(jump,v.distanceTo([...F[i-1][j].E,...F[i-1][j].J][t])));b.J.forEach((v,t)=>{len=Math.max(len,Math.abs(v.distanceTo(anchor(b,t))-LEN[t]),Math.abs(v.distanceTo(b.E[t])-LEN[t]))})}));
   const cts=con.map((C,i)=>C.map(c=>{const S=F[idx[i]],X=pick(S[0],c.a);let p,g=0;if(!c.b){p=S[0].h.clone()}else if(c.b==='mat'){const x=X[0];p=(x.a.y<x.z.y?x.a:x.z).clone();g=p.y-x.r1;p.y=1}else{const o=best(X,pick(S[c.own?0:1],c.b));g=o.g;const n=o.m.v.length()||1;p=o.m.q.clone().addScaledVector(o.m.v,(o.y.r1+o.y.r2)/2/n)}return {a:c.a,b:c.b||'',o:c.own?1:0,p:p.toArray().map(Math.round),g:+g.toFixed(1)}}));
   const old=poses.filter(p=>!p.via).map(p=>pen(p.f.map(make))[0].toFixed(0)).join(' ');
-  let mid=0,mi='';F.forEach((f,i)=>{if(i)for(const e of [.25,.5,.75]){const g=f.map((b,j)=>{const a=F[i-1][j],m=(x,y)=>x.clone().lerp(y,e);return {spine:a.spine?.clone().slerp(b.spine,e),sh:a.sh.map((v,t)=>m(v,b.sh[t])),h:m(a.h,b.h),q:a.q.clone().slerp(b.q,e),s:b.s,E:b.E.map((v,t)=>m(a.E[t],v)),J:b.J.map((v,t)=>m(a.J[t],v))}});const p=pen(g);if(p[0]<mid){mid=p[0];mi=i+p[1]}}});const ag=idx.map((x,q)=>{const ki=poses.map((p,i)=>i).filter(i=>!poses[i].via)[q];return att[ki].map(t=>{const S=F[x],v=S[t.me][t.L[0]][t.L[1]];let g;if(t.loc)g=localPoint(S[t.on],t.loc.clone()).distanceTo(v);else{const c=caps(S[t.on]).find(c=>c.n===t.part);g=c.a.clone().lerp(c.z,t.u).distanceTo(v)-c.r1-5.2}return [(q+1)+(t.me?'P':'Y')+t.L.join('')+'>'+t.part,+g.toFixed(0)]}).filter(x=>x[1]>4).map(x=>x.join(':')).join(' ')}).join(' | ');console.log('  grips off by',ag);console.log('  between frames',mid.toFixed(1),mi);console.log(id,'frames',F.length,'worst',JSON.stringify(bad),'before',old,'jump',jump.toFixed(0),'len',len.toFixed(1),'gaps',cts.flatMap((C,i)=>C.filter(c=>c.g>2).map(c=>i+1+c.a+'-'+c.b+':'+c.g)).join(' '));
+  let mid=0,mi='';F.forEach((f,i)=>{if(i)for(const e of [.25,.5,.75]){const g=f.map((b,j)=>{const a=F[i-1][j],m=(x,y)=>x.clone().lerp(y,e);return {feet:a.feet?.map((v,i)=>m(v,b.feet[i]).normalize()),spine:a.spine?.clone().slerp(b.spine,e),sh:a.sh.map((v,t)=>m(v,b.sh[t])),h:m(a.h,b.h),q:a.q.clone().slerp(b.q,e),s:b.s,E:b.E.map((v,t)=>m(a.E[t],v)),J:b.J.map((v,t)=>m(a.J[t],v))}});const p=pen(g);if(p[0]<mid){mid=p[0];mi=i+p[1]}}});const ag=idx.map((x,q)=>{const ki=poses.map((p,i)=>i).filter(i=>!poses[i].via)[q];return att[ki].map(t=>{const S=F[x],v=S[t.me][t.L[0]][t.L[1]];let g;if(t.loc)g=localPoint(S[t.on],t.loc.clone()).distanceTo(v);else{const c=caps(S[t.on]).find(c=>c.n===t.part);g=c.a.clone().lerp(c.z,t.u).distanceTo(v)-c.r1-5.2}return [(q+1)+(t.me?'P':'Y')+t.L.join('')+'>'+t.part,+g.toFixed(0)]}).filter(x=>x[1]>4).map(x=>x.join(':')).join(' ')}).join(' | ');console.log('  grips off by',ag);console.log('  between frames',mid.toFixed(1),mi);console.log(id,'frames',F.length,'worst',JSON.stringify(bad),'before',old,'jump',jump.toFixed(0),'len',len.toFixed(1),'gaps',cts.flatMap((C,i)=>C.filter(c=>c.g>2).map(c=>i+1+c.a+'-'+c.b+':'+c.g)).join(' '));
   const buf=[];for(const f of F)for(const b of f){for(const v of [b.h,...b.J,...b.E,anchor(b,0),anchor(b,1)])buf.push(...v.toArray().map(x=>Math.round(x*40)));buf.push(...b.q.toArray().map(x=>Math.round(x*30000)),Math.round(b.s*1000))}
   out[id]={i:idx,c:cts.map(C=>C.map(({g,...c})=>c)),d:Buffer.from(new Int16Array(buf).buffer).toString('base64')};
+  // Optional ankle tracks are unit vectors in world space, two per body.
+  if(F[0][0].feet)out[id].feet=F.flatMap(pair=>pair.flatMap(b=>b.feet.flatMap(
+    v=>v.toArray().map(x=>Math.round(x*30000)))));
   if(settings) out[id].pressure=require("./dynamics").pressure(rig,F,idx);
   if(settings) out[id].spine=F.flatMap(pair=>pair.flatMap(b=>b.spine.toArray().map(x=>Math.round(x*30000))));
 }
