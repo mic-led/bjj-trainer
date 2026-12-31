@@ -6,7 +6,7 @@ const {T,V,anchor,loc,pen,lens,hits,floor,remember,reset,caps}=rig;
 const w={};new Function('window',fs.readFileSync(__dirname+'/../poses.js','utf8'))(w);const A=w.POSES;
 const page=fs.readFileSync(__dirname+'/../index.html','utf8'),part=(a,b)=>{const i=page.indexOf(a);return page.slice(i,page.indexOf(b,i))};
 const POSE=new Function(part('const POSE=','// counters')+';return POSE')();
-const ALSO=new Function(part('const ALSO=','let tv')+';return ALSO')();
+const ALSO=new Function(part('const ALSO=','const tn=')+';return ALSO')();
 const tree=page.match(/const TREE=`([\s\S]*?)`;/)[1].trim().split('\n');
 const STOP=new Function(fs.readFileSync(__dirname+'/../player.js','utf8').match(/const STOP=\{.*?\};/)[0]+';return STOP')();
 const pairs=new Set(),joins=new Set();let from;
