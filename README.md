@@ -138,3 +138,16 @@ Inside Claude, progress saves through `window.claude`. Anywhere else, the app fa
 A move can assign two normalized world-space vectors to each body's `feet` in its finishing pass, right then left. They run from the ankle toward the toes. Supply them on both bodies at every frame. The builder, swept collision checks and validator use these directions for the foot capsules. The player interpolates the same tracks and rotates them with the athletes in free flow. Existing clips without tracks keep their original foot placement.
 
 For a move-specific playback check, define `rig.checkFrame(rig, athlete, partner, frame, stops)`. The test suite calls it at tenths of a frame so a release can be checked separately from a sustained contact.
+
+## Joint review
+
+Run `node validate.js --anatomy --json` in `animation-source` to locate the frame and athlete for each peak. Supply move IDs to narrow the report. The extra signals guide review and do not replace or relax the strict collision and contact checks.
+
+- `hipRoll` and `shoulderRoll` estimate degrees beyond a pose-dependent animation envelope. The bend plane cannot distinguish bone twist from rotation at the knee or elbow. The estimate fades near extension.
+- `planeChange` measures bend-plane rotation in degrees from the preceding whole frame, excluding near-straight limbs. Check sudden changes from above and from the side.
+- `spineExcess` measures degrees outside the authored spine limits. `socketTravel` measures excess shoulder displacement in model units.
+- `balance` estimates how far the two athletes' combined center of mass projects beyond their mat contacts. It assumes equal athlete masses and ignores momentum. `airborne` marks samples without mat support. Throws and rolls can trigger either signal.
+
+Named builds use `rig.mobility` from 0 to 1, default 0.65. Set it to 0 to skip the extra swivel and parent compensation. It acts before the contact solver, which can override it to maintain holds. Moves using Rapier also get spring damping near hinge stops. These are animation estimates, not measured anatomical limits or muscle forces.
+
+The player articulates the shoulder girdle, spine, neck, knee caps, forearms, wrists and ankles from existing tracks. A new player does not replace saved hip, knee or hand positions. Rebuild one move at a time, check its grips and planted feet, and compare the report before and after. Keep the existing clip if the result regresses.
