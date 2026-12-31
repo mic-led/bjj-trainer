@@ -1,6 +1,6 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, an illustrated move tree, a free flow mode and 3D animations of 20 moves.
+A one-page BJJ study app: flashcards, a position ladder, a move tree with one flow chart per position, a free flow mode and 3D animations of 20 moves.
 
 ## Files
 
@@ -79,6 +79,8 @@ The validator reads the saved playback data without rebuilding it. It samples ea
 
 The optional `rig` field enables refinement. Supply one pair of local XYZ angle triples per written stop in `rig.spine`, in degrees for you and partner. The upper body pivots 23 units above the pelvis. `rig.plants` entries specify athlete 0 or 1, point, first stop and last stop inclusive, numbered from 1. The solver follows compatible grips and limits elbow and knee flexion. Damped translation and rotation respond to ground support and opposing contact impulses before the final constraint pass.
 
+- Optional `step.approach` specifies targets to guide a limb into position. A move can supply `rig.finish(rig, frames, stops, holds, lengths)` to resolve the final `grips` after the initial approach. The builder then checks the swept path again. The validator always measures the final grips.
+- A move may supply `rig.checkHold(rig, athlete, partner)`. The test suite checks this predicate at tenths of a frame from the penultimate stop through the last.
 - `rig.resistance` scales the contact response. The default is 0.6. `rig.share` lets the torso rotate to help a constrained socket, with zero as the default.
 - `rig.arcs` entries give athlete, point, fractional stop, half-width in stops and world X, Y, Z offsets. A cosine taper guides a hand or foot around an obstacle.
 - `rig.floorLocks` uses the same intervals as plants but allows the hand to slide on the mat.

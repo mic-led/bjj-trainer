@@ -82,3 +82,16 @@ test('packed clips preserve clearance, frame continuity and hand locks',()=>{
     assert.deepEqual(failures.filter(f=>/ (overlap|swept|jump|self|floor|floorLock) /.test(f)),[]);
   }
 });
+
+for(const [id,clip] of Object.entries(w.POSES)){
+  const {rig:settings}=require('./moves/'+id);
+  if(!settings?.checkHold) continue;
+  test(id+' holds the finishing contacts during playback',()=>{
+    const F=decode(clip);
+    for(let n=clip.i.at(-2)*10;n<=clip.i.at(-1)*10;n++){
+      const k=Math.floor(n/10),next=Math.min(k+1,F.length-1);
+      const pair=F[k].map((p,j)=>sample(p,F[next][j],n/10-k));
+      assert.ok(settings.checkHold(rig,...pair),id+' lost the hold at '+n/10);
+    }
+  });
+}

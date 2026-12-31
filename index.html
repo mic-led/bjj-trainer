@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BJJ recall trainer</title>
-<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a ladder of positions from worst to best with step-by-step moves, a study mode that scrubs through one move and flies the camera to small details, an illustrated move tree to pan and zoom, with roots for bottom positions, a canopy for top positions and submissions as red fruit, and a free flow mode where one continuous 3D roll moves from position to position, and 85 moves with written steps. Twenty moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
+<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a ladder of positions from worst to best with step-by-step moves, a study mode that scrubs through one move and flies the camera to small details, a move tree with one flow chart per position to pan and zoom, with roots for bottom positions, a canopy for top positions and submissions as red fruit, and a free flow mode where one continuous 3D roll moves from position to position, and 85 moves with written steps. Twenty moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#14161a,#f2f3f5);--soft:light-dark(#5a606b,#a9afba);--line:light-dark(#d9dce2,#30343c);--mat:light-dark(#1d5bd1,#173f8f);--tint:light-dark(#e8effc,#182339);--link:light-dark(#1a50b8,#8db4ff);--red:light-dark(#c8182a,#ff6b78)}
@@ -67,19 +67,22 @@ summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid v
 <section id="positions" class="band" hidden><div class="in"><h2>Best to worst</h2><p>Always know which rung you're on, then work one rung up. Bars show how much of each position you've locked in.</p><div id="ladder"></div></div></section>
 
 <style>
-#grove{--sky:light-dark(#e3edff,#0c1424);--soil:light-dark(#d3d9e6,#070b13);--bark:light-dark(#2a3550,#8c9cbd);--leaf:light-dark(#8db2f4,#35589c);--leafon:light-dark(#1d5bd1,#6fa2ff);--fruit:light-dark(#f0929b,#8d3742);--fruiton:light-dark(#c8182a,#ff6b78);
-position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:480px;overflow:hidden;background:var(--sky)}
+#grove{--floor:light-dark(#eceef2,#121419);--pos:light-dark(#14161a,#eef2fa);--post:light-dark(#fff,#14161a);--they:light-dark(#fff,#22262f);--edge:light-dark(#a3abba,#5c6577);--you:light-dark(#cde6bd,#274d2c);--fin:light-dark(#ffc9ce,#6a2530);--known:light-dark(#1d5bd1,#6fa2ff);--knownt:light-dark(#fff,#0b1220);--wire:light-dark(#6b7280,#8c98b0);--lane:light-dark(#dfe3ea,#1f242e);
+position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:480px;overflow:hidden;background:var(--floor)}
 #art{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#art text{font-family:Archivo,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sky);stroke-width:5px;stroke-linejoin:round}#art .low text{stroke:var(--soil)}
-#art .pt{font-weight:800;font-size:var(--pt,34px)}#art .mt{font-weight:600;font-size:20px;transition:opacity .2s}#art.far .mt{opacity:0}#art.hunt .mv:not(.hit) .mt{opacity:0}#art.hunt .hit .mt{font-size:max(20px,calc(var(--pt)*.72))}
-.wood{fill:none;stroke:var(--bark);stroke-linecap:round}.leaf{fill:var(--leaf)}.leaf.b{fill:light-dark(#7aa3ee,#426bb8)}.leaf.c{fill:light-dark(#a5c3f8,#2c4a86)}.crown{fill:light-dark(#cfe0ff,#12203d)}.crown.b{fill:light-dark(#bdd3fd,#172a50)}.deco{fill:light-dark(#aac6f8,#223c70)}.vein{fill:none;stroke:light-dark(#c2cadb,#111a2c);stroke-width:5;stroke-linecap:round}.stone{fill:light-dark(#c3cbdc,#0f1727)}.grain{fill:none;stroke:light-dark(#46547a,#a9b7d6);stroke-width:2.5;stroke-linecap:round;opacity:.55}.tip{transition:transform .25s}#art.far .tip{transform:scale(1.75)}#art.far .bud{display:none}.fruit{fill:var(--fruit)}.on .leaf,.on .leaf.b,.on .leaf.c{fill:var(--leafon)}.on .fruit{fill:var(--fruiton)}.bud{fill:var(--bark)}.hub{fill:var(--bark);stroke:var(--sky);stroke-width:5}.low .hub{stroke:var(--soil)}
-#art.held .limb:not(.sel){opacity:.28}#art.hunt .mv:not(.hit){opacity:.16}#art .limb,#art .mv{transition:opacity .25s}#art .mv.sel .tip>g>.leaf{fill:var(--leafon)}#art .mv.sel .fruit{fill:var(--fruiton)}#art .mv.sel .mt{font-weight:800}
-.sap{fill:none;stroke:var(--link);stroke-width:5;stroke-linecap:round;stroke-dasharray:2 15;animation:sap 1s linear infinite}.sap.thin{stroke-width:3.5;opacity:.7}.sap.roll{stroke:var(--red);stroke-width:7}@keyframes sap{to{stroke-dashoffset:-17}}
-.ring{fill:none;stroke:var(--link);stroke-width:5}
-.grow .wood{stroke-dasharray:1;animation:grow 1.3s ease-out both}.grow .mv,.grow .pt{animation:pop .6s ease-out both;animation-delay:var(--d,.6s)}@keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes pop{from{opacity:0}}
+#art text{font-family:Archivo,system-ui,sans-serif;fill:var(--ink);font-size:21px;font-weight:500;text-anchor:middle}#art .you text,#art .land text{font-weight:700}
+.they rect{fill:var(--they);stroke:var(--edge);stroke-width:2;stroke-dasharray:7 5}.you rect{fill:var(--you)}.you.fin rect{fill:var(--fin)}.land rect{fill:var(--pos)}#art .land text{fill:var(--post)}.on>.main rect{fill:var(--known)}#art .on>.main text{fill:var(--knownt)}.play circle{fill:var(--link);stroke:var(--floor);stroke-width:3}.play path{fill:var(--bg)}
+.head rect,.far0 rect{fill:var(--pos)}#art .head text{fill:var(--post);font-size:32px;font-weight:800}#art .head .n{font-size:19px;font-weight:600}
+.far0{display:none;pointer-events:none}.far0>g{transform:scale(var(--s,1))}#art .far0 text{fill:var(--post);font-size:112px;font-weight:800}#art.far .far0{display:block}#art.hunt .far0{display:none}#art.tiny .bx text,#art.tiny .play{display:none}
+.lane rect{fill:var(--lane)}#art .lane text{font-size:118px;font-weight:800}
+.wire{fill:none;stroke:var(--wire);stroke-width:3}.wire.main{stroke-width:9}
+#art .limb,#art .mv{transition:opacity .25s}#art.held .limb:not(.sel){opacity:.25}#art.hunt .mv:not(.hit){opacity:.13}#art .mv.sel>.main rect,#art .mv.hit>.main rect{stroke:var(--ink);stroke-width:5}
+.sap{fill:none;stroke:var(--link);stroke-width:8;stroke-linejoin:round;stroke-dasharray:16 12;animation:sap .9s linear infinite}.sap.thin{stroke-width:5;opacity:.75}.sap.roll{stroke:var(--red);stroke-width:14}@keyframes sap{to{stroke-dashoffset:-28}}
+.ring{fill:none;stroke:var(--link);stroke-width:7}.flash{animation:flash 1.6s ease-out both}@keyframes flash{to{opacity:0}}
+#key{position:absolute;left:0;right:0;bottom:0;display:flex;gap:5px;margin:0;padding:8px 10px;list-style:none;font-size:13px;font-weight:600;line-height:1.2;background:var(--bg);border-top:1px solid var(--line);pointer-events:none}#key .d{--k:var(--they);outline:1.5px dashed var(--edge);outline-offset:-1.5px}#key li{padding:6px 7px;border-radius:6px;white-space:nowrap;background:var(--k);color:var(--t,var(--ink))}#grove:has(#sheet:not([hidden])) #key{display:none}
 .gtop{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;max-width:520px}.gtop input{box-shadow:0 2px 10px rgba(10,20,50,.12)}.gtop button{flex:none}
-.gz{position:absolute;right:12px;bottom:14px;display:grid;gap:6px}@media(pointer:coarse){.gz [data-z=in],.gz [data-z=out]{display:none}}#grove:has(#sheet:not([hidden])) .gz{display:none}.gz button{width:46px;padding:0;font-size:20px}.gz [data-z=fit]{font-size:14px}
-#hint{position:absolute;left:0;right:0;bottom:14px;text-align:left;font-size:14px;color:var(--ink);pointer-events:none;padding:0 80px 0 16px;transition:opacity .4s}#hint.off{opacity:0}
+.gz{position:absolute;right:12px;bottom:58px;display:grid;gap:6px}@media(pointer:coarse){.gz [data-z=in],.gz [data-z=out]{display:none}}#grove:has(#sheet:not([hidden])) .gz{display:none}.gz button{width:46px;padding:0;font-size:20px}.gz [data-z=fit]{font-size:14px}
+#hint{position:absolute;left:0;right:0;top:70px;text-align:left;font-size:15px;font-weight:600;color:var(--ink);pointer-events:none;padding:0 16px;transition:opacity .4s}#hint.off{opacity:0}
 #sheet{position:absolute;left:0;right:0;bottom:0;max-height:64%;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(10,20,50,.2);padding:16px 16px 22px;animation:sheet .28s ease-out}@keyframes sheet{from{transform:translateY(40px);opacity:0}}
 #sheet .x{position:sticky;top:0;float:right;z-index:3;width:44px;min-height:44px;padding:0;font-size:22px;line-height:1;margin:-4px -4px 4px 8px}#sheet h2{font-size:24px}#sheet .stage{margin:12px 0 0;aspect-ratio:1.5}#sheet h3{margin:22px 0 10px}
 .peek{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}#sheet .peek .stage{margin:0;aspect-ratio:1}.peek .gl span{display:none}
@@ -97,12 +100,13 @@ position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-heigh
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 <section id="tree" hidden>
-<div id="grove"><svg id="art" role="img" aria-label="The move tree. Bottom positions are the roots, standing is the ground and top positions are the canopy. Use List for a text version."></svg>
+<div id="grove"><svg id="art" role="img" aria-label="Flow charts of every move, one for each position. The position sits in the middle and branches out into what they do, your move, and the position it leads to. Use List for a text version."></svg>
 <div class="gtop"><input id="find" type="search" aria-label="Find a move" placeholder="Find a move"><button data-list="1">List</button></div>
-<div class="gz"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit">Fit</button></div>
-<div id="hint">Drag and pinch. Tap a position or leaf.</div>
+<div class="gz"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Show all positions">All</button></div>
+<ul id="key" aria-label="Colors in the chart"><li style="--k:var(--pos);--t:var(--post)">Position</li><li class="d">They do</li><li style="--k:var(--you)">You do</li><li style="--k:var(--fin)">Submission</li><li style="--k:var(--known);--t:var(--knownt)">Locked in</li></ul>
+<div id="hint" class="off"></div>
 <div id="sheet" hidden></div></div>
-<div id="tlist" class="band" hidden><div class="in"><button data-list="0">Back to the tree</button><div id="branches"></div></div></div>
+<div id="tlist" class="band" hidden><div class="in"><button data-list="0">Back to the charts</button><div id="branches"></div></div></div>
 </section>
 
 <style>
@@ -531,72 +535,83 @@ const whereIs=id=>{for(const k in G){const i=G[k].findIndex(b=>b.c===id);if(i>=0
 const glide=f=>document.startViewTransition&&!calm.matches?document.startViewTransition(f):f();
 const callIt=b=>NAME[b.c]||b.m;
 
-// ---- the tree: roots are bottom positions, standing is the ground, the canopy is on top
-const TR={W:1560,ROW:42,hub:{},leaf:{},cam:{x:0,y:0,z:.3},sel:null,done:false};
+// ---- the tree: one flow chart per position. The position is in the middle and its moves branch up, down, left and right:
+// they do > you do > the next position, with their counters carrying on from your move
+const TR={hub:{},leaf:{},cam:{x:0,y:0,z:.1},sel:null,z0:.1};
 const UPPER=['back-top','mount-top','kob','side-top','turt-top','half-top','head','open-top','guard-top','stand'],LOWER=['guard-bot','open-bot','half-bot','turt-bot','side-bot','mount-bot','back-bot'];
-const plant=()=>{const mid=TR.W/2,lay=(list,y0)=>{const y={'-1':y0,1:y0+60};let end=y0;list.forEach((k,i)=>{const side=y[1]<=y[-1]?1:-1,h=G[k].length*TR.ROW+100,f=i/(list.length-1);const wide=list===UPPER?200+190*Math.sin(Math.PI*Math.min(.92,f*.95+.12)):330-170*f;TR.hub[k]={side,x:mid+side*wide,y:y[side]+72+G[k].length*TR.ROW/2,top:y[side],h};y[side]+=h;end=Math.max(end,y[side])});return end};
-  TR.soil=lay(UPPER,90)+70;TR.H=lay(LOWER,TR.soil+60)+130;
-  for(const k in TR.hub){const o=TR.hub[k],n=G[k].length;G[k].forEach((b,i)=>{const t=n>1?i/(n-1)*2-1:0;TR.leaf[k+':'+i]={x:o.x+o.side*(140-58*t*t),y:o.y+(i-(n-1)/2)*TR.ROW}})}};
-const rnd=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};
-// a white belt on the trunk, with a stripe for each quarter of the moves locked in
-const belt=(x,y)=>{const d=deck(),n=Math.floor(d.filter(solid).length/d.length*4),W='#fff',S='#cdd5e4';return `<g stroke-linejoin="round"><path fill="${S}" d="M${x-47} ${y+6}Q${x} ${y+30} ${x+47} ${y+6}V${y+30}Q${x} ${y+54} ${x-47} ${y+30}Z"/><path fill="${W}" d="M${x-47} ${y}Q${x} ${y+24} ${x+47} ${y}V${y+24}Q${x} ${y+48} ${x-47} ${y+24}Z"/><path fill="${W}" d="M${x-6} ${y+28}L${x-46} ${y+118}L${x-22} ${y+124}L${x+8} ${y+36}Z"/><path fill="${S}" d="M${x-2} ${y+30}L${x+34} ${y+126}L${x+58} ${y+116}L${x+14} ${y+28}Z"/><path fill="#14161a" d="M${x+17} ${y+80}L${x+30} ${y+115}L${x+54} ${y+105}L${x+38} ${y+72}Z"/>${[0,1,2,3].map(i=>`<path stroke="${i<n?W:'#4a5160'}" stroke-width="3" d="M${x+20+i*3.2} ${y+86+i*8}l19 -8"/>`).join('')}<path fill="${W}" stroke="${S}" stroke-width="2" d="M${x-15} ${y+15}Q${x} ${y+8} ${x+16} ${y+15}L${x+14} ${y+41}Q${x} ${y+48} ${x-14} ${y+41}Z"/></g>`};
-const paint=()=>{if(!TR.H)plant();const mid=TR.W/2,g=TR.soil,H=TR.H,n1=v=>v.toFixed(1);
-  const top=TR.hub[UPPER[0]].y,deep=H-150;
-  let wood='',limbs='',back='',deco='';
-  const bit=(x,y,a,z,c)=>`<path class="${c}" transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(a)}) scale(${z.toFixed(2)})" d="M0 0C7 -13 22 -13 32 0C22 13 7 13 0 0Z"/>`;
-  [...UPPER,...LOWER].forEach((k,q)=>{const o=TR.hub[k],s=o.side,low=LOWER.includes(k),dy=low?-1:1,base=k==='stand'?g-26:o.y+dy*Math.min(150,60+Math.abs(o.y-g)*.12),by=low?Math.max(g+20,base):Math.min(g-10,base),w=low?13:16;
-    wood+=`<path class="wood" pathLength="1" stroke-width="${w}" d="M${mid} ${n1(by)}C${mid+s*20} ${n1(by-dy*40)} ${n1(o.x-s*110)} ${n1(o.y+dy*14)} ${n1(o.x)} ${n1(o.y)}"/>`;
-    // foliage above the ground, fine roots below it
-    const at=t=>{const u=1-t,X=[mid,mid+s*20,o.x-s*110,o.x],Y=[by,by-dy*40,o.y+dy*14,o.y],f=P=>u*u*u*P[0]+3*u*u*t*P[1]+3*u*t*t*P[2]+t*t*t*P[3];return [f(X),f(Y)]};
-    if(low)for(let j=0;j<5;j++){const [X,Y]=at(.25+j*.17),L=50+rnd(q,j)*70,dn=j%2?1:-1;back+=`<path class="vein" d="M${n1(X)} ${n1(Y)}q${n1(s*L*.4)} ${n1(dn*L*.2)} ${n1(s*L*.7)} ${n1(dn*L)}"/>`}
-    else{if(k!=='stand')for(let j=0;j<6;j++)back+=`<circle class="crown${j%3===0?' b':''}" cx="${n1(o.x+s*(rnd(q,j)*330-90))}" cy="${n1(o.y+(rnd(j,q)-.5)*o.h*1.05)}" r="${n1(75+rnd(q+3,j)*70)}"/>`;
-      for(let j=0;j<11;j++){const [X,Y]=at(.3+j*.065),up=j%2?1:-1;deco+=bit(X,Y,(s>0?0:180)+up*(35+rnd(q,j)*50),.55+rnd(j,q)*.6,'deco')}}
-    const d=(.35+Math.abs(o.y-g)/H*1.6).toFixed(2);
-    limbs+=`<g class="limb${low?' low':''}" data-k="${k}"><rect data-h="${k}" x="${s>0?o.x-60:0}" y="${o.top}" width="${s>0?TR.W-o.x+60:o.x+60}" height="${o.h}" fill="transparent"/>`+
-      G[k].map((b,i)=>{const L=TR.leaf[k+':'+i],c=cardOf(b.c),on=c&&solid(c),tap=b.to==='tap',cx=o.x+s*46,tw=`M${n1(o.x)} ${n1(o.y)}C${n1(cx)} ${n1(o.y)} ${n1(L.x-s*52)} ${n1(L.y)} ${n1(L.x)} ${n1(L.y)}`;
-        const buds=b.re.map((_,j)=>{const t=.52+j*.13,u=1-t,X=u*u*u*o.x+3*u*u*t*cx+3*u*t*t*(L.x-s*52)+t*t*t*L.x,Y=u*u*u*o.y+3*u*u*t*o.y+3*u*t*t*L.y+t*t*t*L.y;return `<circle class="bud" cx="${n1(X)}" cy="${n1(Y-5)}" r="4.5"/>`}).join('');
-        const tip=`<g transform="translate(${n1(L.x-s*2)} ${n1(L.y)})"><g class="tip">`+(tap?`<path class="wood" stroke-width="2.5" d="M0 0q${s*8} -4 ${s*13} 1"/><path class="leaf c" transform="translate(${s*4} -2) rotate(${s>0?-50:230}) scale(.42)" d="M0 0C7 -13 22 -13 32 0C22 13 7 13 0 0Z"/><circle class="fruit" cx="${s*16}" cy="6" r="11.5"/><circle cx="${s*16-3.5}" cy="2" r="3.2" fill="#fff" opacity=".6"/>`
-          :`<g transform="rotate(${n1((s>0?0:180)+(s>0?1:-1)*(L.y-o.y)*.16+(rnd(q,i)-.5)*22)})"><path class="leaf ${['','b','c'][Math.floor(rnd(i,q)*3)]}" d="M0 0C7 -13 22 -13 32 0C22 13 7 13 0 0Z"/><path d="M3 0H25" stroke="var(--sky)" stroke-width="1.4" opacity=".7"/></g>`)+'</g></g>';
-        return `<g class="mv${on?' on':''}" data-m="${k}:${i}" style="--d:${d}s"><rect x="${n1(s>0?o.x+50:0)}" y="${n1(L.y-TR.ROW/2)}" width="${n1(s>0?TR.W-o.x-50:o.x-50)}" height="${TR.ROW}" fill="transparent"/><path class="wood" pathLength="1" stroke-width="3.5" d="${tw}"/>${buds}${tip}<text class="mt" x="${n1(L.x+s*40)}" y="${n1(L.y+7)}"${s<0?' text-anchor="end"':''}>${callIt(b)}</text></g>`}).join('')+
-      `<circle class="hub" cx="${n1(o.x)}" cy="${n1(o.y)}" r="15"/><text class="pt" style="--d:${d}s" x="${n1(o.x-s*8)}" y="${n1(o.top+44)}"${s<0?' text-anchor="end"':''}>${tn(k)}</text></g>`});
-  $('art').innerHTML=`<g id="world"><rect x="-4000" y="${g}" width="9240" height="6000" style="fill:var(--soil)"/>
-  ${back}${Array.from({length:26},(_,i)=>`<ellipse class="stone" cx="${n1(rnd(i,3)*TR.W)}" cy="${n1(g+60+rnd(i,9)*(H-g-120))}" rx="${n1(8+rnd(i,5)*16)}" ry="${n1(5+rnd(i,7)*9)}"/>`).join('')}
-  <path style="fill:var(--bark)" d="M${mid+6} ${n1(top-46)}C${mid-16} ${g-1100} ${mid-34} ${g-420} ${mid-48} ${g-170}C${mid-60} ${g-60} ${mid-120} ${g-12} ${mid-190} ${g+10}C${mid-90} ${g+16} ${mid-46} ${g+120} ${mid-5} ${n1(deep)}L${mid+5} ${n1(deep)}C${mid+46} ${g+120} ${mid+90} ${g+16} ${mid+190} ${g+10}C${mid+120} ${g-12} ${mid+60} ${g-60} ${mid+48} ${g-170}C${mid+34} ${g-420} ${mid+22} ${g-1100} ${mid+6} ${n1(top-46)}Z"/>
-  ${[-24,-9,8,22].map((x,i)=>`<path class="grain" d="M${mid+x} ${g-60-i*30}c${i%2?8:-6} -90 ${i%2?-6:8} -180 ${-x*.35} -${270+i*46}"/>`).join('')}
-  ${belt(mid,g-232)}
-  ${wood}${deco}<g id="saps"></g>${limbs}</g>`;
-  if(!TR.done&&!calm.matches){$('art').classList.add('grow');setTimeout(()=>$('art').classList.remove('grow'),2600)}TR.done=true};
-const aim=()=>{const {x,y,z}=TR.cam;$('world')?.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${z.toFixed(4)})`);const a=$('art');a.classList.toggle('far',z<.46&&!a.classList.contains('hunt'));a.style.setProperty('--pt',Math.max(30,Math.min(48,13.5/z)).toFixed(0)+'px')};
+const LANES=[["You\u2019re on top",['guard-top','open-top','half-top','head','side-top','kob','turt-top','mount-top','back-top']],["You\u2019re on the bottom",['guard-bot','open-bot','half-bot','side-bot','turt-bot','mount-bot','back-bot']]];
+// box width, the two columns on each side of the middle, and the height of the position box
+const BW=164,IN=31,OUT=IN+BW+32,HALF=OUT+BW,HH=84,HW=340;
+const pen=document.createElement('canvas').getContext('2d');
+const wrapT=(t,w,f)=>{pen.font=f+' Archivo, system-ui, sans-serif';const L=[''];for(const x of t.split(' ')){const n=L.length-1,j=L[n]?L[n]+' '+x:x;if(L[n]&&pen.measureText(j).width>w)L.push(x);else L[n]=j}return L};
+const box=(cls,t,r,x2='')=>{const L=wrapT(t,BW-18,(cls==='they'?'500':'700')+' 21px'),h=L.length*25+20;return {h,at:(x,y,play)=>`<g class="bx ${cls}"${x2}><rect x="${x}" y="${y}" width="${BW}" height="${h}" rx="${r}"/><text>${L.map((l,i)=>`<tspan x="${x+BW/2}" y="${y+28+i*25}">${E(l)}</tspan>`).join('')}</text>${play?`<g class="play" transform="translate(${x+BW-7} ${y+4})"><circle r="14"/><path d="M-4 -6.5l10 6.5l-10 6.5z"/></g>`:''}</g>`}};
+const goBox=to=>box('land',tn(to),4,` data-to="${to}"`);
+const wire=(d,c='')=>`<path class="wire ${c}" d="${d}"/>`;
+// one move with its counters, worked out pointing down and right, then mirrored into place
+const branch=(k,i)=>{const b=G[k][i],c=cardOf(b.c),T=box('they',b.w,14),M=box('you main'+(b.to==='tap'?' fin':''),callIt(b),8),h=Math.max(T.h,M.h),m=h/2,mb=m+M.h/2,LX=OUT-16,bx=[],ln=[],end={i:h,o:h};
+  bx.push([T,IN,m-T.h/2],[M,OUT,m-M.h/2,c&&!!A[c.id]]);ln.push([[0,m],[IN,m]],[[IN+BW,m],[OUT,m]]);
+  const chain=(list,col,straight)=>{const x=col==='i'?IN:OUT,cx=x+BW/2;let y=end[col]+30;const f=list[0],fm=y+f.h/2;
+    ln.push(straight?[[cx,mb],[cx,y]]:[[OUT+16,mb],[OUT+16,h+13],[LX,h+13],[LX,fm],[col==='i'?IN+BW:OUT,fm]]);
+    list.forEach((q,n)=>{if(n){ln.push([[cx,y],[cx,y+28]]);y+=28}bx.push([q,x,y]);y+=q.h});end[col]=y};
+  const next=b.to==='tap'?[]:[[goBox(b.to)]],re=b.re.map(([w,a,to])=>[box('they',w,14),box('you'+(to==='tap'?' fin':''),a,8),...(to==='tap'?[]:[goBox(to)])]);
+  if(!re.length)next.forEach(x=>chain(x,'o',true));else{chain(re[0],'o',true);[...next,...re.slice(1)].forEach(x=>chain(x,end.i<=end.o?'i':'o',false))}
+  const H=Math.max(end.i,end.o);
+  return {H,m,put:(cx,y0,s,d)=>{const X=x=>+(cx+s*x).toFixed(1),Y=y=>+(y0+d*y).toFixed(1);TR.leaf[k+':'+i]={x0:Math.min(X(0),X(HALF)),x1:Math.max(X(0),X(HALF)),y0:Math.min(Y(0),Y(H)),y1:Math.max(Y(0),Y(H)),rx:X(HALF),ry:Y(m),s};
+    const L=ln.map(p=>{const q=p.map(([x,y])=>[X(x),Y(y)]),[a,b]=q.slice(-2),ux=Math.sign(b[0]-a[0]),uy=Math.sign(b[1]-a[1]);return wire('M'+q.map((v,n)=>n===q.length-1?[v[0]-ux*9,v[1]-uy*9]:v).join('L'))+`<path fill="var(--wire)" d="M${b[0]} ${b[1]}L${b[0]-ux*13-uy*7} ${b[1]-uy*13-ux*7}L${b[0]-ux*13+uy*7} ${b[1]-uy*13+ux*7}Z"/>`}).join('');
+    return `<g class="mv${c&&solid(c)?' on':''}" data-m="${k}:${i}"><rect x="${Math.min(X(IN),X(HALF))}" y="${Math.min(Y(-8),Y(H+8))}" width="${HALF-IN}" height="${H+16}" fill="transparent"/>${L}${bx.map(([q,x,y,p])=>q.at(s>0?X(x):X(x+BW),d>0?Y(y):Y(y+q.h),p)).join('')}</g>`}}};
+// a whole position: hand each move to whichever corner has the most room
+const island=k=>{const Q=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([s,d])=>({s,d,y:HH/2+40,last:0,in:[]}));
+  G[k].map((_,i)=>branch(k,i)).forEach(b=>{const q=Q.reduce((a,c)=>c.y<a.y?c:a);q.in.push([b,q.y]);q.last=q.y+b.m;q.y+=b.H+46});
+  const up=Math.max(HH/2,Q[0].y-46,Q[1].y-46),dn=Math.max(HH/2,Q[2].y-46,Q[3].y-46);
+  return {up,dn,draw:(cx,cy)=>{const cs=G[k].map(b=>cardOf(b.c)).filter(Boolean),n=cs.filter(solid).length,L=wrapT(tn(k),HALF*2-70,'800 112px'),lh=L.length*114+56;
+    TR.hub[k]={x0:cx-HALF,x1:cx+HALF,y0:cy-up,y1:cy+dn,cx,cy};
+    return `<g class="limb" data-k="${k}"><rect x="${cx-HALF}" y="${cy-up}" width="${HALF*2}" height="${up+dn}" fill="transparent"/>${wire(`M${cx} ${cy-Math.max(Q[0].last,Q[1].last)}V${cy+Math.max(Q[2].last,Q[3].last)}`)}${Q.map(q=>q.in.map(([b,y])=>b.put(cx,cy+q.d*y,q.s,q.d)).join('')).join('')}<g class="head" data-p="${k}"><rect x="${cx-HW/2}" y="${cy-HH/2}" width="${HW}" height="${HH}" rx="8"/><text x="${cx}" y="${cy+2}">${tn(k)}</text><text class="n" x="${cx}" y="${cy+28}">${n} of ${cs.length} locked in</text></g><g class="far0" transform="translate(${cx} ${cy})"><g><rect x="${-HALF}" y="${-lh/2}" width="${HALF*2}" height="${lh}" rx="26"/>${L.map((l,i)=>`<text y="${-lh/2+118+i*114}">${l}</text>`).join('')}</g></g></g>`}}};
+const plant=()=>{const GAP=130,MID=190,W1=HALF*2,X=[0,W1+GAP,2*W1+GAP+MID,3*W1+2*GAP+MID],W=X[3]+W1,cx=W/2,st=island('stand');let art=st.draw(cx,st.up),f=st.up+st.dn+70,H=0,wires=wire(`M${cx} ${st.up}V${f}`,'main');
+  LANES.forEach(([name,ks],l)=>{const xs=[X[l*2],X[l*2+1]],bus=xs[1]-GAP/2,y0=f+80,ey=[y0+270,y0+270];let deep=0;wires+=wire(`M${cx} ${f}H${bus}V${y0}`,'main');
+    art+=`<g class="lane"><rect x="${bus-770}" y="${y0}" width="1540" height="180" rx="30"/><text x="${bus}" y="${y0+130}">${name}</text></g>`;
+    for(const k of ks){const c=ey[1]<ey[0]?1:0,o=island(k),y=ey[c]+o.up,x=xs[c]+HALF;art+=o.draw(x,y);wires+=wire(`M${bus} ${y}H${x}`,'main');deep=Math.max(deep,y);ey[c]=y+o.dn+130}
+    wires+=wire(`M${bus} ${y0+180}V${deep}`,'main');H=Math.max(H,...ey)});
+  TR.W=W;TR.H=H-130;return wires+art};
+const paint=()=>{$('art').innerHTML=`<g id="world">${plant()}<g id="saps"></g></g>`};
+document.fonts?.load('700 21px Archivo').then(()=>{if(view==='tree'&&!TR.list){paint();mark();aim()}}).catch(()=>{});
+const aim=()=>{const {x,y,z}=TR.cam;$('world')?.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${z.toFixed(4)})`);const a=$('art');a.classList.toggle('far',z<.36);a.classList.toggle('tiny',z<.2);a.style.setProperty('--s',Math.min(1,Math.pow(TR.z0/z,.6)).toFixed(3))};
 let easeId=0;
 const swoop=(to,now)=>{cancelAnimationFrame(easeId);if(now||calm.matches){TR.cam=to;return aim()}const a={...TR.cam},t0=performance.now(),run=t=>{const u=Math.min(1,(t-t0)/520),e=1-Math.pow(1-u,3),z=a.z*Math.pow(to.z/a.z,e),k=Math.abs(to.z-a.z)<1e-4?e:(z-a.z)/(to.z-a.z);
     // move along the straight line between the two views while zooming evenly
     TR.cam={z,x:a.x+(to.x-a.x)*k,y:a.y+(to.y-a.y)*k};aim();if(u<1)easeId=requestAnimationFrame(run)};easeId=requestAnimationFrame(run)};
 const room=()=>{const g=$('grove').getBoundingClientRect(),sh=$('sheet'),side=innerWidth>=900;return {w:g.width-(!sh.hidden&&side?400:0),h:g.height-(!sh.hidden&&!side?Math.min(sh.offsetHeight,g.height*.64):0)}};
 const frame=(x0,y0,x1,y1,now,cap=1.1)=>{const {w,h}=room(),pad=14,top=66,z=Math.min(cap,(w-pad*2)/(x1-x0),Math.max(60,h-top-pad)/(y1-y0));swoop({z,x:w/2-(x0+x1)/2*z,y:top+(h-top-pad)/2-(y0+y1)/2*z},now)};
-const fitAll=now=>frame(170,70,TR.W-170,TR.H-10,now);
-const flowTo=(x,y,k,cls)=>{const o=TR.hub[k],m=TR.W/2;return `<path class="sap ${cls}" d="M${x} ${y}C${m} ${y} ${m} ${o.y} ${o.x} ${o.y}"/>`};
+const fitAll=now=>{const {w,h}=room();TR.z0=Math.min((w-24)/TR.W,1.5*(h-140)/TR.H);swoop({z:TR.z0,x:(w-TR.W*TR.z0)/2,y:70},now)};
+// right-angle route from a point to a position's box
+const flowTo=(x,y,s,k,cls)=>{const o=TR.hub[k],g=x+s*34;return `<path class="sap ${cls}" d="M${x} ${y}H${g}V${o.cy}H${o.cx+(g<o.cx?-HW/2:HW/2)}"/>`};
+const fromHub=(k,to,cls)=>{const o=TR.hub[k],s=TR.hub[to].cx<o.cx?-1:1;return flowTo(s<0?o.x0:o.x1,o.cy,s,to,cls)};
+const ringOn=(k,c='')=>{const o=TR.hub[k];return `<rect class="ring ${c}" x="${o.cx-HW/2-10}" y="${o.cy-HH/2-10}" width="${HW+20}" height="${HH+20}" rx="16"/>`};
 const mark=()=>{const t=TR.sel,a=$('art');a.classList.toggle('held',!!t);a.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));let h='';
-  if(t){const on=new Set([t.k]);if(t.i!=null){const b=G[t.k][t.i],L=TR.leaf[t.k+':'+t.i];a.querySelector(`[data-m="${t.k}:${t.i}"]`)?.classList.add('sel');if(b.to!=='tap'){on.add(b.to);if(b.to!==t.k)h+=flowTo(L.x,L.y,b.to,'')+`<circle class="ring" cx="${TR.hub[b.to].x}" cy="${TR.hub[b.to].y}" r="26"/>`}b.re.forEach(x=>{if(x[2]!=='tap'&&x[2]!==t.k){on.add(x[2]);h+=flowTo(L.x,L.y,x[2],'thin')}})}
-    else new Set(G[t.k].map(b=>b.to).filter(x=>x!=='tap'&&x!==t.k)).forEach(x=>{on.add(x);const o=TR.hub[t.k];h+=flowTo(o.x,o.y,x,'thin')});
+  if(t){const on=new Set([t.k]);if(t.i!=null){const b=G[t.k][t.i],L=TR.leaf[t.k+':'+t.i];a.querySelector(`[data-m="${t.k}:${t.i}"]`)?.classList.add('sel');if(b.to!=='tap'){on.add(b.to);if(b.to!==t.k)h+=flowTo(L.rx,L.ry,L.s,b.to,'')+ringOn(b.to)}b.re.forEach(x=>{if(x[2]!=='tap'&&x[2]!==t.k){on.add(x[2]);h+=flowTo(L.rx,L.ry,L.s,x[2],'thin')}})}
+    else new Set(G[t.k].map(b=>b.to).filter(x=>x!=='tap'&&x!==t.k)).forEach(x=>on.add(x));
     on.forEach(k=>a.querySelector(`.limb[data-k="${k}"]`)?.classList.add('sel'))}
-  if(TR.roll?.length>1)for(let i=1;i<TR.roll.length;i++){const o=TR.hub[TR.roll[i-1]];if(TR.roll[i]!==TR.roll[i-1])h+=flowTo(o.x,o.y,TR.roll[i],'roll')}
+  if(TR.roll?.length>1)for(let i=1;i<TR.roll.length;i++)if(TR.roll[i]!==TR.roll[i-1])h+=fromHub(TR.roll[i-1],TR.roll[i],'roll');
   $('saps').innerHTML=h;$('hint').hidden=!!t;if(t)$('hint').classList.add('off')};
 const closeSheet=()=>{TR.sel=null;TR.roll=null;$('sheet').hidden=true;$('sheet').innerHTML='';mark()};
-const lookAt=(k,now)=>{const o=TR.hub[k];frame(o.side>0?o.x-90:o.x-540,o.top,o.side>0?o.x+540:o.x+90,o.top+o.h,now,1)};
+// one position's chart fills the width, with the position in the middle
+const lookAt=(k,now)=>{const o=TR.hub[k],{w,h}=room(),top=70,foot=$('sheet').hidden?52:0,H=h-top-foot,z=Math.min(.95,(w-16)/(HALF*2),Math.max(.6,H/(o.y1-o.y0)));
+  // small screens can't hold the whole chart, so lean toward the side with more branches
+  const up=(o.cy-o.y0)*z,dn=(o.y1-o.cy)*z,cy=up+dn<=H?top+(H-up-dn)/2+up:top+Math.max(HH/2*z+8,Math.min(H-HH/2*z-8,H*up/(up+dn)));swoop({z,x:w/2-o.cx*z,y:cy-o.cy*z},now)};
+const dive=k=>{if(!$('sheet').hidden)closeSheet();lookAt(k);$('saps').innerHTML=ringOn(k,'flash')};
 const plainStill=k=>`<div class="anim" data-still="${POSE[k]}"><div class="stage"></div></div>`;
 const showSheet=h=>{const sh=$('sheet');sh.hidden=false;sh.style.animation='none';sh.innerHTML=`<button class="x" data-shut aria-label="Close">\u00d7</button>`+h;sh.scrollTop=0;const b=sh.querySelector('.anim');if(b)openAnim(b)};
-const openPos=(k,now,snap)=>{TR.sel={k};const n=G[k].length;showSheet(`<div class="peek">${plainStill(k)}<div><h2>${tn(k)}</h2><p>${tipOf(k)}</p></div></div><div class="two"><button class="go" data-ff="${k}">Flow from here</button><button data-f="${k}">Drill it</button></div>${TR.roll?.length>1?'<p class="soft">The red line is the roll you just did.</p>':`<p class="soft">${n} moves from here. Tap a leaf to see one.</p>`}`);if(snap)world()?.adopt(snap);mark();lookAt(k,now)};
+const openPos=(k,now,snap)=>{TR.sel={k};const n=G[k].length;showSheet(`<div class="peek">${plainStill(k)}<div><h2>${tn(k)}</h2><p>${tipOf(k)}</p></div></div><div class="two"><button class="go" data-ff="${k}">Flow from here</button><button data-f="${k}">Drill it</button></div>${TR.roll?.length>1?'<p class="soft">The red line is the roll you just did.</p>':`<p class="soft">${n} moves from here. Close this to read the chart.</p>`}`);if(snap)world()?.adopt(snap);mark();lookAt(k,now)};
 const openMove=(k,i,now)=>{TR.roll=null;TR.sel={k,i};const b=G[k][i],c=cardOf(b.c),an=c&&A[c.id];
   showSheet(`<p class="soft" style="margin:0">${tn(k)}. ${b.w}.</p><h2>${callIt(b)}</h2>${chip(b.to)}`+(an?anim(c.id).replace('class="anim"','class="anim" data-once'):plainStill(b.to==='tap'?k:b.to)+`<p class="soft">Not animated yet. This is where it ${b.to==='tap'?'starts':'leaves you'}.</p>`)+
     `<div class="two"><button class="go" data-ff="${k}:${i}">Play in free flow</button>${b.to==='tap'||b.to===k?`<button data-look="${k}">Back to ${low(k)}</button>`:`<button data-look="${b.to}">Follow to ${low(b.to)}</button>`}</div>`+(c?studyBtn(c.id):'')+
     (c?`<ol>${c.s.map(x=>`<li>${E(x)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}`:'')+
     (b.re.length?`<h3>If they counter</h3>`+b.re.map(x=>{const w=ALSO[x[1]]&&whereIs(ALSO[x[1]]);return pickBtn(x[0],x[1],x[2],w?`data-open="${w.join(':')}"`:x[2]==='tap'?'disabled':`data-look="${x[2]}"`,cardOf(ALSO[x[1]]))}).join(''):''));mark();
-  const L=TR.leaf[k+':'+i],o=TR.hub[k];frame(o.side>0?o.x-70:o.x-470,L.y-120,o.side>0?o.x+470:o.x+70,L.y+120,now,1)};
+  const L=TR.leaf[k+':'+i];frame(L.x0,L.y0-14,L.x1,L.y1+14,now,.95)};
 const list=()=>{const q=$('find').value.trim().toLowerCase();let h='';for(const k of [...UPPER,...LOWER]){const m=G[k].map((b,i)=>[b,i]).filter(([b])=>hit(b,q));if(m.length)h+=`<h3 style="margin:26px 0 10px">${tn(k)}</h3>`+m.map(([b,i])=>pickBtn(b.w,callIt(b),b.to,`data-open="${k}:${i}"`,cardOf(b.c))).join('')}
   $('branches').innerHTML=h||'<p>No match. Try a shorter word, like \u201cback\u201d or \u201cchoke\u201d.</p>'};
 const hit=(b,q)=>!q||[b.w,b.m,callIt(b),b.to==='tap'?'submission':'',...b.re.map(x=>x[0]+' '+x[1])].join(' ').toLowerCase().includes(q);
-const hunt=()=>{const q=$('find').value.trim().toLowerCase(),a=$('art');a.classList.toggle('hunt',!!q);if(!$('sheet').hidden)closeSheet();let x0=1e9,y0=1e9,x1=0,y1=0,n=0;a.querySelectorAll('.mv').forEach(e=>{const [k,i]=e.dataset.m.split(':'),on=!!q&&hit(G[k][+i],q);e.classList.toggle('hit',on);if(on){const L=TR.leaf[e.dataset.m],s=TR.hub[k].side;n++;x0=Math.min(x0,s>0?L.x-120:L.x-360);x1=Math.max(x1,s>0?L.x+360:L.x+120);y0=Math.min(y0,L.y-70);y1=Math.max(y1,L.y+70)}});
-  $('hint').hidden=false;$('hint').classList.remove('off');$('hint').textContent=!q?'Drag and pinch. Tap a position or leaf.':n?n+(n===1?' match':' matches'):'No match. Try a shorter word, like \u201cback\u201d.';if(n)frame(x0,y0,x1,y1,false,1);else if(!q)fitAll()};
+const hunt=()=>{const q=$('find').value.trim().toLowerCase(),a=$('art');a.classList.toggle('hunt',!!q);if(!$('sheet').hidden)closeSheet();let x0=1e9,y0=1e9,x1=0,y1=0,n=0;a.querySelectorAll('.mv').forEach(e=>{const [k,i]=e.dataset.m.split(':'),on=!!q&&hit(G[k][+i],q);e.classList.toggle('hit',on);if(on){const L=TR.leaf[e.dataset.m];n++;x0=Math.min(x0,L.x0);x1=Math.max(x1,L.x1);y0=Math.min(y0,L.y0-30);y1=Math.max(y1,L.y1+30)}});
+  $('hint').hidden=false;$('hint').classList.toggle('off',!q);$('hint').textContent=!q?'':n?n+(n===1?' match':' matches'):'No match. Try a shorter word, like \u201cback\u201d.';if(n)frame(x0,y0,x1,y1,false,1);else if(!q)fitAll()};
 // ---- study: the small details of one move
 const sd={id:null,i:0,f:null,from:'tree',at:[],pins:[]},DEEP=window.STUDY||{};
 const studyBtn=(id,css='')=>DEEP[id]&&A[id]?`<button data-study="${id}" style="width:100%;margin-top:8px;${css}">Study the details</button>`:'';
@@ -621,13 +636,13 @@ const studyClick=d=>{if(d.study)openStudy(d.study);if(d.stop!=null){step3(+d.sto
   if('back2' in d)glide(()=>go(sd.from))};
 const tree=()=>{const asList=!!TR.list;$('grove').hidden=asList;$('tlist').hidden=!asList;if(asList)return list();paint();mark();const {h}=room();if(TR.seenH!==h||!TR.sel){TR.seenH=h;if(!TR.sel)fitAll(true)}aim();const b=$('sheet').querySelector('.anim');if(b)openAnim(b)};
 {const a=$('art'),P=new Map();let moved=0,down=null;
-  const zoomAt=(x,y,f)=>{cancelAnimationFrame(easeId);const c=TR.cam,z=Math.max(.16,Math.min(2.4,c.z*f)),k=z/c.z;TR.cam={z,x:x-(x-c.x)*k,y:y-(y-c.y)*k};aim()};
+  const zoomAt=(x,y,f)=>{cancelAnimationFrame(easeId);const c=TR.cam,z=Math.max(TR.z0*.6,Math.min(2.4,c.z*f)),k=z/c.z;TR.cam={z,x:x-(x-c.x)*k,y:y-(y-c.y)*k};aim()};
   const xy=e=>{const r=a.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
   a.addEventListener('pointerdown',e=>{a.setPointerCapture(e.pointerId);P.set(e.pointerId,xy(e));cancelAnimationFrame(easeId);if(P.size===1){moved=0;down=e.target}else moved=99});
   a.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=xy(e);if(P.size===1){moved+=Math.abs(n.x-o.x)+Math.abs(n.y-o.y);if(moved>7){$('hint').classList.add('off');TR.cam.x+=n.x-o.x;TR.cam.y+=n.y-o.y;aim()}}
     else{const q=[...P].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(o.x-q.x,o.y-q.y)||1,d1=Math.hypot(n.x-q.x,n.y-q.y);TR.cam.x+=(n.x-o.x)/2;TR.cam.y+=(n.y-o.y)/2;zoomAt((n.x+q.x)/2,(n.y+q.y)/2,d1/d0)}P.set(e.pointerId,n)});
-  const up=e=>{if(!P.delete(e.pointerId)||P.size||e.type!=='pointerup'||moved>7)return;const m=down?.closest?.('[data-m]'),l=down?.closest?.('.limb');
-    if(m&&(!a.classList.contains('far')||a.classList.contains('hunt'))){const [k,i]=m.dataset.m.split(':');openMove(k,+i)}else if(l){TR.roll=null;openPos(l.dataset.k)}else if(TR.sel)closeSheet()};
+  const up=e=>{if(!P.delete(e.pointerId)||P.size||e.type!=='pointerup'||moved>7)return;const on=s=>down?.closest?.(s),m=on('[data-m]'),l=on('.limb'),far=a.classList.contains('far'),find=a.classList.contains('hunt');
+    if(far&&!find)l?dive(l.dataset.k):TR.sel&&closeSheet();else if(on('[data-to]')&&!far)dive(on('[data-to]').dataset.to);else if(m){const [k,i]=m.dataset.m.split(':');openMove(k,+i)}else if(on('[data-p]')){TR.roll=null;openPos(l.dataset.k)}else if(TR.sel)closeSheet()};
   a.addEventListener('pointerup',up);a.addEventListener('pointercancel',up);
   a.addEventListener('wheel',e=>{e.preventDefault();const p=xy(e);if(e.ctrlKey||!e.shiftKey)zoomAt(p.x,p.y,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
   TR.zoom=f=>{const {w,h}=room();zoomAt(w/2,h/2,f)};

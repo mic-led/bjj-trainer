@@ -5,7 +5,7 @@ Two AI assistants work here for Michael: Claude and ChatGPT Astra. Read `README.
 ## Who owns what
 
 - **Astra: animations.** `animation-source/`, `poses.js`, `links.js` and `player.js`, on `astra/*` branches. That covers new moves, fixes to existing moves, the torso rig, grips, highlighted contacts, camera angles and how the 3D looks. Next moves: b3, b5, b6, b7, b8, then the list in `README.md`.
-- **Claude: the site.** `index.html` and `study.js`, on `claude/*` branches. That covers layout, drills, positions, the move tree, free flow, written steps and saving. Claude also checks and merges pull requests that pass, and copies `main` into Michael's app.
+- **Claude: the site.** `index.html` and `study.js`, on `claude/*` branches. That covers layout, drills, positions, the move tree (a flow chart), free flow, written steps and saving. Claude also checks and merges pull requests that pass, and copies `main` into Michael's app.
 - To change something the other one owns, say why in the pull request.
 
 ## Before starting

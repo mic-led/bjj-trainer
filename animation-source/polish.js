@@ -116,4 +116,4 @@ function sweepFrames(r,F,idx){
   idx.splice(0,idx.length,...indices);
   F.splice(0,F.length,...frames);
 }
-module.exports={smooth,sweepFrames};
+module.exports={smooth,sweepFrames,lengths};
