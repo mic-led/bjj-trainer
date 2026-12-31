@@ -50,6 +50,9 @@ b23 | gable | Behind the knee with your elbows pinched. | The S-grip works when 
 b36 | gable | Lock around their thighs and pull them to your chest. | Big legs may only leave room for the S-grip.
 b31 | gable | With their arm inside, the gable gives you a flat, strong lift under the neck. | With only the neck, many people hold their own choking hand instead of either grip.
 b63 | gable | With their arm inside, the gable gives you a flat, strong lift under the neck. | With only the neck, many people hold their own choking hand instead of either grip.
+crosschest | gable | Palm to palm behind the far shoulder, one arm under the head and one under the armpit. Squeeze your elbows in. | The S-grip closes the gap on wide shoulders, but it's weaker when they bridge.
+sprawl | gable | Keep it locked behind the far shoulder while your legs go back, and pull your elbows in. | The S-grip closes the gap on wide shoulders, but it's weaker when they bridge.
+b16 | gable | Palm to palm behind the far shoulder. Squeeze your elbows in, and open it only when you attack. | The S-grip closes the gap on wide shoulders, but it's weaker when they bridge.
 b47 | gable | Lock it once your biceps is deep on the neck, then let your hips do the work. | The S-grip closes a longer gap, but it's harder to squeeze.
 b53 | gable | Palms together by their far shoulder, then bring your elbows in. | Start with the S-grip if your arm isn't deep enough yet.
 b35 | gable | The gable holds against a straight pull. It only buys time, so start moving right away. | The S-grip lets go when they pry one wrist, so use it only for a second.
