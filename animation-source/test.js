@@ -185,7 +185,7 @@ test('hip bump: your hand stays on the back of their upper arm from the sit-up t
   }
 });
 test('side control: the hands are locked behind the far shoulder',()=>{
-  for(const [id,steps] of [['sccross',[2]],['b16',[2,3]]]){
+  for(const [id,steps] of [['sccross',[2]],['b16',[2,3,4]]]){
     const m=w.POSES[id],F=decode(m);
     for(const s of steps){
       const [a,b]=F[m.i[s]].map(p=>sample(p,p,0));
@@ -196,6 +196,25 @@ test('side control: the hands are locked behind the far shoulder',()=>{
         const v=a.E[e].clone().sub(b.h).applyQuaternion(b.q.clone().invert());
         assert.ok(v.y>38&&v.y<62&&v.z>4&&v.x<-10,id+' step '+(s+1)+': hand '+e+' at '+v.toArray().map(Math.round));
       }
+    }
+  }
+});
+test('side control: chest flat across theirs, shoulder on the jaw',()=>{
+  const {T,V}=rig;
+  for(const [id,steps] of [['sccross',[2]],['schip',[2]],['b16',[0,1,2,3]]]){
+    const m=w.POSES[id],F=decode(m);
+    for(const s of steps){
+      const [a,b]=F[m.i[s]].map(p=>sample(p,p,0)),name=id+' step '+(s+1);
+      const back=b.q.clone().invert(),into=v=>v.clone().sub(b.h).applyQuaternion(back);
+      const on=(x,y)=>rig.loc(a,x,y,-10.5),line=into(on(0,46)).sub(into(on(0,6)));
+      assert.ok(Math.abs(line.y)<Math.abs(line.x)*.45,name+': cut across at an angle');
+      const body=rig.caps(b).filter(c=>c.k==='t');
+      const gap=p=>Math.min(...body.map(c=>{const d=c.z.clone().sub(c.a),t=T.MathUtils.clamp(p.clone().sub(c.a).dot(d)/d.lengthSq(),0,1);return p.distanceTo(c.a.clone().addScaledVector(d,t))-c.r1-(c.r2-c.r1)*t}));
+      // Left, middle and right of the chest all carry weight, and the breastbone is over theirs.
+      for(const x of [-8,0,8]) assert.ok(gap(on(x,43))<4,name+': chest off them by '+gap(on(x,43)).toFixed(1));
+      assert.ok(Math.abs(into(on(0,43)).x)<12,name+': chest not over the middle');
+      const jaw=rig.loc(b,7,65,-7),arm=rig.caps(a).find(c=>c.n==='Lu'),d=arm.z.clone().sub(arm.a),t=T.MathUtils.clamp(jaw.clone().sub(arm.a).dot(d)/d.lengthSq(),0,1);
+      assert.ok(jaw.distanceTo(arm.a.clone().addScaledVector(d,t))-arm.r1<1.5,name+': no shoulder on the jaw');
     }
   }
 });

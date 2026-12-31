@@ -15,7 +15,7 @@
 // 3D moves live in poses.js: solved frames where the bodies rest against each other, and the contacts to light up.
 const A=window.POSES||{};
 // in the tree, stop here instead of the last step when that step is a counter or lands somewhere else
-const STOP={b16:3,b22:3,b24:3};
+const STOP={b16:2,b22:3,b24:3};
 const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],scns:[-1.7,.6],schip:[-1.7,.6],b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3]};
 // starting camera (turn, height) for moves that are blocked from the usual side
 // moves where the camera turns between steps, so each step's detail faces you
@@ -152,7 +152,9 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       return {leg,side,u,l,t,j,c:cuff,e,fingers,toes};
     }
     const R=[0,1,2,3].map(limb);sc.add(g);
-    return {g,trunk,upper,flex,R,all,part};
+    // Turn on the neck, with the chin dropping slightly toward the shoulder it faces.
+    const look=t=>head.rotation.set(-.1*Math.abs(t),t*1.05,t*.12,'YXZ');
+    return {g,trunk,upper,flex,face:look,R,all,part};
   };
   const you=body(0x1746c4,0x0a2566,0x3a2618),them=body(0xc01020,0x5c0610,0x17171a);
   const lay=(o,a,b)=>{const d=b.clone().sub(a),n=d.length()||1;o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,n,1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(n))};
@@ -274,7 +276,20 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       if(p.ends)q.copy(p.ends[i]);
       clearMat(q,L.leg,L.e.position.y);
     });
-    b.head=V(0,50,0).applyQuaternion(bend).addScaledVector(UP,23).applyQuaternion(q).add(h)};
+    b.head=V(0,50,0).applyQuaternion(bend).addScaledVector(UP,23).applyQuaternion(q).add(h);
+    b.face?.(crossface(p,other,b.head,bend.clone().premultiply(q)))};
+  // Pressure on the side of the jaw turns the face away from it. Only a shoulder or biceps driving in from
+  // above counts, so an arm wrapped around the neck from behind leaves the head alone. -1 to 1, + looks left.
+  function crossface(p,other,head,q){
+    if(!other)return 0;
+    const back=q.clone().invert();let turn=0;
+    for(let i=0;i<2;i++){
+      const s=other.v[9+i],e=other.v[1+i],c=new T.Line3(s,s.clone().lerp(e,.7)).closestPointToPoint(head,true,new T.Vector3());
+      const above=T.MathUtils.smoothstep(s.y-head.y,3,11),d=c.sub(head),gap=d.length()-17;d.applyQuaternion(back);
+      turn+=Math.sign(d.x)*T.MathUtils.smoothstep(Math.abs(d.x),3,8)*(1-T.MathUtils.smoothstep(gap,0,6))*above;
+    }
+    return T.MathUtils.clamp(turn,-1,1);
+  }
   // unpack a move: per body 11 points (hip, 2 elbows, 2 knees, 2 hands, 2 feet, 2 shoulders), a rotation and the knee spread
   const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id]||{d:LINKS[id],i:[],c:[]},b=Uint8Array.from(atob(m.d),c=>c.charCodeAt(0)),n=new Int16Array(b.buffer),F=[];
     for(let i=0;i<n.length;i+=76)F.push([0,38].map(o=>{const a=n.subarray(i+o,i+o+38);return {v:Array.from({length:11},(_,k)=>V(a[k*3]/40,a[k*3+1]/40,a[k*3+2]/40)),q:new T.Quaternion(a[33],a[34],a[35],a[36]).normalize(),s:a[37]/1000}}));

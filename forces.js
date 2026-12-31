@@ -2,10 +2,11 @@
 // @id, then  L = leverage   T = what it takes away   W = when it's there
 // step kind where | direction | name | detail
 //   kind   >  your force    <  their force or weight    o  the point everything turns around    x  the post they can't use
+//   >> or <<  the same, but the hardest push of the step: drawn as a bigger arrow
 //   where  body parts as in study.js        direction  up, down, to:PART, from:PART (o and x have none)
 window.FORCES=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]==='@'){m=o[l.slice(1)]={L:'',T:'',W:'',f:[[],[],[],[],[]]};continue}
   if('LTW'.includes(l[0])&&l[1]===' '){m[l[0]]=l.slice(2);continue}
-  const a=l.split(' | '),[n,k,at]=a[0].split(' ');m.f[n-1].push({k,at:at.split('-'),to:a[1],n:a[2],t:a[3]})}return o})(`
+  const a=l.split(' | '),[n,k,at]=a[0].split(' ');m.f[n-1].push({k:k[0],big:k.length>1,at:at.split('-'),to:a[1],n:a[2],t:a[3]})}return o})(`
 @b1
 L Two of your hands against one of their arms. That is a fight you win, so win it before you move anything else.
 T The space behind your neck, then the leg that lets their hips follow yours.
@@ -127,12 +128,15 @@ W After you've won the underhook or crossface. Fighting for your foot first keep
 L You hold up as little of your own weight as you can. Every pound on your knees is one they don't have to carry.
 T Three things: the turn of the head, the near-side frame and the hip escape.
 W Any time you land here, for a few breaths before you attack.
-1 > C-pC | down | Sternum on sternum | Aim your weight across them, near the middle of their chest.
-1 > W | down | Drop the hips | High hips leave a tunnel for their knee.
-2 > Lf-pH | to:pH | Turn the face away | They bridge where they look. Turned away, the bridge goes nowhere useful.
+1 >> C-pC | down | Sternum on sternum | Lie square across them so your weight spreads over the whole chest. If it sits on one rib or on your own knees, they can breathe and turn.
+1 > Rs | to:pW | Knee closes the hip | This blocks the space where the elbow and knee would meet.
+2 >> Lu-pH | to:pH | Drive the shoulder through the jaw | This is the hardest push you have here. Come from your toes, through your chest and into the point of the shoulder, until the face looks away. They bridge where they look, so now the bridge goes nowhere useful.
+2 > C-pC | down | The chest stays heavy | Lean toward the head without lifting your ribs. Both pressures work at once.
 3 > Rf-pLu | up | Lift the far shoulder | They need this shoulder to turn into you.
-4 > Rn | to:pW | Knee closes the hip | This blocks the space where the elbow and knee would meet.
-4 > Lk | down | Toes drive forward | A light push here keeps weight on their chest while your hips stay free to move.
+4 < pW | up | Their bridge | They push their hips up to roll you. It's strong, but it doesn't last.
+4 >> C-pC | down | All your weight in the chest | With your knees off the mat, the bridge has to lift your whole body.
+4 > Lu-pH | to:pH | The crossface never lets up | Your legs move, your shoulder doesn't.
+4 > Lk | down | Toes drive forward | Push the mat back with your toes, so your weight goes forward into them.
 5 o C | - | Turn around your chest | Your chest stays in place and only your hips switch. Contact never breaks.
 @b17
 L You are already past the legs, so gravity does the work. You only have to keep the elbow and knee from meeting.
