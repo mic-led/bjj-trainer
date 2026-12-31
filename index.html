@@ -95,7 +95,9 @@ position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-heigh
 #free .ontree{position:absolute;right:10px;top:10px;z-index:2;min-height:44px;font-size:15px}
 .cap b{display:block;font-size:22px;font-weight:800;line-height:1.15}.cap span{display:block;font-size:15px;line-height:1.35;min-height:20px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.opts button{display:block;text-align:left;padding:11px 12px;line-height:1.2;font-weight:800;border-width:2px}.opts small{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:4px}.opts .fin{border-color:var(--red)}.opts .fin small{color:var(--red);font-weight:600}
-.busy .opts{opacity:.45}.ctl4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.ctl4 button{padding:8px 2px;font-size:15px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kinds button{display:flex;align-items:center;gap:8px;border-width:2px;padding:10px 12px;text-align:left}.kinds b{flex:1;font-weight:800}.kinds span{font-size:15px;font-weight:600;color:var(--soft)}.kinds button::after{content:'';width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}.kinds [aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}.kinds .tap{border-color:var(--red)}.kinds [aria-expanded=true]{background:var(--tint)}.kinds button:disabled{opacity:.45;border-color:var(--line)}.kinds button:disabled::after{display:none}
+.drop{border:2px solid var(--line);border-radius:10px;margin-top:6px;overflow:hidden;scroll-margin-bottom:12px}.drop button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-radius:0;border-top:1px solid var(--line);text-align:left;font-weight:700;line-height:1.2;padding:12px}.drop button:first-child{border-top:0}.drop small{flex:none;max-width:45%;text-align:right;font-size:14px;font-weight:400;color:var(--soft)}#goto{margin-top:8px}
+.busy #fopts{opacity:.45}.ctl4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.ctl4 button{padding:8px 2px;font-size:15px}
 .stage.live{view-transition-name:roll}::view-transition-group(roll){animation-duration:.42s}::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
@@ -137,10 +139,12 @@ position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-heigh
 
 <section id="flow" class="band" hidden><div class="in"><div id="free">
 <div class="anim"><div class="stage"><button class="ontree" data-totree>See on tree</button><div class="cap"><b id="fname"></b><span id="ftext" role="status"></span></div></div>
-<div class="ctl4"><button data-fr="auto" aria-pressed="false">Auto roll</button><button data-fr="slow" aria-pressed="false">Slow</button><button data-fr="back">Undo</button><button data-fade aria-pressed="false">X-ray</button></div></div>
-<div class="opts" id="fopts"></div>
-<label for="goto">Take me to a position</label><select id="goto"></select>
-<p class="soft">Tap a move and the roll keeps going from there. Drag the scene to spin it. Moves with a dot are animated step by step. The rest show a simple path between positions, not the technique.</p>
+</div>
+
+<div id="fopts"></div>
+<div class="ctl4"><button data-fr="auto" aria-pressed="false">Auto roll</button><button data-fr="slow" aria-pressed="false">Slow</button><button data-fr="back">Undo</button><button data-fade aria-pressed="false">X-ray</button></div>
+<select id="goto" aria-label="Take me to a position"></select>
+<p class="soft" style="margin:10px 0 0">A dot means the move is fully animated. The rest show a simple path between positions.</p>
 </div></div></section>
 
 
@@ -559,7 +563,9 @@ const TIES=Object.keys(window.SETUPS||{}).filter(i=>SETUPS[i].p==='stand'),GUARD
 for(const k of CHARTS)TG[k]=[...SETUPS[k].open.map(([c,n,,w,to])=>{const at=whereIs(c);return {w,m:n,to:to||G[at[0]][at[1]].to,c:c==='-'?null:c,re:[]}}),...SETUPS[k].go.map(([to,w])=>({w:w.split('. ')[0].replace(/\.$/,''),m:'Switch to '+low(to),to:onChart(to),sw:to,re:[]}))];
 const TR={hub:{},leaf:{},cam:{x:0,y:0,z:.1},sel:null,z0:.1};
 const UPPER=['back-top','mount-top','kob','side-top','turt-top','half-top','head','open-top','guard-top','stand'],LOWER=['guard-bot','open-bot','half-bot','turt-bot','side-bot','mount-bot','back-bot'];
-const LANES=[["You\u2019re on top",['guard-top','open-top','half-top','head','side-top','kob','turt-top','mount-top','back-top']],["You\u2019re on the bottom",['guard-bot','open-bot','half-bot','side-bot','turt-bot','mount-bot','back-bot']]];
+// columns on the tree, left to right: the guard families, then the rest
+const FAMILY=[['guard-bot','overhookg','highguard'],['open-bot','colsleeveg','spider','lasso'],['dlr','rdlr','butterfly','slx','xguard'],['half-bot','kshield','underhalf','deephalf','lockdown']];
+const ONTOP=[['guard-top','open-top','half-top'],['side-top','kob','head'],['mount-top','back-top','turt-top']],STUCK=[['side-bot','mount-bot','back-bot','turt-bot']];
 // box width, the two columns on each side of the middle, and the height of the position box
 const BW=164,IN=31,OUT=IN+BW+32,HALF=OUT+BW,HH=84,HW=340;
 const pen=document.createElement('canvas').getContext('2d');
@@ -589,15 +595,16 @@ const island=k=>{const Q=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([s,d])=>({s,d,y:HH/2
 const plant=()=>{const GAP=130,MID=190,W1=HALF*2,X=[0,W1+GAP,2*W1+GAP+MID,3*W1+2*GAP+MID],W=X[3]+W1,cx=W/2,st=island('stand');let art=st.draw(cx,st.up),f=st.up+st.dn+70,H=0,wires='';
   // the ties: a row of four charts, twice, all hanging off the line down from standing
   art+=`<g class="lane"><rect x="${cx-770}" y="${f}" width="1540" height="180" rx="30"/><text x="${cx}" y="${f+130}">Pick a tie</text></g>`;f+=270;
-  const rows=(l,f)=>{for(let q=0;q<l.length;q+=4){const row=l.slice(q,q+4),o0=Math.floor((4-row.length)/2),os=row.map(k=>island(k)),up=Math.max(...os.map(o=>o.up)),dn=Math.max(...os.map(o=>o.dn)),y=f+up;wires+=wire(`M${X[o0]+HALF} ${y}H${X[o0+row.length-1]+HALF}`,'main');art+=os.map((o,j)=>o.draw(X[o0+j]+HALF,y)).join('');f=y+dn+120;last=y}return f};let last=0;
+  const rows=(l,f)=>{for(let q=0;q<l.length;q+=4){const row=l.slice(q,q+4),o0=Math.floor((4-row.length)/2),os=row.map(k=>island(k)),up=Math.max(...os.map(o=>o.up)),dn=Math.max(...os.map(o=>o.dn)),y=f+up;wires+=wire(`M${X[o0]+HALF} ${y}H${X[o0+row.length-1]+HALF}`,'main');art+=os.map((o,j)=>o.draw(X[o0+j]+HALF,y)).join('');f=y+dn+120}return f};
   f=rows(TIES,f);
   wires+=wire(`M${cx} ${st.up}V${f}`,'main');
-  LANES.forEach(([name,ks],l)=>{const xs=[X[l*2],X[l*2+1]],bus=xs[1]-GAP/2,y0=f+80,ey=[y0+270,y0+270];let deep=0;wires+=wire(`M${cx} ${f}H${bus}V${y0}`,'main');
-    art+=`<g class="lane"><rect x="${bus-770}" y="${y0}" width="1540" height="180" rx="30"/><text x="${bus}" y="${y0+130}">${name}</text></g>`;
-    for(const k of ks){const c=ey[1]<ey[0]?1:0,o=island(k),y=ey[c]+o.up,x=xs[c]+HALF;art+=o.draw(x,y);wires+=wire(`M${bus} ${y}H${x}`,'main');deep=Math.max(deep,y);ey[c]=y+o.dn+130}
-    wires+=wire(`M${bus} ${y0+180}V${deep}`,'main');H=Math.max(H,...ey)});
-  // the guards: more rows at the bottom, hanging off the line down from "You're on the bottom"
-  if(GUARDS.length){const bus=X[3]-GAP/2;wires+=wire(`M${bus} ${f+260}V${H}H${cx}V${H+60}`,'main');art+=`<g class="lane"><rect x="${cx-770}" y="${H+60}" width="1540" height="180" rx="30"/><text x="${cx}" y="${H+190}">Pick a guard</text></g>`;const top=H+240;H=rows(GUARDS,H+330);wires+=wire(`M${cx} ${top}V${last}`,'main')}
+  const banner=(t,x,y,w)=>{art+=`<g class="lane"><rect x="${x-w/2}" y="${y}" width="${w}" height="180" rx="30"/><text x="${x}" y="${y+130}">${t}</text></g>`};
+  // charts stacked in columns, each column joined by one line down the middle
+  const cols=(l,c0,y0)=>{const a=X[c0]+HALF,b=X[c0+l.length-1]+HALF;let end=y0;wires+=wire(`M${a} ${y0}H${b}`,'main');l.forEach((ks,j)=>{const x=X[c0+j]+HALF;let y=y0+60,deep=y0;for(const k of ks){const o=island(k);deep=y+o.up;art+=o.draw(x,deep);y=deep+o.dn+110}wires+=wire(`M${x} ${y0}V${deep}`,'main');end=Math.max(end,y)});return end};
+  banner('Your guards',cx,f,1540);const g0=f;f=cols(FAMILY,0,f+230);
+  const fork=f,t=X[1]+HALF,u=X[3]+HALF;wires+=wire(`M${cx} ${g0}V${fork}`,'main')+wire(`M${t} ${fork+80}V${fork}H${u}V${fork+80}`,'main');
+  banner('You\u2019re on top',t,fork+80,1540);banner('You\u2019re stuck',u,fork+80,W1);wires+=wire(`M${t} ${fork+260}V${fork+310}`,'main')+wire(`M${u} ${fork+260}V${fork+310}`,'main');
+  H=Math.max(cols(ONTOP,0,fork+310),cols(STUCK,3,fork+310))-110+130;
   TR.W=W;TR.H=H-130;return wires+art};
 const paint=()=>{$('art').innerHTML=`<g id="world">${plant()}<g id="saps"></g></g>`};
 document.fonts?.load('700 21px Archivo').then(()=>{if(view==='tree'&&!TR.list){paint();mark();aim()}}).catch(()=>{});
@@ -635,7 +642,7 @@ const openMove=(k,i,now)=>{const b=chartOf(k)[i];if(b.sw){return dive(b.to)}TR.r
     (c?`<ol>${c.s.map(x=>`<li>${E(x)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}`:'')+
     (b.re.length?`<h3>If they counter</h3>`+b.re.map(x=>{const w=ALSO[x[1]]&&whereIs(ALSO[x[1]]);return pickBtn(x[0],x[1],x[2],w?`data-open="${w.join(':')}"`:x[2]==='tap'?'disabled':`data-look="${x[2]}"`,cardOf(ALSO[x[1]]))}).join(''):''));mark();
   const L=TR.leaf[k+':'+i];frame(L.x0,L.y0-14,L.x1,L.y1+14,now,.95)};
-const list=()=>{const q=$('find').value.trim().toLowerCase();let h='';for(const k of ['stand',...TIES,...UPPER.filter(k=>k!=='stand'),...LOWER,...GUARDS]){const m=chartOf(k).map((b,i)=>[b,i]).filter(([b])=>hit(b,q));if(m.length)h+=`<h3 style="margin:26px 0 10px">${tn(k)}</h3>`+m.map(([b,i])=>pickBtn(b.w,callIt(b),b.to,`data-open="${k}:${i}"`,cardOf(b.c))).join('')}
+const list=()=>{const q=$('find').value.trim().toLowerCase();let h='';for(const k of ['stand',...TIES,...LOWER.flatMap(k=>[k,...GUARDS.filter(i=>SETUPS[i].p===k)]),...UPPER.filter(k=>k!=='stand')]){const m=chartOf(k).map((b,i)=>[b,i]).filter(([b])=>hit(b,q));if(m.length)h+=`<h3 style="margin:26px 0 10px">${tn(k)}</h3>`+m.map(([b,i])=>pickBtn(b.w,callIt(b),b.to,`data-open="${k}:${i}"`,cardOf(b.c))).join('')}
   $('branches').innerHTML=h||'<p>No match. Try a shorter word, like \u201cback\u201d or \u201cchoke\u201d.</p>'};
 const hit=(b,q)=>!q||[b.w,b.m,callIt(b),b.to==='tap'?'submission':'',...b.re.map(x=>x[0]+' '+x[1])].join(' ').toLowerCase().includes(q);
 const hunt=()=>{const q=$('find').value.trim().toLowerCase(),a=$('art');a.classList.toggle('hunt',!!q);if(!$('sheet').hidden)closeSheet();let x0=1e9,y0=1e9,x1=0,y1=0,n=0;a.querySelectorAll('.mv').forEach(e=>{const [k,i]=e.dataset.m.split(':'),on=!!q&&hit(chartOf(k)[+i],q);e.classList.toggle('hit',on);if(on){const L=TR.leaf[e.dataset.m];n++;x0=Math.min(x0,L.x0);x1=Math.max(x1,L.x1);y0=Math.min(y0,L.y0-30);y1=Math.max(y1,L.y1+30)}});
@@ -702,10 +709,12 @@ const studyClick=d=>{if(d.study)openStudy(d.study,'keep' in d);if(d.layer){sd.la
   if('back2' in d)backStudy()};
 const tree=()=>{const asList=!!TR.list;$('grove').hidden=asList;$('tlist').hidden=!asList;if(asList)return list();paint();mark();const {h}=room();if(TR.seenH!==h||!TR.sel){TR.seenH=h;if(!TR.sel)fitAll(true)}aim();const b=$('sheet').querySelector('.anim');if(b)openAnim(b)};
 {const a=$('art'),P=new Map();let moved=0,down=null;
-  const zoomAt=(x,y,f)=>{cancelAnimationFrame(easeId);const c=TR.cam,z=Math.max(TR.z0*.6,Math.min(2.4,c.z*f)),k=z/c.z;TR.cam={z,x:x-(x-c.x)*k,y:y-(y-c.y)*k};aim()};
+  // keep part of the chart in the middle of the screen
+  const hold=()=>{const c=TR.cam,{w,h}=room(),m=(v,s,l)=>Math.min(s/2,Math.max(s/2-l*c.z,v));c.x=m(c.x,w,TR.W);c.y=m(c.y,h,TR.H)};
+  const zoomAt=(x,y,f)=>{cancelAnimationFrame(easeId);const c=TR.cam,z=Math.max(TR.z0*.6,Math.min(2.4,c.z*f)),k=z/c.z;TR.cam={z,x:x-(x-c.x)*k,y:y-(y-c.y)*k};hold();aim()};
   const xy=e=>{const r=a.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
   a.addEventListener('pointerdown',e=>{a.setPointerCapture(e.pointerId);P.set(e.pointerId,xy(e));cancelAnimationFrame(easeId);if(P.size===1){moved=0;down=e.target}else moved=99});
-  a.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=xy(e);if(P.size===1){moved+=Math.abs(n.x-o.x)+Math.abs(n.y-o.y);if(moved>7){$('hint').classList.add('off');TR.cam.x+=n.x-o.x;TR.cam.y+=n.y-o.y;aim()}}
+  a.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=xy(e);if(P.size===1){moved+=Math.abs(n.x-o.x)+Math.abs(n.y-o.y);if(moved>7){$('hint').classList.add('off');TR.cam.x+=n.x-o.x;TR.cam.y+=n.y-o.y;hold();aim()}}
     else{const q=[...P].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(o.x-q.x,o.y-q.y)||1,d1=Math.hypot(n.x-q.x,n.y-q.y);TR.cam.x+=(n.x-o.x)/2;TR.cam.y+=(n.y-o.y)/2;zoomAt((n.x+q.x)/2,(n.y+q.y)/2,d1/d0)}P.set(e.pointerId,n)});
   const up=e=>{if(!P.delete(e.pointerId)||P.size||e.type!=='pointerup'||moved>7)return;const on=s=>down?.closest?.(s),m=on('[data-m]'),l=on('.limb'),far=a.classList.contains('far'),find=a.classList.contains('hunt');
     if(far&&!find)l?dive(l.dataset.k):TR.sel&&closeSheet();else if(on('[data-to]')&&!far)dive(on('[data-to]').dataset.to);else if(m){const [k,i]=m.dataset.m.split(':');openMove(k,+i)}else if(on('[data-p]')){TR.roll=null;openPos(l.dataset.k)}else if(TR.sel)closeSheet()};
@@ -725,20 +734,23 @@ const treeClick=d=>{if(d.z)d.z==='fit'?(closeSheet(),fitAll()):TR.zoom(d.z==='in
   if('totree' in d){const s=W3?.snap();const roll=[...fr.past,fr.k].slice(-7);TR.list=false;$('find').value='';glide(()=>{go('tree');$('art').classList.remove('hunt');TR.roll=roll;openPos(fr.k,true,s)})}};
 
 // ---- free flow: one scene that never cuts, moving from position to position
-const fr={k:'guard-bot',past:[],auto:false,slow:false,route:[],now:null,timer:0};
+const fr={pick:null,y:null,k:'guard-bot',past:[],auto:false,slow:false,route:[],now:null,timer:0};
 let W3=null,linksReady=null;
 const getLinks=()=>linksReady||(linksReady=new Promise(ok=>{const x=document.createElement('script');x.src='links.js';x.onload=x.onerror=ok;document.head.append(x)}));
 const exits=k=>[...G[k].map(b=>({w:b.w,name:b.m,to:b.to,c:b.c,k})),...G[k].flatMap(b=>b.re.map(x=>({w:x[0],name:x[1],to:x[2],c:ALSO[x[1]],k,re:1})))];
 const cap=(a,b)=>{$('fname').textContent=a;$('ftext').textContent=b};
 const rest=()=>{const k=fr.k;fr.now=null;$('free').classList.remove('busy');cap(tn(k),tipOf(k));$('goto').value='';
-  $('fopts').innerHTML=G[k].map((b,i)=>`<button data-go="${i}"${b.to==='tap'?' class="fin"':''}>${b.m}${A[b.c]?' <span aria-label="animated" style="color:var(--link)">\u25cf</span>':''}<small>${b.to==='tap'?'Submission':b.to===k?'Stay here':'\u2192 '+tn(b.to)}</small></button>`).join('')};
-const play=async(m,keep)=>{if(fr.now)return;fr.now=m;if(!keep)fr.past.push(fr.k);$('free').classList.add('busy');cap(m.name,m.w||'');await getLinks();
+  fr.pick=null;choices()};
+// two dropdowns: moves that take you somewhere, and submissions
+const choices=()=>{const k=fr.k,l=G[k].map((b,i)=>[b,i]),tap=l.filter(([b])=>b.to==='tap'),mv=l.filter(([b])=>b.to!=='tap'),kind=(id,name,n)=>`<button data-pick="${id}" class="${id}" aria-expanded="${fr.pick===id}"${n?'':' disabled'}><b>${name}</b><span>${n||'None'}</span></button>`,open=fr.pick==='tap'?tap:fr.pick==='mv'?mv:[];
+  $('fopts').innerHTML=`<div class="kinds">${kind('mv','Transitions',mv.length)}${kind('tap','Submissions',tap.length)}</div>`+(open.length?`<div class="drop ${fr.pick}">${open.map(([b,i])=>`<button data-go="${i}"><span>${b.m}${A[b.c]?' <span aria-label="animated" style="color:var(--link)">\u25cf</span>':''}</span>${b.to==='tap'?'':`<small>${b.to===k?'Stay here':'\u2192 '+tn(b.to)}</small>`}</button>`).join('')}</div>`:'')};
+const play=async(m,keep)=>{if(fr.now)return;fr.now=m;if(!keep)fr.past.push(fr.k);if(fr.pick){fr.pick=null;choices()}if(fr.y!=null){scrollTo({top:fr.y,behavior:'instant'});fr.y=null}$('free').classList.add('busy');cap(m.name,m.w||'');await getLinks();
   const list=[],an=m.c&&A[m.c],end=an?(STOP[m.c]??A[m.c].i.length-1):0;
   if(an){list.push({link:fr.k+'>'+m.c+':0:0',to:m.c+':0:0'},{clip:m.c,end})}
   if(m.to!=='tap')list.push({link:(an?m.c+':'+end+':0':fr.k)+'>'+m.to,to:POSE[m.to],land:m.to});
   if(!W3||!list.length)return setTimeout(landed,W3?900:0);W3.go(list)};
 const landed=()=>{const m=fr.now;if(!m)return;fr.now=null;
-  if(m.to==='tap'){cap(m.name,'Submission. Give them time to tap.');$('free').classList.remove('busy');$('fopts').innerHTML=`<button data-go="reset">Slap hands and restart<small>\u2192 Standing</small></button><button data-go="stay">Keep going<small>\u2192 ${tn(fr.k)}</small></button>`;if(fr.auto)later(()=>play({name:'Slap hands, start again',w:'',to:'stand'}),2200);return}
+  if(m.to==='tap'){cap(m.name,'Submission. Give them time to tap.');$('free').classList.remove('busy');$('fopts').innerHTML=`<div class="opts"><button data-go="reset">Slap hands and restart<small>\u2192 Standing</small></button><button data-go="stay">Keep going<small>\u2192 ${tn(fr.k)}</small></button></div>`;if(fr.auto)later(()=>play({name:'Slap hands, start again',w:'',to:'stand'}),2200);return}
   fr.k=m.to;rest();next1()};
 const later=(f,ms)=>{clearTimeout(fr.timer);fr.timer=setTimeout(()=>{if(view==='flow')f()},ms/(fr.slow?.6:1))};
 const next1=()=>{if(fr.route.length){later(()=>play(fr.route.shift()),350);return}
@@ -747,11 +759,12 @@ const next1=()=>{if(fr.route.length){later(()=>play(fr.route.shift()),350);retur
 const routeTo=goal=>{const D={[fr.k]:0},via={},todo=new Set(Object.keys(G));while(todo.size){const k=[...todo].sort((a,b)=>(D[a]??1e9)-(D[b]??1e9))[0];todo.delete(k);if(D[k]==null)break;for(const m of exits(k)){if(m.to==='tap'||m.to===k)continue;const d=D[k]+(A[m.c]?1:1.4)+(m.re?.3:0);if(d<(D[m.to]??1e9)){D[m.to]=d;via[m.to]=m}}}
   const out=[];for(let k=goal;k!==fr.k&&via[k];k=via[k].k)out.unshift(via[k]);return out};
 const setAuto=on=>{fr.auto=on;document.querySelector('[data-fr=auto]').setAttribute('aria-pressed',on);clearTimeout(fr.timer);if(on&&!fr.now)next1()};
-const free=snap=>{const b=$('free').querySelector('.anim');if(!$('goto').options.length)$('goto').innerHTML='<option value="">Pick where you want to end up</option>'+Object.keys(TN).map(k=>`<option value="${k}">${tn(k)}</option>`).join('');
+const free=snap=>{const b=$('free').querySelector('.anim');if(!$('goto').options.length)$('goto').innerHTML='<option value="">Take me to a position</option>'+Object.keys(TN).map(k=>`<option value="${k}">${tn(k)}</option>`).join('');
   getLinks();const w=world();fr.now=null;fr.route=[];if(w){W3=w;b.dataset.still=POSE[fr.k];w.flow(b,POSE[fr.k],snap);w.rate(fr.slow?.6:1)}else b.querySelector('.stage').style.minHeight='0';rest();if(fr.auto)next1()};
 document.addEventListener('flow',e=>{const d=e.detail;if(d.type==='idle')landed();if(d.type==='step'&&fr.now){const c=cardOf(d.id);if(c)$('ftext').textContent=c.s[d.step]}});
 $('goto').addEventListener('change',e=>{const k=e.target.value;if(!k||fr.now){e.target.value='';return}setAuto(false);const r=routeTo(k);if(!r.length)return;fr.route=r;play(fr.route.shift())});
-const freeClick=d=>{if(d.fr==='auto')setAuto(!fr.auto);
+const freeClick=d=>{if(d.pick&&!fr.now){clearTimeout(fr.timer);if(fr.auto)setAuto(false);fr.pick=fr.pick===d.pick?null:d.pick;choices();const p=$('fopts').querySelector('.drop');if(p){if(fr.y==null)fr.y=scrollY;p.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}else if(fr.y!=null){scrollTo(0,fr.y);fr.y=null}document.querySelector(`[data-pick=${d.pick}]`)?.focus({preventScroll:true})}
+  if(d.fr==='auto')setAuto(!fr.auto);
   if(d.fr==='slow'){fr.slow=!fr.slow;document.querySelector('[data-fr=slow]').setAttribute('aria-pressed',fr.slow);W3?.rate(fr.slow?.6:1)}
   if(d.fr==='back'&&!fr.now&&fr.past.length){setAuto(false);fr.route=[];const k=fr.past.pop();play({name:'Back to '+low(k),w:'',to:k},1)}
   if(d.go!=null&&!fr.now){clearTimeout(fr.timer);fr.route=[];if(d.go==='reset')play({name:'Slap hands, start again',w:'',to:'stand'});else if(d.go==='stay')play({name:'Back to '+low(fr.k),w:'',to:fr.k},1);else play(exits(fr.k)[+d.go])}};
@@ -762,7 +775,7 @@ const show=v=>{if(view==='flow'&&v!=='flow'){clearTimeout(fr.timer);if(fr.auto)s
 const go=v=>{if(location.hash!=='#'+v)location.hash=v;show(v);const y=document.querySelector('header').offsetHeight;if(scrollY>y||v==='tree'||v==='flow'||v==='study')scrollTo(0,y)};
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.v)go(d.v);const an=b.closest('.anim');if(an?.id==='sbox'){}else if(an?.closest('#free')){if('fade' in d)W3?.fade(b.getAttribute('aria-pressed')!=='true')}else if(an){const w=openAnim(an);if(w){if(d.p!=null)w.play(+d.p);if(d.cam)w.cam(d.cam);if('fade' in d)w.fade(b.getAttribute('aria-pressed')!=='true')}}
+  if(d.v)go(d.v);const an=b.closest('.anim');if(an?.id==='sbox'){}else if(b.closest('#free')){if('fade' in d){const on=b.getAttribute('aria-pressed')!=='true';W3?.fade(on);b.setAttribute('aria-pressed',on)}}else if(an){const w=openAnim(an);if(w){if(d.p!=null)w.play(+d.p);if(d.cam)w.cam(d.cam);if('fade' in d)w.fade(b.getAttribute('aria-pressed')!=='true')}}
   if(d.r!=null)rate(+d.r);
   freeClick(d);
   treeClick(d);studyClick(d);
