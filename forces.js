@@ -185,6 +185,31 @@ W When they push on your chest and the elbow leaves the mat.
 4 > Rn | to:Ln | Pinch | Squeezed knees keep the elbow from sliding down past your hips.
 5 o W | - | The pivot | It has to be just past the elbow for the lift to hit the joint.
 5 > W | up | Lift slowly | Wrist on your chest, thumb up, hips rise an inch at a time.
+@b133
+L You take away their lever. Their arms are strong while the elbows are at the ribs and weak once they're up by the ears.
+T Their frames on your hips, then the space their elbows need to come back down.
+W When they push your hips with straight arms, or right after a bridge lands.
+1 > Rh-Lh | down | Weight on your hands | Your knees get light, so they can slide without losing balance.
+1 < pRf | to:W | They push your hips | This is the push you want to climb above.
+2 > Lh | to:pH | Elbows go up | Slide the arm up toward their head. Pushing it along the mat is easier than lifting it.
+3 > Rn | to:pRu | Knee fills the gap | It blocks the elbow from coming back to the ribs.
+3 > W | to:pH | Hips follow the knees | Move your seat up with you, or your weight stays on the belly.
+4 > Rt | to:Lt | Squeeze in | Your thighs hold the ribs and the arms at the same time.
+5 > W | down | Heavy on the chest | The ribs have to lift you on every breath.
+5 < pW | up | Their bridge | From here it only lifts their hips. Your weight is too far up for it to tip you.
+@b129
+L Your seat holds the shoulder down and your legs hold everything around it. The arm has nowhere to go before you even lie back.
+T The elbow's path to the ribs, then the space beside the head.
+W When they keep both elbows tight to their ribs in high mount.
+1 > Lh-pRu | up | Pry with your whole body | Your hand hooks under the elbow and your chest leans it up.
+2 > Ls-pRu | to:pH | Shin wedges the shoulder | It tips them a little onto the far side, and the arm comes up.
+3 >> W-pRu | down | Sit on the shoulder | This is what makes the S-mount work. Your weight goes here, not on your feet.
+3 > Rk | to:pC | Foot hugs the far side | It stops them from turning away from you.
+4 > C-pRf | from:pC | Hug and lean | Your back pulls the arm up as you lean to the head side.
+4 < pRf | to:pC | They hide the arm | They try to lock their hands. The hug gets there first.
+5 o W | - | Turn on the shoulder | Your hips spin in place. If they slide back even a little, the elbow gets out.
+5 > Ls-pH | down | Leg pins the head | They can't sit up or roll toward you.
+5 > W | up | Lift slowly | Only after your knees are pinched. An inch at a time.
 @b21
 L Your arm closes like a nutcracker around the neck, and your back closes it.
 T The hand that is defending. There are two of their hands and you only have to beat one at a time.

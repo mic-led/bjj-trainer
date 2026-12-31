@@ -16,11 +16,11 @@
 const A=window.POSES||{};
 // in the tree, stop here instead of the last step when that step is a counter or lands somewhere else
 const STOP={b16:2,b22:3,b24:3};
-const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],scns:[-1.7,.6],schip:[-1.7,.6],b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3]};
+const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],scns:[-1.7,.6],schip:[-1.7,.6],b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3],b133:[-1.05,.45],b129:[-1.9,.6]};
 // starting camera (turn, height) for moves that are blocked from the usual side
 // moves where the camera turns between steps, so each step's detail faces you
 const TURN={b9:[[-2.5,.5],[-2.5,.55],[-1.5,.4],[-1.1,.5],[-1.1,.5]],b10:[[-2.6,.36],[-2.5,.4],[-1.95,.6],[-1.5,.95],[-1.5,.95]]};
-const VIEW={b9:[-1.1,.5],b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
+const VIEW={b9:[-1.1,.5],b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6],b133:[-1.05,.45],b129:[-1.9,.6]};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const anim=id=>A[id]?`<div class="anim" data-anim="${id}"><div class="stage"><button data-load>Show in 3D</button></div><div class="ctl"><button data-p="-1" aria-label="Previous step">Back</button><button data-p="0">Pause</button><button data-p="1" aria-label="Next step">Next</button></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div>${A[id].pressure?'<button style="width:100%;margin-top:8px" data-force aria-pressed="false">Show pressure</button><p class="soft" data-key hidden>Estimated contact load · Cyan to orange shows increasing pressure. Arrows show force from blue on red.</p>':''}<p class="soft">Drag sideways to spin. Yellow lights up the contact that matters at each step.</p></div>`:'';
 
@@ -505,7 +505,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     // each one is a tapered tube: two ends, two radii, and the body part it stands for
     const o={arm:[],leg:[],body:[]};
     [1,-1].forEach((k,i)=>{const s=i?'L':'R',e=p.v[5+i],w=e.clone().sub(p.v[1+i]).normalize();
-      o.arm.push([[p.v[9+i],p.v[1+i],6.6,5.2,s+'u'],[p.v[1+i],e,5.4,3.5,s+'f'],[e,e.clone().addScaledVector(w,6),2.4,2.4,s+'h']]);
+      o.arm.push([[p.v[9+i],p.v[1+i],6.6,5.2,s+'u'],[p.v[1+i],p.v[1+i].clone().lerp(e,.82),5.4,4.1,s+'f'],[p.v[1+i].clone().lerp(e,.82),e,3,2.7,s+'f'],[e,e.clone().addScaledVector(w,6),2.4,2.4,s+'h']]);
       const toe=V(0,0,13).applyQuaternion(p.ends[2+i]).add(p.v[7+i]);o.leg.push([at(k*8.5,0,0),p.v[3+i],9.4,7.4,s+'t'],[p.v[3+i],p.v[7+i],7.2,4.6,s+'s'],[p.v[7+i],toe,3.8,2.6,s+'k']);
       o.body.push([at(k*5.5,2,0),at(k*5.5,20,0),10.5,10,'W'],[up(k*7,4,0),up(k*7,18,0),10.5,10,'C']);});
     o.head=[[up(0,30,1),up(0,40,1),6,6,'N'],[up(0,47,.5),up(0,53,.5),9.3,9.3,'H']];return o}
@@ -525,9 +525,11 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       const ask=wants(frame,j,(i?'L':'R')+'h'),also=wants(frame,j,(i?'R':'L')+'h'),busy=o=>Math.max(0,...Object.entries(o).filter(([k])=>!(k[0]===''+j&&k[2]==='h')).map(([,w])=>w));
       const lock=clasp(e,w,{e:p.v[6-i],k:p.v[2-i]}),on=lock?lock.on*(1-T.MathUtils.smoothstep(Math.max(busy(ask),busy(also)),.1,.6)):0;if(on){e=e.clone().lerp(lock.at,on);w=e.clone().sub(k).normalize()}
       const mine=[...S[j].leg,...S[j].arm[1-i]],solid=[...S[1-j].arm.flat(),...S[1-j].leg,...S[1-j].body,...S[1-j].head,...mine],want=ask,P=e.clone().addScaledVector(w,4.5);
-      let gap=1e9,n=null,goal=null,sum=V(0,0,0);for(const c of solid){const h=near(P,...c),d=h.c.sub(P);h.gap-=8*(want[(mine.includes(c)?j:1-j)+c[4]]||0);if(h.gap<gap){gap=h.gap;goal=c}
+      let gap=1e9,n=null,goal=null,job=null,sum=V(0,0,0);for(const c of solid){const h=near(P,...c),d=h.c.sub(P);h.gap-=8*(want[(mine.includes(c)?j:1-j)+c[4]]||0);if(h.gap<gap){gap=h.gap;goal=c}
+        const w=want[(mine.includes(c)?j:1-j)+c[4]]||0;if(w>.45&&(!job||h.gap<job.gap))job={gap:h.gap,c,d,who:mine.includes(c)?j:1-j}
         // surfaces that are almost as close share the say, so the palm doesn't flip between them
         sum.addScaledVector(d.normalize(),Math.exp(-Math.max(-4,h.gap)/1.6))}
+      if(job){goal=job.c;sum.normalize().lerp(job.d.normalize(),.8)}
       n=sum.normalize();const post=(1-T.MathUtils.smoothstep(e.y+3*w.y,5.5,10))*T.MathUtils.smoothstep(-w.y,.15,.5),hold=(1-T.MathUtils.smoothstep(gap,3.5,10))*(1-post)*(1-on),old=p.ends[i];
       let q=old.clone();if(on)q.slerp(lock.q,on);
       if(hold>0){
@@ -539,13 +541,15 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       // a hand posted on the mat lies flat, fingers pointing the way the arm leans
       if(post>0&&!on){const y=V(w.x,0,w.z).multiplyScalar(1.4).add(flat(Y.clone().applyQuaternion(old),UP).multiplyScalar(.6));if(y.length()<.15)y.set(0,0,1).applyQuaternion(p.q).setY(0).negate();y.normalize();
         q.slerp(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(V(0,-1,0)),y,V(0,-1,0))),post)}
-      K.push({q,e,w,hold,on,post,solid,goal,want:busy(ask)})})});
+      K.push({q,e,w,hold,on,post,solid,goal,who:job?.who,want:busy(ask)})})});
     // hold the turn to a natural speed in both directions, smooth it, then close the fingers on what is there
     for(const {K} of tracks)for(let pass=0;pass<24;pass++){const dir=pass%2?-1:1;for(let f=dir>0?1:K.length-2;f>=0&&f<K.length;f+=dir){const over=K[f-dir].q.angleTo(K[f].q)-.3;if(over>0)K[f].q.rotateTowards(K[f-dir].q,over*.6)}}
     const soft=(K,get,r)=>K.map((_,f)=>{let t=0,o=null;for(let d=-r;d<=r;d++){const v=K[f+d];if(!v)continue;const g=Math.exp(-d*d/(r*r*.4));t+=g;o=get(v,g,o)}return [o,t]});
+    const turns=tracks.map(({K})=>soft(K,(v,g,o)=>{if(!o)return [v.q.x*g,v.q.y*g,v.q.z*g,v.q.w*g];const c=o[0]*v.q.x+o[1]*v.q.y+o[2]*v.q.z+o[3]*v.q.w<0?-g:g;return [o[0]+v.q.x*c,o[1]+v.q.y*c,o[2]+v.q.z*c,o[3]+v.q.w*c]},3).map(([o])=>new T.Quaternion(...o).normalize()));
+    tracks.forEach(({K},t)=>K.forEach((v,f)=>{v.q=turns[t][f];const o=v.e.clone().addScaledVector(v.w,-1.5),at=(x,y,z)=>V(x,y,z).applyQuaternion(v.q).add(o);v.palm=[1.9,-1.9].flatMap(x=>[[at(x,1.5,0),at(x,6.4,0),1.5,1.5,'h'],[at(x,6.4,0),at(x,10.5,2),1.2,1,'h']])}));
+    tracks.forEach(({K},t)=>K.forEach((v,f)=>{v.near=[...v.solid.filter(c=>c[4][1]!=='h'),...tracks.flatMap((o,n)=>n===t?[]:o.K[f].palm)]}));
     for(const {j,i,K} of tracks){const s=i?'L':'R',g=G[s],side=i?-1:1;
-      const Q=soft(K,(v,g,o)=>{if(!o)return [v.q.x*g,v.q.y*g,v.q.z*g,v.q.w*g];const c=o[0]*v.q.x+o[1]*v.q.y+o[2]*v.q.z+o[3]*v.q.w<0?-g:g;return [o[0]+v.q.x*c,o[1]+v.q.y*c,o[2]+v.q.z*c,o[3]+v.q.w*c]},3).map(([o])=>new T.Quaternion(...o).normalize());
-      K.forEach((v,f)=>{v.q=Q[f];const o=v.e.clone().addScaledVector(v.w,-1.5),into=(P,q)=>P.clone().applyQuaternion(q),dist=P=>{let d=P.y-.2;for(const c of v.solid){const h=near(P,...c).gap;if(h<d)d=h}return d};
+      K.forEach(v=>{const o=v.e.clone().addScaledVector(v.w,-1.5),into=(P,q)=>P.clone().applyQuaternion(q),dist=P=>{let d=P.y-.2;for(const c of v.near){const h=near(P,...c).gap;if(h<d)d=h}return d};
         // lift the palm off anything it is sunk into, or bring it all the way onto what it holds
         const heel=V(0,3,0),mid=V(0,6.4,0),back=V(0,0,-1).applyQuaternion(v.q),d=V(0,0,0),spot=x=>o.clone().add(d).add(into(x,v.q));
         if(!v.on){for(let t=0;t<4;t++){const g=Math.min(dist(spot(heel)),dist(spot(mid)));if(g>=1.4||d.length()>3)break;d.addScaledVector(back,1.4-g)}
@@ -562,7 +566,12 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
         let th=0,met=false;const tb=o.clone().add(into(g.t1,v.q));for(;th<.8;th+=.08){const qq=v.q.clone().multiply(spin(Y,-side*(th+.08))),m=tb.clone().add(into(g.t2,qq)),e=m.clone().add(into(g.tt,qq));if(Math.min(dist(m),dist(e))<1){met=true;break}}if(!met)th=Math.min(th,.45);
         v.c=[...curls,.15+(th-.15)*reach,d.x,d.y,d.z]});
       const C=soft(K,(v,g,o)=>v.c.map((x,n)=>(o?o[n]:0)+x*g),3);
-      K.forEach((v,f)=>{const c=C[f][0].map(x=>x/C[f][1]);if(v.on){const lock=[.95,1.05,.6,.5,0,0,0];c.forEach((x,n)=>c[n]=x+(lock[n]-x)*v.on)}(F[f][j].grip??=[])[i]={q:v.q,c:c.slice(0,4),e:v.e.clone().add(V(c[4],c[5],c[6]))}})}
+      K.forEach((v,f)=>{const c=C[f][0].map(x=>x/C[f][1]);if(v.on){const lock=[.95,1.05,.6,.5,0,0,0];c.forEach((x,n)=>c[n]=x+(lock[n]-x)*v.on)}const e=v.e.clone().add(V(c[4],c[5],c[6]));if(v.want&&v.goal&&!v.on){const m=V(0,5,1).applyQuaternion(v.q).add(e).addScaledVector(v.w,-1.5),h=near(m,...v.goal);if(h.gap>.4)e.add(h.c.sub(m).setLength((h.gap-.4)*T.MathUtils.smoothstep(v.want,.3,.9)))}
+        (F[f][j].grip??=[])[i]={q:v.q,c:c.slice(0,4),e}})}
+    // an arm that is being held may have moved to its own grip, so follow it
+    tracks.forEach(({j,i,K})=>K.forEach((v,f)=>{const part=v.goal?.[4];if(!v.want||v.on||v.who==null||!/^[RL][ufh]$/.test(part))return;
+      const p=F[f][v.who],n=part[0]==='L'?1:0,G=p.grip[n],k=p.v[1+n].clone().addScaledVector(G.e.clone().sub(p.v[5+n]),.45),me=F[f][j].grip[i];
+      const m=V(0,5,1).applyQuaternion(v.q).add(me.e).addScaledVector(v.w,-1.5),h=part[1]==='u'?near(m,p.v[9+n],k,6.4,5):near(m,k,G.e,5,2.7);if(h.gap>.2)me.e.add(h.c.sub(m).setLength((h.gap-.2)*T.MathUtils.smoothstep(v.want,.3,.9)))}));
     all.forEach((pair,f)=>pair.forEach((p,j)=>{if(!p.grip)p.grip=[0,1].map(i=>mixGrip(all[f-1][j].grip[i],all[f+1][j].grip[i],.5))}));
   }
   const mixGrip=(a,b,e)=>({e:a.e.clone().lerp(b.e,e),q:a.q.clone().slerp(b.q,e),c:a.c.map((x,i)=>x+(b.c[i]-x)*e)});
