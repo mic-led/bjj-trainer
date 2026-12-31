@@ -55,6 +55,7 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 @b9 | Their hand is posted, so one side has no arm to catch them. Your hip pushes them over the corner they can't defend. | You are sitting tall with your hip under their chest, not leaning back.
 1 | pRh | Their hand is the signal | A hand on the mat has weight on it, so it's slow to move. No posted hand, no hip bump.
 1 | Le-Lh | Elbow first, then hand | Come up onto your elbow and then your palm, a foot behind your hip. Sit up diagonally, toward their posted arm.
+1 | Rt-pLf | Their free arm stays on top | Keep it over your thigh as you open your guard, with your knee tight to their side. If it scoops under, they can lift the leg to stack you, or slip out the back.
 1 ! Sitting straight up. You run into their chest and stop halfway.
 2 | Rf-pRu | Over the far shoulder | Your arm crosses over their opposite shoulder, not around their neck. Your armpit ends up on top of it.
 2 | Rh-pRu | Clamp above the elbow | Hold the triceps tight to your ribs. Below the elbow, they pull it out and post.
@@ -65,7 +66,7 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 4 | Rf-pRu | Turn over the arm | Look over the shoulder you trapped and turn that way. The arm you're holding is the corner they fall across.
 4 | W-pW | Hips stay glued | Follow them the whole way down. If you stop, they turn to their knees.
 4 ! Driving straight forward. They step a foot back and stop it.
-5 | Rn-Ln | Knees by the ribs | Both knees land beside their ribs, and you're already in mount.
+5 | Rn-Ln | Knees by the ribs | Both knees land beside their ribs, with their free arm still outside your leg. An arm under your leg is their way back to guard.
 5 | Rh-pRu | Keep the arm | Don't let go to celebrate. The arm you trapped is still there to attack.
 5 ! Landing on your feet or with your legs straight. They bridge before you settle.
 @b10 | Your thigh closes one side of the neck, and their own shoulder closes the other. The angle makes both sides tight. | You look into their ear, and your thigh is snug on their neck before you squeeze.

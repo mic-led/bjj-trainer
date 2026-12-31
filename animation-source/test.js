@@ -153,3 +153,12 @@ test('closed guard is closed: ankles crossed behind the back',()=>{
     assert.ok(stands||gap(2)<9,id+' hips on the mat or resting on their thighs');
   }
 });
+
+test('hip bump: their free arm never scoops under your leg',()=>{
+  const m=w.POSES.b9;
+  decode(m).forEach((f,k)=>{
+    if(k>m.i[3]) return;
+    const [a,b]=f.map(p=>sample(p,p,0)),leg=rig.caps(a).find(c=>c.n==='Rt'),arm=rig.caps(b).find(c=>c.n==='Lf');
+    assert.ok(rig.near(arm,leg).v.y>-1,'under the leg at frame '+k);
+  });
+});
