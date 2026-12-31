@@ -4,9 +4,10 @@ A one-page BJJ study app: flashcards, a position ladder, an illustrated move tre
 
 ## Files
 
-- `index.html`: the site. Three.js 0.147.0 loads from a CDN. Open it in a browser with `player.js` and `poses.js` beside it.
+- `index.html`: the site. Three.js 0.147.0 loads from a CDN. Open it in a browser with the other `.js` files beside it.
 - `player.js`: the 3D player that draws and controls the animations.
 - `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
+- `study.js`: the detailed notes for study mode, two details and one common mistake per step. The format is at the top of the file.
 - `poses.js`: generated animation frames. Do not edit by hand.
 - `animation-source/moves/<id>.js`: one file per move, with its poses, grips and highlighted contacts. **Edit these.**
 - `animation-source/build.js`: solves limb lengths and collisions, then writes `poses.js`.

@@ -7,6 +7,8 @@
 // (move, step, 1 to swap you and your partner). data-once plays a move a single
 // time and then fires a "played" event.
 // Free flow: W.flow(box, ref) opens one endless scene, W.go(list) plays a list of
+// Study: W.study(box, id, pins) holds a move still. W.seek(frame, ms) moves through
+// it, W.focus(parts) flies the camera to body parts, W.loop(a, b) repeats a stretch.
 // (W.snap() and W.adopt(s) carry the same pose and camera from one box to another)
 // {link:'a>b', to:'b9:0:0'} (move to a pose) and {clip:'b9', end:3} (play a move)
 // from wherever the bodies are. It fires "flow" events: step, land, idle.
@@ -105,7 +107,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const stepTo=n=>{const m=S.length,cut=n>=m||n<0||calm.matches;n=(n+m)%m;t0=performance.now();litOn=false;dim();
     if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();if(cut)flash()};
   const render=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;const z=ren.getSize(new T.Vector2());if(z.x!==w||z.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-    const d=dist*Math.max(1,(FL.on?.95:1.25)/cam.aspect);cam.position.set(cx+d*Math.sin(az)*Math.cos(el),cy+d*Math.sin(el),cz+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);cam.lookAt(cx,cy-(FL.on?16:0),cz);ren.render(sc,cam);
+    const d=dist*Math.max(1,(FL.on||ST.on?.95:1.25)/cam.aspect);cam.position.set(cx+d*Math.sin(az)*Math.cos(el),cy+d*Math.sin(el),cz+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);cam.lookAt(cx,cy-(FL.on?16:0),cz);ren.render(sc,cam);if(ST.on)ST.pins.forEach(({el,at})=>{const v=spots(at).project(cam);el.style.transform=`translate(${Math.max(20,Math.min(w-20,(v.x+1)/2*w))}px,${Math.max(20,Math.min(h-20,(1-v.y)/2*h))}px) translate(-50%,-50%)`});
     const q=[you,them].map(b=>{const v=b.head.clone().project(cam);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h}}),near=Math.abs(q[0].x-q[1].x)<58&&Math.abs(q[0].y-q[1].y)<34,l=q[0].x<=q[1].x?0:1;
     q.forEach((p,i)=>{let x=p.x+(near?(i===l?-34:34):0),y=p.y-(near?26:30);tags[i].style.transform=`translate(${Math.max(26,Math.min(w-30,x))}px,${Math.max(4,y)}px) translate(-50%,-50%)`})};
   // ---- free flow
@@ -137,25 +139,48 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     const H=shownPose.map(p=>p.v[0]),hx=(H[0].x+H[1].x)/2,hz=(H[0].z+H[1].z)/2,top=Math.max(...shownPose.map(p=>p.v[0].y+V(0,85,0).applyQuaternion(p.q).y)),k=1-Math.pow(.004,dt/1000),was=cx+cy+cz+dist;
     cx+=(hx-cx)*k;cz+=(hz-cz)*k;cy+=(Math.max(34,top*.45)-cy)*k;dist+=(Math.max(360,top*1.9+190)-dist)*k;
     ground.position.set(cx-615,0,cz);sun.position.set(cx-80,320,cz+200);sun.target.position.set(cx,0,cz);lines.forEach((l,i)=>{l.position.x=Math.round(cx/120)*120+(i-1)*120;l.position.z=cz});if(Math.abs(cx+cy+cz+dist-was)>.02)dirty=true};
-  const tick=now=>{requestAnimationFrame(tick);if(!box||!box.isConnected||!box.offsetParent){t0=now;FL.last=now;return}
-    if(FL.on)flowTick(now);
+  // ---- study: one move, frame by frame, with the camera on a detail
+  const ST={on:false,x:0,go:null,loop:null,foc:null,pins:[],last:0,view:null,rate:1};
+  const spot=code=>{const b=code[0]==='p'?1:0,k=b?code.slice(1):code,p=shownPose[b],v=p.v,q=p.q,up=y=>V(0,y,0).applyQuaternion(q).add(v[0]),mid=(a,c)=>a.clone().lerp(c,.5),i=k[0]==='L'?1:0;
+    const at={h:()=>v[5+i],k:()=>v[7+i],e:()=>v[1+i],n:()=>v[3+i],f:()=>mid(v[1+i],v[5+i]),u:()=>mid(v[9+i],v[1+i]),t:()=>mid(v[0],v[3+i]),s:()=>mid(v[3+i],v[7+i])};
+    return k.length===2?at[k[1]]().clone():k==='W'?up(5):k==='C'?up(38):k==='N'?up(56):up(73)};
+  const spots=c=>c.map(spot).reduce((a,v)=>a.add(v),V(0,0,0)).divideScalar(c.length);
+  const litParts=c=>c.flatMap(k=>{const b=k[0]==='p'?them:you,n=k.replace('p','');return b.part[n]||b.part[n[0]+(n[1]==='e'?'f':'s')]||[]});
+  // look for the nearest camera angle where nothing hides the spot
+  const ray=new T.Raycaster(),clearView=p=>{you.g.updateMatrixWorld(true);them.g.updateMatrixWorld(true);let best=null;for(let i=0;i<12;i++)for(const e of [.35,.85,.08]){const a=az+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/6,d=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));ray.set(p.clone().addScaledVector(d,300),d.clone().negate());const h=ray.intersectObjects([you.g,them.g],true)[0],hid=h?Math.max(0,300-h.distance-16):0,s=hid*.05+Math.ceil(i/2)*.16+Math.abs(e-.35)*.3;if(!best||s<best.s)best={s,a,e}}return best};
+  const studyTick=now=>{const dt=Math.min(60,now-ST.last);ST.last=now;const F=mv.F,n=F.length-1;
+    if(ST.go){const g=ST.go;g.t+=dt;const u=calm.matches?1:Math.min(1,g.t/g.ms),e=u*u*(3-2*u);ST.x=g.a+(g.b-g.a)*e;if(u>=1)ST.go=null;ST.dirty=true;box.dispatchEvent(new CustomEvent('study',{bubbles:true,detail:{x:ST.x}}))}
+    else if(ST.loop){const l=ST.loop;l.t+=dt;const T1=Math.max(1700,(l.b-l.a)*85),t=l.t%(T1+1300),u=Math.max(0,Math.min(1,(t-500)/T1)),e=u*u*(3-2*u);ST.x=l.a+(l.b-l.a)*e;ST.dirty=true;box.dispatchEvent(new CustomEvent('study',{bubbles:true,detail:{x:ST.x,loop:1}}))}
+    if(ST.dirty){const k=Math.min(n-1,Math.floor(ST.x));put(F[k].map((p,i)=>mix(p,F[k+1][i],ST.x-k)));ST.dirty=false}
+    const c=ST.foc,H=shownPose.map(p=>p.v[0]),p=c?spots(c):V((H[0].x+H[1].x)/2,Math.max(34,Math.max(...shownPose.map(p=>spotTop(p)))*.45),(H[0].z+H[1].z)/2),D=c?205:ST.wide,k=calm.matches?1:1-Math.pow(.0022,dt/1000),was=cx+cy+cz+dist+az+el;
+    cx+=(p.x-cx)*k;cy+=(p.y-cy)*k;cz+=(p.z-cz)*k;dist+=(D-dist)*k;if(ST.view){az+=(ST.view.a-az)*k;el+=(ST.view.e-el)*k;if(Math.abs(ST.view.a-az)+Math.abs(ST.view.e-el)<.01)ST.view=null}
+    if(Math.abs(cx+cy+cz+dist+az+el-was)>.01)dirty=true;
+    if(c){const g=.62+.38*Math.sin(now/260);for(const m of litParts(c)){m.color.copy(m.userData.c||(m.userData.c=m.color.clone())).lerp(GLOW,.5*g+.15);m.emissive.copy(GLOW);m.emissiveIntensity=.22*g}dirty=true}};
+  const spotTop=p=>p.v[0].y+V(0,85,0).applyQuaternion(p.q).y;
+  const tick=now=>{requestAnimationFrame(tick);if(!box||!box.isConnected||!box.offsetParent){t0=now;FL.last=ST.last=now;return}
+    if(ST.on)studyTick(now);
+    else if(FL.on)flowTick(now);
     else if(path.length>1){const n=path.length-1,u=Math.min(1,(now-t0)/Math.max(900,Math.min(1900,n*42))),x=u*u*(3-2*u)*n,k=Math.min(n-1,Math.floor(x));put(path[k].map((p,i)=>mix(p,path[k+1][i],x-k)));if(u>=1){put(path[n]);path=[];t0=now;flash()}}
     else if(run&&now-t0>(cur===fin()?(once?1200:3000):2200)){if(once&&cur===fin()){run=false;mark();box.dispatchEvent(new CustomEvent('played',{bubbles:true}))}else stepTo(cur+1)}
     glow(now);
     if(goal){az+=(goal[0]-az)*.18;el+=(goal[1]-el)*.18;dirty=true;if(Math.abs(goal[0]-az)+Math.abs(goal[1]-el)<.004)goal=null}
     if(dirty||ren.getSize(new T.Vector2()).x!==wrap.clientWidth){dirty=false;render()}};
   let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];goal=null;cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener('pointermove',e=>{if(!drag)return;az-=(e.clientX-drag[0])*.011;el=Math.max(.05,Math.min(1.5,el+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];dirty=true});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;ST.view=null;az-=(e.clientX-drag[0])*.011;el=Math.max(.05,Math.min(1.5,el+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];dirty=true});
   for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>drag=null);
   cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(!k)return;e.preventDefault();az+=k[0];el=Math.max(.05,Math.min(1.5,el+k[1]));dirty=true});
   requestAnimationFrame(tick);
   return W={
+    study(b,id){b.dataset.anim=id;if(box===b){box=null;b.querySelector('.stage').classList.remove('live')}this.open(b);ST.on=true;run=false;path=[];litOn=false;dim();ST.x=0;ST.go=ST.loop=ST.foc=ST.view=null;ST.pins=[];ST.wide=dist*1.04;ST.last=performance.now();return mv.at},
+    pins(l){ST.pins=l;dirty=true},seek(x,ms){if(ms){ST.go={a:ST.x,b:x,ms,t:0};ST.loop=null}else{ST.go=ST.loop=null;ST.x=x;ST.dirty=true}},
+    loop(a,b){ST.go=null;ST.loop=b>a?{a,b,t:0}:null},
+    focus(c){dim();ST.foc=c;if(c)ST.view=clearView(spots(c));dirty=true},
     // the exact pose and camera on screen, to carry into another box
     snap:()=>({f:(swap?[shownPose[1],shownPose[0]]:shownPose),az,el,cx,cy,cz,dist,flowing:FL.on}),
     adopt(s){swap=false;put(s.f);S=[s.f];cons=[[]];cur=0;path=[];run=false;({az,el,cx,cy,cz,dist}=s);if(s.flowing){ground.position.set(cx-615,0,cz);ground.scale.set(3,1,3);sun.position.set(cx-80,320,cz+200);sun.target.position.set(cx,0,cz);lines.forEach((l,i)=>{l.scale.z=3;l.position.set(Math.round(cx/120)*120+(i-1)*120,.1,cz)})}render()},
     flow(b,ref,snap){this.open(b);FL.on=true;FL.q=[];FL.seg=null;FL.last=performance.now();swap=false;run=false;path=[];S=[poseOf(ref)];cons=[[]];cur=0;put(S[0]);lines.forEach(l=>l.scale.z=3);ground.scale.set(3,1,3);ground.position.set(cx-615,0,cz);if(snap){this.adopt(snap);if(apart(snap.f,shift(poseOf(ref),fit(snap.f,poseOf(ref))))>1)FL.q.push({to:ref})}render()},
     go(list){FL.q.push(...list)},stop(){FL.q=[];if(FL.seg)FL.seg.hold=0},rate(r){FL.rate=r},busy:()=>!!(FL.seg||FL.q.length),
-    open(b){if(box===b)return;FL.on=false;FL.q=[];FL.seg=null;cz=0;ground.position.set(0,0,0);ground.scale.set(1,1,1);sun.position.set(120,320,200);sun.target.position.set(200,0,0);lines.forEach((l,i)=>{l.scale.z=1;l.position.set(85+i*120,.1,0)});box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
+    open(b){if(box===b)return;ST.on=false;ST.foc=null;dim();FL.on=false;FL.q=[];FL.seg=null;cz=0;ground.position.set(0,0,0);ground.scale.set(1,1,1);sun.position.set(120,320,200);sun.target.position.set(200,0,0);lines.forEach((l,i)=>{l.scale.z=1;l.position.set(85+i*120,.1,0)});box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
       box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol')?.children||[];
       const still=b.dataset.still?.split(':');swap=still?.[2]==='1';once='once' in b.dataset;mv=load(still?still[0]:b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);if(still){S=[S[+still[1]]||S[S.length-1]];cons=[[]]}
       const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
