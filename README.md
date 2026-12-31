@@ -89,6 +89,16 @@ The optional `rig` field enables refinement. Supply one pair of local XYZ angle 
 
 Builds require explicit move IDs and fail on any strict diagnostic by default. For a draft migration, `node build.js b10 --review` prints unresolved diagnostics and allows a preview only if collision, floor, frame jump and hand lock checks pass. Run `node validate.js b10 --strict` before approval. The preview option does not alter validator tolerances. These checks cannot certify technique or guarantee zero clipping.
 
+## Human model and contact physics
+
+The Three.js player builds the uniform from a skinned mesh. Pelvis, lumbar and chest bones blend the authored bend. The limbs follow the original shoulder, hip, elbow, knee, wrist and ankle tracks. Hands orient toward nearby limbs or the head and open toward the mat when posting. Finger curl and toe flex are visual estimates. The player caches wrist and foot orientations to limit flips when seeking, swapping roles or playing backwards.
+
+After running `npm install` in `animation-source`, set `rig.physics` to a blend strength greater than zero and at most one to opt a move into the Rapier pass. Omit it to retain the existing solver. Rebuild only the named move and check its packed frames with strict validation. Check every step from three views before migrating another clip.
+
+`anatomy.js` uses one centimetre per model unit and approximate segment masses. Each frame starts from the animated pose. Four 1/120 second steps apply gravity, friction, mat support and contact between the athletes. The spine and proximal joints use ball joints. Elbows, knees, wrists and ankles use hinges. The existing inverse kinematics, socket limits, self-contact checks and move-specific holds still apply after passive corrections. Browser playback reads baked positions without loading Rapier.
+
+This is a short adjustment to a guided movement. Pressure arrows remain estimates. Collision checks use simplified shapes, so small features such as fingers, toes, the chin and uniform fabric still need visual review.
+
 ## Accuracy rules
 
 - Seatbelt: one arm over the shoulder, one under the armpit, hands clasped.
@@ -102,7 +112,7 @@ Builds require explicit move IDs and fail on any strict diagnostic by default. F
 ## Known issues
 
 - Back escape: the shoulders do not fully reach the mat on step 3.
-- Hands have no fingers. Check grip targets and inferred ankle holds visually. The sprawl transition is fast, and some shoulder and hip swings still exceed the animation cones.
+- Finger closure is estimated. Check grip targets and inferred ankle holds visually. The sprawl transition is fast, and some shoulder and hip swings still exceed the animation cones.
 
 ## Saving
 

@@ -95,3 +95,35 @@ for(const [id,clip] of Object.entries(w.POSES)){
     }
   });
 }
+
+const {settlePair,respond}=require('./anatomy');
+test('articulated bodies settle under gravity, with mat support and deterministic seeking',async()=>{
+  const pair=decode(b4)[0].map(p=>sample(p,p,0));
+  const air=pair.map((b,i)=>{
+    const offset=rig.V(300*i,200,0);
+    for(const v of [b.h,...b.E,...b.J])v.add(offset);
+    return b;
+  });
+  const floating=await settlePair(rig,air,0);
+  const falling=await settlePair(rig,air);
+  const repeat=await settlePair(rig,air);
+  for(const j of [0,1]){
+    assert.ok(floating[j].h.distanceTo(air[j].h)<.01);
+    assert.ok(falling[j].h.y<air[j].h.y-.4);
+    assert.ok(falling[j].h.distanceTo(repeat[j].h)<1e-5);
+  }
+  const grounded=decode(b4)[0].map(p=>sample(p,p,0));
+  const supported=await settlePair(rig,grounded);
+  assert.ok(supported[0].h.y-grounded[0].h.y>falling[0].h.y-air[0].h.y);
+});
+test('passive response preserves pinned roots and bounds limb corrections',async()=>{
+  const initial=decode(b4)[0],pair=initial.map(p=>sample(p,p,0));
+  pair[0].pin=1;
+  await respond(rig,[pair],.65);
+  assert.ok(pair[0].h.equals(initial[0].points[0]));
+  pair.forEach((b,j)=>{
+    assert.ok(Math.abs(b.q.length()-1)<1e-6);
+    [...b.J,...b.E].forEach((p,i)=>assert.ok(p.distanceTo(initial[j].points[i+1])<=.976));
+  });
+  await assert.rejects(respond(rig,[pair],-1),/strength/);
+});

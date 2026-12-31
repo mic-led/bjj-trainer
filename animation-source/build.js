@@ -78,7 +78,8 @@ const copy=b=>({pin:b.pin,sh:b.sh.map(v=>v.clone()),h:b.h.clone(),q:b.q.clone(),
 const rig={T,V,loc,anchor,caps,pick,best,near,selfOK,SELF,pen,LEN,parse,patt,localPoint,
   lens,hits,floor,remember,pull,attach,reset:()=>{SIDE=new Map()}};
 module.exports=rig;
-if(require.main===module){
+if(require.main===module) build().catch(err=>{console.error(err);process.exitCode=1});
+async function build(){
 const {refine}=require('./refine');
 const {smooth,sweepFrames}=require('./polish');
 if(!process.argv[2]) throw Error('Name the moves to build, e.g. node build.js b4');
@@ -106,6 +107,7 @@ for(const id of only){const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A
   if(settings){
     const steps=require('./moves/'+id).steps;
     refine(rig,F,idx,settings,con,steps.map(s=>s.approach==null?s:{...s,grips:s.approach}));
+    if(settings.physics) await require('./anatomy').respond(rig,F,settings.physics);
     smooth(rig,F,idx,settings);
     sweepFrames(rig,F,idx);
     if(settings.finish){
