@@ -659,6 +659,7 @@ open | b157 | Finish the ankle lock | Tip them and arch your back. | They stay s
 go | xguard | Their free foot steps forward.
 go | butterfly | They drop back to their knees.
 go | fifty | You each have the other person's leg tied up.
+go | ashi | You bring your inside foot out to clamp the knee.
 @xguard | open-bot | X-guard | You're under a standing partner, with your feet crossed around one leg and the other leg on your shoulder.
 why | You're right under their center. Stretching your legs splits theirs apart.
 how | Get under from butterfly or single-leg X / Put one leg over your shoulder / Hook your feet at the hip and behind the knee of the other / Stretch your legs away
@@ -847,6 +848,7 @@ they | They push your lock off | Go to regular hooks with that foot
 they | They sit up and turn | Ride the turn to the seatbelt
 open | b21 | Climb to the back and choke | Let the leg go and take the seatbelt. | They fight the leg with both hands
 open | b138 | Back triangle | Bring your top leg over the shoulder. | Their arm reaches back for you
+open | b207 | Calf slicer | Fold the leg over your shin. | Their leg is folded over your shin
 go | seatbeltb | You climb up to the shoulders.
 go | turtseat | They get back to their knees.
 @fifty | open-bot | 50/50 guard | You each have a leg wrapped around one of the other's, in the same position.
@@ -863,6 +865,7 @@ open | b157 | Ankle lock | Trap the foot and lean back. | Their foot sits under 
 open | - | Come up on top | Hold the far sleeve, sit up and drive over the leg. | They lie back to attack your foot | open-top
 go | slx | They pull their knee partway out.
 go | butterfly | You both unlock.
+go | saddle | You get your top leg across their hips.
 @kguard | open-bot | K-guard | You're on your side with one leg wrapped behind their thigh and your arm scooped under the same knee.
 why | You're already under them at an angle. They have to square up, and every way they do it opens another leg or the back.
 how | Hook under their near knee with your arm / Swing that side's foot across their hip or thigh / Put your other foot on their other hip / Turn your hips toward the leg you hold
@@ -1043,6 +1046,98 @@ open | - | Turn to your side | Bring one knee up and slide that hip under. | The
 open | b83 | Single hook escape | Clear the hook on the side you lifted. | One hook comes loose
 go | back-bot | You make it to your side.
 go | turt-bot | Both hooks come out.
+@headcaught | stand | Headlock on you | You're both standing, and they have your head wrapped at their hip.
+why | They control your head, but your arms and hips are free. You're one step from their back.
+how | Turn your chin into their ribs / Pull down on their wrist / Hug their waist with your far arm / Get your hips lower than theirs
+key | Chin in | You can breathe and they can't choke you.
+key | Hips low | If their hips are under yours, you get thrown.
+key | Hand on the far hip | It keeps you beside them when they turn.
+bad | Pulling your head straight back.
+feel | You could sit down and take them with you.
+they | They turn in to throw you | Drop your hips and pull them back
+they | They drop to the mat with you | Turn toward them and get your elbow back
+open | b189 | Come out the back | Hug the waist, step behind and look up. | Their hips are in front of yours
+go | standback | Your head comes out behind them.
+go | underkesa | They take you down with the headlock.
+@waistcaught | stand | Waist locked from behind | They're behind you, standing, with their hands locked around your waist.
+why | They can lift you, trip you or pull you down. All of it goes through their hands.
+how | Drop your hips and widen your feet / Two hands on the top wrist / Push it down past your hip / Turn to face them
+key | Heavy first | It's hard to lift someone who's sitting.
+key | One wrist, two hands | Don't split your hands.
+key | Hips away | Move your hips off theirs before you turn.
+bad | Standing tall and pulling at their fingers.
+feel | Their hands are apart and you hold one.
+they | They lift | Hook a foot behind their leg
+they | They trip you to your knees | Keep the wrist and stand up again
+open | b190 | Break the lock and turn | Wrist down, hips away, face them. | Their hands are low on your belly
+go | turt-bot | They drag you to the mat.
+go | wrist | You face them with their wrist in your hand.
+@latesave | open-bot | Guard about to be passed | They're past your feet and close to your hips, but their chest isn't on you yet.
+why | You have about a second. The pass isn't done until their chest is on yours.
+how | Straight arm on the near shoulder / Turn to face them / Move your hips away / Bring your knee back between you
+key | Arm, hip, knee | The same three steps against almost every pass.
+key | Face them | Your chest follows them wherever they go.
+key | Knee before foot | It fits through a smaller gap.
+bad | Lying flat and trying to push them off.
+feel | Your knee touches their belly.
+they | They go around your head | Spin under them
+they | They drop on your chest | Frame at the neck and hip now
+open | b181 | Against the toreando | Shoulder, hip, knee. | They threw both knees to the side
+open | b182 | Against the knee slice | Underhook and knee shield. | Their knee is across your thigh
+open | b183 | Against the leg drag | Chest toward them, then pull the knee in. | Your leg is across their hip
+open | b184 | Against the stack | Walk your shoulders out to the side. | Your hips are over your head
+open | b186 | Against the body lock | Push the head and move your hips. | Their hands are locked behind you
+open | b185 | Spin back to guard | Roll across your shoulders. | They're closer to your head than your hips
+go | kshield | You get a knee in and a foot hooked.
+go | turt-bot | There's no room for your knee.
+go | side-bot | Their chest lands on you.
+@ashi | open-bot | Outside ashi | You're lying beside one of their legs with it clamped between your knees, and both of your feet are on the outside of their hip.
+why | Your knees hold their thigh, so they can't turn or step out. Your hands are free for the foot.
+how | Start from single-leg X / Bring your inside foot out next to the other one / Squeeze your knees together above their knee / Hug the foot under your armpit
+key | Knees above their knee | If their knee gets out, it's over.
+key | Hips close | Your hips are right up against their leg.
+key | Hide your own feet | They can attack your legs too.
+bad | Falling back for the foot with loose knees.
+feel | They can't pull their knee past yours.
+they | They stand and step over you | Follow with your hips and sit up
+they | They turn their knee in | Go to the saddle
+open | b38 | Straight ankle lock | The safe one to start with. | Their foot is tight in your armpit
+open | b202 | Outside heel hook | Toes behind your armpit, heel on your wrist. | Their heel turns out
+open | b206 | Come up on top | Sit up with the leg. | They sit back
+go | slx | You need your hook back inside.
+go | saddle | They turn their knee in.
+go | fifty | They wrap your leg too.
+@saddle | open-bot | Saddle | Their leg is between yours, and your legs are locked in a triangle around the thigh with your top leg across their hips.
+why | It holds their hip and knee at once. They can't turn, stand up or pull the leg out.
+how | Hold the leg to your chest / Cross your outside leg over their thigh to the far hip / Lock your legs in a triangle / Take their other foot
+key | High on the thigh | The lock sits close to their hip.
+key | Hold the second leg | With both legs, they can't start an escape.
+key | Stay on your side | Flat on your back, they come up on top.
+bad | Going for the heel before you control the second leg.
+feel | They reach for their own foot, not for you.
+they | They hide the heel | Stay there and take the second leg
+they | They sit up and lean on you | Turn to your side and tip them
+open | b203 | Inside heel hook | Only when your gym allows it. | Their heel is on your chest
+open | b204 | Kneebar | Hips up above the knee. | They straighten the leg
+open | b205 | Get here from ashi | Cross your leg over as they turn. | Their knee turns in
+go | ashi | Your top leg gets pushed off.
+go | fifty | Their leg wraps yours.
+@legcaught | open-top | Caught in a leg lock | They have their legs wrapped around one of yours and they're reaching for your foot.
+why | Leg locks need two things: your knee held still, and your foot. Take away one of them and you're safe.
+how | Take their hands off your foot / Hide your heel / Push their foot off your hip / Get your knee past their knees
+key | Hands first | They can't finish with no grip.
+key | Get your knee out | Your foot is safe once the knee is.
+key | Tap early | Your knee can tear before it hurts.
+bad | Spinning or pulling hard while they have your heel.
+feel | Your knee is free and only the foot is caught.
+they | They change legs on you | Go back to the hands
+they | They let go and come up | Feet on their hips
+open | b197 | Ankle lock defense | Boot on, weight forward. | Your ankle is in their armpit
+open | b198 | Heel hook escape | Hands, heel, then your knee. | They reach for your heel
+open | b199 | Saddle escape | Open the triangle. | Their legs are locked high on your thigh
+open | b200 | Kneebar defense | Bend it and lock your feet. | They hug a straight leg
+go | headq | Your knee comes free.
+go | open-top | You stand up and clear the leg.
 `);
 // how each position works: goal, where the weight goes, what they want, what to do first, common mistake
 window.POSINFO=Object.fromEntries(`
