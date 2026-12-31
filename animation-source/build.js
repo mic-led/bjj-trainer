@@ -1,7 +1,7 @@
 const T=require('three'),fs=require('fs');
 const OUT=process.env.POSES_OUT||__dirname+'/../poses.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0);
-const A={},K={},AT={},WARM={},PIN={};for(const f of fs.readdirSync(__dirname+'/moves').sort()){const id=f.replace('.js',''),m=require('./moves/'+f);A[id]=m.steps.map(s=>s.depth?[s.pose,s.depth]:[s.pose]);AT[id]=m.steps.map(s=>s.approach??s.grips??'');K[id]=m.glow;WARM[id]=m.warm;PIN[id]=m.pin}
+const A={},K={},AT={},WARM={},PIN={};for(const f of fs.readdirSync(__dirname+'/moves').filter(f=>f[0]!=='_'||(process.argv[2]||'').split(',').includes(f.replace('.js',''))).sort()){const id=f.replace('.js',''),m=require('./moves/'+f);A[id]=m.steps.map(s=>s.depth?[s.pose,s.depth]:[s.pose]);AT[id]=m.steps.map(s=>s.approach??s.grips??'');K[id]=m.glow;WARM[id]=m.warm;PIN[id]=m.pin}
 const D=Math.PI/180;
 const pose=(a,z)=>{const r=a[2]*D,f=a[3],t=V(Math.cos(r),Math.sin(r),0),right=V(0,0,f),back=right.clone().cross(t),q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(right,t,back)),Q=(x,g)=>new T.Quaternion().setFromAxisAngle(x,g*D);
   q.premultiply(Q(back.clone().negate(),z[3])).premultiply(Q(t,z[2])).premultiply(Q(UP,z[1]));const P=[0,1,2,3].map(i=>V(a[4+2*i],200-a[5+2*i],z[4+i]));
