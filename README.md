@@ -4,7 +4,8 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree, a class lo
 
 ## Files
 
-- `index.html`: the whole app. Three.js 0.147.0 loads from a CDN. Open it in a browser with `poses.js` beside it.
+- `index.html`: the site. Three.js 0.147.0 loads from a CDN. Open it in a browser with `player.js` and `poses.js` beside it.
+- `player.js`: the 3D player that draws and controls the animations.
 - `poses.js`: generated animation frames. Do not edit by hand.
 - `animation-source/moves/<id>.js`: one file per move, with its poses, grips and highlighted contacts. **Edit these.**
 - `animation-source/build.js`: solves limb lengths and collisions, then writes `poses.js`.
@@ -23,11 +24,11 @@ Always name the moves you changed (`node build.js b21,b1`). The others stay as t
 
 **Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break.
 
-The written steps for every move are in the `C` array in `index.html`. Each animation has one pose per written step. `VIEW` in `index.html` sets a starting camera angle for a move.
+The written steps for every move are in the `C` array in `index.html`. Each animation has one pose per written step. `VIEW` in `player.js` sets a starting camera angle for a move.
 
 ## Move tree
 
-The tree is the `TREE` text in `index.html`. `POSE` picks a 3D still for each position from an existing animation, and `kob.js` holds one for knee on belly. A new animation shows up in the tree by itself when its card id is on a `TREE` line. `ALSO` links a counter to a card. `STOP` ends a move early in the tree when its last written step is a counter.
+The tree is the `TREE` text in `index.html`. `POSE` picks a 3D still for each position from an existing animation, and `kob.js` holds one for knee on belly. A new animation shows up in the tree by itself when its card id is on a `TREE` line. `ALSO` links a counter to a card. `STOP` in `player.js` ends a move early in the tree when its last written step is a counter.
 
 ## Format
 

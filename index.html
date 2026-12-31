@@ -111,6 +111,7 @@ summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid v
 
 <script src="poses.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="player.js"></script>
 <script>
 {
 const P=[
@@ -153,125 +154,8 @@ const C=[
 ['b25','stand','How do you break a basic collar or sleeve grip?',['Keep your stance and elbows in','Two hands on their sleeve or wrist','Point the pressure at the thumb side','Pull your body away as you push the grip off','Take your own grip straight away'],'A break without a regrip just resets the same problem.']
 ].map(a=>({id:a[0],p:a[1],q:a[2],s:a[3],t:a[4]}));
 
-// 3D moves live in poses.js: solved frames where the bodies rest against each other, and the contacts to light up.
-const A=window.POSES||{};
-// in the tree, stop here instead of the last step when that step is a counter
-const STOP={b9:3};
-const SVIEW={b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3]};
-// starting camera (turn, height) for moves that are blocked from the usual side
-const VIEW={b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
-const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const anim=id=>A[id]?`<div class="anim" data-anim="${id}"><div class="stage"><button data-load>Show in 3D</button></div><div class="ctl"><button data-p="-1" aria-label="Previous step">Back</button><button data-p="0">Pause</button><button data-p="1" aria-label="Next step">Next</button></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div><p class="soft">Drag sideways to spin. Yellow lights up the contact that matters at each step.</p></div>`:'';
-
-let W=null; // one shared 3D stage, moved to whichever animation is open
-const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
-  const V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0);
-  let ren;try{ren=new T.WebGLRenderer({antialias:true,alpha:true})}catch{return null}
-  ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;
-  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1.3,10,2000);
-  sc.add(new T.HemisphereLight(0xffffff,0x5a6684,.5));const sun=new T.DirectionalLight(0xffffff,.62);sun.position.set(120,320,200);sun.target.position.set(200,0,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=4;sun.shadow.bias=-.002;Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:50,far:800});sc.add(sun,sun.target);
-  const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
-  const floor=new T.Mesh(new T.BoxGeometry(480,8,300),mat(0xa9bad8));floor.position.set(205,-4,0);floor.receiveShadow=true;sc.add(floor);
-  for(const x of [85,205,325]){const l=new T.Mesh(new T.BoxGeometry(1.2,.3,300),mat(0xe8eef9));l.position.set(x,.1,0);sc.add(l)}
-  const body=(c,dark,hair)=>{const g=new T.Group(),M={gi:mat(c),dk:mat(dark),sk:mat(0xd08c60),hr:mat(hair),bt:mat(0xffffff),bk:mat(0x14161a)},
-      add=(geo,m,p,s,par=trunk)=>{const o=new T.Mesh(geo,m);if(p)o.position.set(...p);if(s)o.scale.set(...s);o.castShadow=true;o.receiveShadow=true;par.add(o);return o};
-    const trunk=new T.Group();g.add(trunk);
-    // local axes: x = their right, y = head, z = their back
-    add(new T.SphereGeometry(1,24,16),M.gi,[0,3,0],[15.5,12,11.5]);
-    const waist=add(new T.CylinderGeometry(15.5,13.5,34,24),M.gi,[0,23,0],[1,1,.72]);
-    add(new T.SphereGeometry(1,24,16),M.gi,[0,42,0],[18,14,11.5]);
-    add(new T.TorusGeometry(14.8,2.1,8,28).rotateX(Math.PI/2),M.bt,[0,11,0],[1,1,.72]);
-    add(new T.BoxGeometry(6,5,4),M.bt,[0,11,-11.4]);
-    for(const k of [-1,1]){const l=add(new T.BoxGeometry(3.4,36,1.6),M.dk,[k*4.4,31,-11.6]);l.rotation.z=-k*.24;const e=add(new T.CylinderGeometry(1.8,1.8,14,8),M.bt,[k*3,5,-11.2]);e.rotation.z=k*.35}
-    add(new T.CylinderGeometry(5,6,14,14),M.sk,[0,58,0]);add(new T.SphereGeometry(1,24,18),M.sk,[0,73,-.5],[9.6,12,10.8]);
-    add(new T.SphereGeometry(1,24,18,0,Math.PI*2,0,Math.PI*.55),M.hr,[0,74.5,1.4],[10.3,12.4,11]).rotation.x=.45;
-    add(new T.ConeGeometry(1.9,4.5,10),M.sk,[0,72,-11.6]).rotation.x=-.35;
-    for(const k of [-1,1]){add(new T.SphereGeometry(1.25,10,8),M.bk,[k*3.6,75,-10]);add(new T.SphereGeometry(2.3,10,8),M.sk,[k*9.6,73,0])}
-    const seg=(r1,r2,m)=>{const o=add(new T.CylinderGeometry(r2,r1,1,16),m,null,null,g);return o},ball=(r,m)=>add(new T.SphereGeometry(r,16,12),m,null,null,g);
-    const limb=(a,b,c2,leg)=>({u:seg(a,b,M.gi),l:seg(b,c2,M.gi),j:ball(b,M.gi),t:ball(a,M.gi),c:seg(c2+.7,c2+.7,M.dk),e:leg?ball(1,M.sk):ball(5,M.sk),leg});
-    const R=[limb(7.2,5.8,5,0),limb(7.2,5.8,5,0),limb(10,7.6,5.8,1),limb(10,7.6,5.8,1)];sc.add(g);
-    const all=[...Object.values(M)],own=(list)=>{const c={};for(const o of list){const k=o.material.uuid;o.material=c[k]||(c[k]=o.material.clone());if(!all.includes(o.material))all.push(o.material)}return Object.values(c)};
-    const kids=trunk.children,at=(lo,hi)=>kids.filter(o=>o.position.y>=lo&&o.position.y<hi),part={W:own(at(-5,20)),C:own(at(20,50)),N:own(at(50,65)),H:own(at(65,99))};
-    ['Ru','Lu','Rt','Lt'].forEach((n,i)=>{const L=R[i];part[n]=own([L.u,L.t]);part[n[0]+(i>1?'s':'f')]=own([L.l,L.j,L.c]);part[n[0]+(i>1?'k':'h')]=own([L.e])});
-    // Keep the pelvis and belt on the root. The upper gi and head pivot
-    // together, and the waist cylinder bridges their two orientations.
-    const upper=new T.Group();
-    upper.position.y=23;
-    for(const mesh of [...kids]) if(mesh.position.y>23){
-      upper.add(mesh);
-      mesh.position.y-=23;
-    }
-    trunk.add(upper);
-    return {g,trunk,upper,waist,R,all,part}};
-  const you=body(0x1746c4,0x0a2566,0x3a2618),them=body(0xc01020,0x5c0610,0x17171a);
-  const lay=(o,a,b)=>{const d=b.clone().sub(a),n=d.length()||1;o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,n,1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(n))};
-  const setLimb=(L,a,k,e,s,pole)=>{const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
-    L.t.position.copy(a);lay(L.u,a,k);lay(L.l,k,e);L.j.position.copy(k);const w=e.clone().sub(k).normalize();lay(L.c,e.clone().addScaledVector(w,-4),e);
-    if(L.leg){const toe=p.clone().addScaledVector(w,-p.dot(w)).normalize();if(L.hook){const d=L.hook.clone();d.addScaledVector(w,-d.dot(w)).normalize();toe.lerp(d,L.hk).normalize()}if(e.y<14&&toe.y<-.2){toe.y=-.05;toe.normalize()}L.e.position.copy(e).addScaledVector(toe,5);L.e.scale.set(4.6,4.4,10);L.e.quaternion.setFromUnitVectors(V(0,0,1),toe)}else L.e.position.copy(e).addScaledVector(w,3)};
-  const place=(b,p)=>{const hk=p.s>2.5?Math.min(1,(p.s-1.4)/10):0,sp=p.s>2.5?1.4:p.s;b.R.forEach(L=>{L.hk=hk;L.hook=hk?V(0,-1,-.35).applyQuaternion(p.q):null});const q=p.q,h=p.v[0],rt=V(1,0,0).applyQuaternion(q),at=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(h);b.trunk.position.copy(h);b.trunk.quaternion.copy(q);
-    const bend=b.upper.quaternion;
-    if(p.spine) bend.copy(p.spine); else bend.identity();
-    const top=V(0,17,0).applyQuaternion(bend),bottom=V(0,-17,0);
-    b.waist.position.copy(top).lerp(bottom,.5).addScaledVector(UP,23);
-    const axis=top.sub(bottom);
-    b.waist.scale.y=axis.length()/34;
-    b.waist.quaternion.identity().slerp(bend,.5);
-    const upperRight=V(1,0,0).applyQuaternion(bend).applyQuaternion(q);
-    [1,-1].forEach((k,i)=>{setLimb(b.R[i],p.v[9+i],p.v[1+i],p.v[5+i],0,u=>upperRight.clone().cross(u).negate().addScaledVector(upperRight,k*.55).add(V(0,-.25,0)));
-      setLimb(b.R[2+i],at(k*8.5,0,0),p.v[3+i],p.v[7+i],0,u=>rt.clone().cross(u).addScaledVector(rt,k*sp))});b.head=V(0,50,0).applyQuaternion(bend).addScaledVector(UP,23).applyQuaternion(q).add(h)};
-  // unpack a move: per body 11 points (hip, 2 elbows, 2 knees, 2 hands, 2 feet, 2 shoulders), a rotation and the knee spread
-  const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id],b=Uint8Array.from(atob(m.d),c=>c.charCodeAt(0)),n=new Int16Array(b.buffer),F=[];
-    for(let i=0;i<n.length;i+=76)F.push([0,38].map(o=>{const a=n.subarray(i+o,i+o+38);return {v:Array.from({length:11},(_,k)=>V(a[k*3]/40,a[k*3+1]/40,a[k*3+2]/40)),q:new T.Quaternion(a[33],a[34],a[35],a[36]).normalize(),s:a[37]/1000}}));
-    if(m.spine) F.forEach((pair,k)=>pair.forEach((p,j)=>{
-      p.spine=new T.Quaternion().fromArray(m.spine,8*k+4*j).normalize();
-    }));
-    return {F,at:m.i,c:m.c}})());
-  const mix=(a,b,e)=>({spine:a.spine?.clone().slerp(b.spine,e),v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
-  // contact glow
-  const dot=document.createElement('canvas');dot.width=dot.height=128;{const c=dot.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.22,'rgba(255,226,60,.95)');g.addColorStop(.5,'rgba(255,190,0,.38)');g.addColorStop(1,'rgba(255,180,0,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}
-  const tex=new T.CanvasTexture(dot),halos=[0,1,2,3].map(()=>{const h=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,opacity:0,depthTest:false,depthWrite:false}));h.renderOrder=9;h.visible=false;sc.add(h);return h});
-  const GLOW=new T.Color(0xffc400);let lit=0,litOn=false;
-  const parts=c=>[[you,c.a],[c.o?you:them,c.b]].flatMap(([b,n])=>b.part[n]||[]);
-  const dim=()=>{for(const b of [you,them])for(const m of b.all){m.emissive.set(0);m.emissiveIntensity=0;if(m.userData.c)m.color.copy(m.userData.c)}halos.forEach(h=>h.visible=false);dirty=true};
-  document.addEventListener('played',e=>{const t=e.target.parentElement.querySelector('#then');if(t)t.classList.add('ready')});
-  const flash=()=>{dim();lit=performance.now();litOn=true};
-  const glow=now=>{if(!litOn)return;const t=(now-lit)/1000,END=1.9;if(t>END||path.length){litOn=false;dim();return}
-    const k=calm.matches?1:Math.min(1,t/.18)*Math.min(1,(END-t)/.5)*(.82+.18*Math.cos(t*9));
-    cons[cur].forEach((c,i)=>{for(const m of parts(c)){m.color.copy(m.userData.c||(m.userData.c=m.color.clone())).lerp(GLOW,.75*k);m.emissive.copy(GLOW);m.emissiveIntensity=.28*k}const h=halos[i];if(h){h.visible=true;h.position.set(...c.p);h.scale.setScalar(dist*.07*(.85+.15*k));h.material.opacity=k}});dirty=true};
-  const wrap=document.createElement('div');wrap.className='gl';const cv=ren.domElement;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D animation of the steps below. Arrow keys turn it.');cv.tabIndex=0;
-  const tags=['You','Partner'].map(t=>{const e=document.createElement('span');e.textContent=t;wrap.append(e);return e});wrap.prepend(cv);
-  let az=.5,el=.36,box=null,S=[],li=[],cur=0,path=[],cons=[],mv=null,swap=false,once=false,shownPose=null,t0=0,run=true,dirty=true,cx=200,cy=42,dist=430,goal=null;
-  const put=f=>{shownPose=f;place(you,f[swap?1:0]);place(them,f[swap?0:1]);dirty=true};
-  const fin=()=>once&&STOP[box.dataset.anim]!=null?STOP[box.dataset.anim]:S.length-1;
-  const btn=()=>box.querySelector('[data-p="0"]');
-  const mark=()=>{[...li].forEach((e,j)=>e.classList.toggle('on',j===cur));const p=btn();if(p)p.textContent=run?'Pause':'Play'};
-  const stepTo=n=>{const m=S.length,cut=n>=m||n<0||calm.matches;n=(n+m)%m;t0=performance.now();litOn=false;dim();
-    if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();if(cut)flash()};
-  const render=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;const z=ren.getSize(new T.Vector2());if(z.x!==w||z.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-    const d=dist*Math.max(1,1.25/cam.aspect);cam.position.set(cx+d*Math.sin(az)*Math.cos(el),cy+d*Math.sin(el),d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);cam.lookAt(cx,cy,0);ren.render(sc,cam);
-    const q=[you,them].map(b=>{const v=b.head.clone().project(cam);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h}}),near=Math.abs(q[0].x-q[1].x)<58&&Math.abs(q[0].y-q[1].y)<34,l=q[0].x<=q[1].x?0:1;
-    q.forEach((p,i)=>{let x=p.x+(near?(i===l?-34:34):0),y=p.y-(near?26:30);tags[i].style.transform=`translate(${Math.max(26,Math.min(w-30,x))}px,${Math.max(4,y)}px) translate(-50%,-50%)`})};
-  const tick=now=>{requestAnimationFrame(tick);if(!box||!box.isConnected||!box.offsetParent){t0=now;return}
-    if(path.length>1){const n=path.length-1,u=Math.min(1,(now-t0)/Math.max(900,Math.min(1900,n*42))),x=u*u*(3-2*u)*n,k=Math.min(n-1,Math.floor(x));put(path[k].map((p,i)=>mix(p,path[k+1][i],x-k)));if(u>=1){put(path[n]);path=[];t0=now;flash()}}
-    else if(run&&now-t0>(cur===fin()?(once?1200:3000):2200)){if(once&&cur===fin()){run=false;mark();box.dispatchEvent(new CustomEvent('played',{bubbles:true}))}else stepTo(cur+1)}
-    glow(now);
-    if(goal){az+=(goal[0]-az)*.18;el+=(goal[1]-el)*.18;dirty=true;if(Math.abs(goal[0]-az)+Math.abs(goal[1]-el)<.004)goal=null}
-    if(dirty||ren.getSize(new T.Vector2()).x!==wrap.clientWidth){dirty=false;render()}};
-  let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];goal=null;cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener('pointermove',e=>{if(!drag)return;az-=(e.clientX-drag[0])*.011;el=Math.max(.05,Math.min(1.5,el+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];dirty=true});
-  for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>drag=null);
-  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(!k)return;e.preventDefault();az+=k[0];el=Math.max(.05,Math.min(1.5,el+k[1]));dirty=true});
-  requestAnimationFrame(tick);
-  return W={open(b){if(box===b)return;box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
-      box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol')?.children||[];
-      const still=b.dataset.still?.split(':');swap=still?.[2]==='1';once='once' in b.dataset;mv=load(still?still[0]:b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);if(still){S=[S[+still[1]]||S[S.length-1]];cons=[[]]}
-      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
-    play(d){if(d){run=false;stepTo(cur+d)}else{run=!run;if(run&&once&&cur>=fin())stepTo(0);t0=performance.now()-(run?1100:0);mark()}},
-    cam(v){const a=v==='top'?[0,1.5]:[0,.12];az=Math.atan2(Math.sin(az),Math.cos(az));goal=a;if(calm.matches){[az,el]=a;goal=null;dirty=true}},
-    fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]').setAttribute('aria-pressed',on);dirty=true}}};
-const openAnim=b=>{const w=world();if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
-const mountAll=()=>{const b=document.querySelector('#card .anim');if(b)openAnim(b)};
-document.addEventListener('toggle',e=>{const b=e.target.open&&e.target.querySelector(':scope>.anim');if(b)openAnim(b)},true);
+// what each card is called in the Positions tab (drills keep the question)
+const NAME={b1:'Seatbelt escape',b2:'Bridge and roll (upa)',b3:'Elbow-knee escape',b4:'Frame and shrimp escape',b5:'Underhook escape to a leg',b6:'Half guard underhook sweep',b7:'Knee shield',b8:'Scissor sweep',b9:'Hip bump sweep',b10:'Triangle choke',b11:'Armbar from closed guard',b12:'Standing guard break',b13:'Knee slice pass',b14:'Toreando pass',b15:'Crossface half guard pass',b16:'Side control hold',b17:'Knee slide to mount',b18:'Americana',b19:'Mount hold',b20:'Armbar from mount',b21:'Rear naked choke',b22:'Seatbelt back retention',b23:'Single leg takedown',b24:'Sprawl',b25:'Two-on-one grip break'};
 const GAP=[0,1,3,7,16,35],NEW=6,$=i=>document.getElementById(i),KEY='bjj-recall-1',K=['cards','moves','log'];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -318,7 +202,7 @@ const head=()=>{const d=deck(),n=d.filter(solid).length;$('count').textContent=`
   const s=Math.floor(n/d.length*4);[...$('stripes').children].forEach((e,i)=>e.setAttribute('stroke',i<s?'#fff':'#444a55'))};
 const ladder=()=>{let g='';$('ladder').innerHTML=P.map(p=>{const m=deck().filter(c=>c.p===p[0]),w=m.reduce((a,c)=>a+Math.min(S.cards[c.id]?.b||0,3)/3,0)/(m.length||1)*100;
   const h=p[2]!==g?`<p class="group">${g=p[2]}</p>`:'';
-  return h+`<details><summary><span>${p[1]}</span><span class="bar" role="img" aria-label="${Math.round(w)}% learned"><i style="width:${w}%"></i></span></summary><p>${p[3]}</p><button data-f="${p[0]}">Drill this position</button>${m.map(c=>`<details><summary>${E(c.q)}${A[c.id]?' <span class="soft">Animated</span>':''}</summary>${anim(c.id)}<ol>${c.s.map(s=>`<li>${E(s)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}</details>`).join('')}</details>`}).join('')};
+  return h+`<details><summary><span>${p[1]}</span><span class="bar" role="img" aria-label="${Math.round(w)}% learned"><i style="width:${w}%"></i></span></summary><p>${p[3]}</p><button data-f="${p[0]}">Drill this position</button>${m.map(c=>`<details><summary>${E(NAME[c.id]||c.q)}${A[c.id]?' <span class="soft">Animated</span>':''}</summary>${anim(c.id)}<ol>${c.s.map(s=>`<li>${E(s)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}</details>`).join('')}</details>`}).join('')};
 const klass=()=>{
   const L=live('log').sort((a,b)=>b.at-a.at),n={};L.filter(l=>l.at>Date.now()-30*864e5&&l.p).forEach(l=>n[l.p]=(n[l.p]||0)+1);
   const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],g=pos(top||'side-bot');

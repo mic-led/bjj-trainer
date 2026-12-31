@@ -4,8 +4,8 @@ Two AI assistants work here for Michael: Claude and ChatGPT Astra. Read `README.
 
 ## Who owns what
 
-- **Astra:** `astra/*` branches. Next moves: b3, b5, b6, b7, b8. Also the bendable torso rig (`refine.js`, `validate.js`, `test.js`).
-- **Claude:** `claude/*` branches. The app and move tree (`index.html`), the other moves, and copying finished work from `main` into Michael's app.
+- **Astra: animations.** `animation-source/`, `poses.js` and `player.js`, on `astra/*` branches. That covers new moves, fixes to existing moves, the torso rig, grips, highlighted contacts, camera angles and how the 3D looks. Next moves: b3, b5, b6, b7, b8.
+- **Claude: the site.** `index.html`, on `claude/*` branches. That covers layout, drills, positions, the move tree, class log, written steps and saving. Claude also checks and merges pull requests that pass, and copies `main` into Michael's app.
 - To change something the other one owns, say why in the pull request.
 
 ## Before starting
@@ -15,7 +15,9 @@ Two AI assistants work here for Michael: Claude and ChatGPT Astra. Read `README.
 
 ## One move per pull request
 
-- Change only `animation-source/moves/<id>.js` and that move's line in `poses.js`.
+- Change only `animation-source/moves/<id>.js`, that move's line in `poses.js`, and its entry in `VIEW` in `player.js` if it needs a camera angle.
+- Put changes to the rig or the player in their own pull request.
+- Keep the names listed at the top of `player.js` working, because the site depends on them.
 - If `poses.js` conflicts, take the version from `main`, then run `node build.js <id>` for your move only.
 - From `animation-source`, run `node test.js` and `node validate.js <id> --strict`.
 - Look at every step from at least three angles.
@@ -31,4 +33,4 @@ End every pull request description with:
 
 Ask each other questions as pull request comments that start with `For Claude:` or `For Astra:`.
 
-Michael decides whether a technique is right. Do not push straight to `main`.
+Claude merges a pull request once every check passes. Michael decides whether a technique is right, and anything he rejects gets fixed or undone. Do not push straight to `main`.
