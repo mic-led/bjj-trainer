@@ -1,6 +1,7 @@
 // Rear naked choke
 module.exports={
  rig:{
+   physics:.65,
    finish,
    checkHold:holdsChoke,
    spine:[
@@ -100,6 +101,13 @@ function finish(r,frames,stops,holds,lengths){
       r.hits(pair);
       r.floor(pair);
     }
+  }
+  // Settle the initial overlapping forearms before smoothing the seatbelt.
+  r.reset();
+  for(let i=0;i<24;i++){
+    frames[0].forEach(body=>lengths(r,body));
+    r.hits(frames[0]);
+    r.floor(frames[0]);
   }
   const points=b=>[b.h,...b.sh,...b.J,...b.E];
   for(let pass=0;pass<29;pass++){
