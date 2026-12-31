@@ -1,11 +1,12 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, a move tree, a class log and 3D animations of 20 moves.
+A one-page BJJ study app: flashcards, a position ladder, an illustrated move tree, a free flow mode and 3D animations of 20 moves.
 
 ## Files
 
 - `index.html`: the site. Three.js 0.147.0 loads from a CDN. Open it in a browser with `player.js` and `poses.js` beside it.
 - `player.js`: the 3D player that draws and controls the animations.
+- `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
 - `poses.js`: generated animation frames. Do not edit by hand.
 - `animation-source/moves/<id>.js`: one file per move, with its poses, grips and highlighted contacts. **Edit these.**
 - `animation-source/build.js`: solves limb lengths and collisions, then writes `poses.js`.
@@ -24,11 +25,17 @@ Always name the moves you changed (`node build.js b21,b1`). The others stay as t
 
 **Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break.
 
+Cards b26 to b86 (there is no b40) have written steps but no animation yet. Good ones to do after the five above: b26 double leg, b28 arm drag, b31 front headlock guillotine, b46 kimura from side control, b51 cross collar choke from mount, b59 seatbelt from turtle, b62 kimura from guard, b71 butterfly sweep, b76 old school sweep.
+
 The written steps for every move are in the `C` array in `index.html`. Each animation has one pose per written step. `VIEW` in `player.js` sets a starting camera angle for a move.
 
 ## Move tree
 
-The tree is the `TREE` text in `index.html`. `POSE` picks a 3D still for each position from an existing animation, and `kob.js` holds one for knee on belly. A new animation shows up in the tree by itself when its card id is on a `TREE` line. `ALSO` links a counter to a card. `STOP` in `player.js` ends a move early in the tree when its last written step is a counter.
+The tree is the `TREE` text in `index.html`, drawn by `paint()`. Bottom positions are roots, standing is the ground, top positions are the canopy, and submissions are fruit. `POSE` picks a 3D still for each position from an existing animation, and `kob.js` holds one for knee on belly. A new animation shows up by itself when its card id is on a `TREE` line. `ALSO` links a counter to a card. `STOP` in `player.js` ends a move early when its last written step is a counter.
+
+## Free flow
+
+Free flow keeps one scene going. Each move is turned to line up with wherever the bodies already are, plays through, then settles into the next position. `links.js` holds solved paths for joins that don't line up on their own. Those are simple paths, not techniques. When a tree move gets its own animation, that animation is used instead.
 
 ## Format
 

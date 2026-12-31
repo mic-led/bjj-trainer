@@ -6,10 +6,14 @@
 // A box takes data-anim="b4" for a move, or data-still="b4:0:1" for one pose
 // (move, step, 1 to swap you and your partner). data-once plays a move a single
 // time and then fires a "played" event.
+// Free flow: W.flow(box, ref) opens one endless scene, W.go(list) plays a list of
+// (W.snap() and W.adopt(s) carry the same pose and camera from one box to another)
+// {link:'a>b', to:'b9:0:0'} (move to a pose) and {clip:'b9', end:3} (play a move)
+// from wherever the bodies are. It fires "flow" events: step, land, idle.
 // 3D moves live in poses.js: solved frames where the bodies rest against each other, and the contacts to light up.
 const A=window.POSES||{};
-// in the tree, stop here instead of the last step when that step is a counter
-const STOP={b9:3};
+// in the tree, stop here instead of the last step when that step is a counter or lands somewhere else
+const STOP={b9:3,b16:3,b22:3,b24:3};
 const SVIEW={b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3]};
 // starting camera (turn, height) for moves that are blocked from the usual side
 const VIEW={b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
@@ -24,8 +28,8 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1.3,10,2000);
   sc.add(new T.HemisphereLight(0xffffff,0x5a6684,.5));const sun=new T.DirectionalLight(0xffffff,.62);sun.position.set(120,320,200);sun.target.position.set(200,0,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=4;sun.shadow.bias=-.002;Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:50,far:800});sc.add(sun,sun.target);
   const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
-  const floor=new T.Mesh(new T.BoxGeometry(480,8,300),mat(0xa9bad8));floor.position.set(205,-4,0);floor.receiveShadow=true;sc.add(floor);
-  for(const x of [85,205,325]){const l=new T.Mesh(new T.BoxGeometry(1.2,.3,300),mat(0xe8eef9));l.position.set(x,.1,0);sc.add(l)}
+  const floor=new T.Mesh(new T.BoxGeometry(480,8,300),mat(0xa9bad8));floor.position.set(205,-4,0);floor.receiveShadow=true;const ground=new T.Group(),lines=[];ground.add(floor);sc.add(ground);
+  for(const x of [85,205,325]){const l=new T.Mesh(new T.BoxGeometry(1.2,.3,300),mat(0xe8eef9));l.position.set(x,.1,0);sc.add(l);lines.push(l)}
   const body=(c,dark,hair)=>{const g=new T.Group(),M={gi:mat(c),dk:mat(dark),sk:mat(0xd08c60),hr:mat(hair),bt:mat(0xffffff),bk:mat(0x14161a)},
       add=(geo,m,p,s,par=trunk)=>{const o=new T.Mesh(geo,m);if(p)o.position.set(...p);if(s)o.scale.set(...s);o.castShadow=true;o.receiveShadow=true;par.add(o);return o};
     const trunk=new T.Group();g.add(trunk);
@@ -73,7 +77,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     [1,-1].forEach((k,i)=>{setLimb(b.R[i],p.v[9+i],p.v[1+i],p.v[5+i],0,u=>upperRight.clone().cross(u).negate().addScaledVector(upperRight,k*.55).add(V(0,-.25,0)));
       setLimb(b.R[2+i],at(k*8.5,0,0),p.v[3+i],p.v[7+i],0,u=>rt.clone().cross(u).addScaledVector(rt,k*sp))});b.head=V(0,50,0).applyQuaternion(bend).addScaledVector(UP,23).applyQuaternion(q).add(h)};
   // unpack a move: per body 11 points (hip, 2 elbows, 2 knees, 2 hands, 2 feet, 2 shoulders), a rotation and the knee spread
-  const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id],b=Uint8Array.from(atob(m.d),c=>c.charCodeAt(0)),n=new Int16Array(b.buffer),F=[];
+  const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id]||{d:LINKS[id],i:[],c:[]},b=Uint8Array.from(atob(m.d),c=>c.charCodeAt(0)),n=new Int16Array(b.buffer),F=[];
     for(let i=0;i<n.length;i+=76)F.push([0,38].map(o=>{const a=n.subarray(i+o,i+o+38);return {v:Array.from({length:11},(_,k)=>V(a[k*3]/40,a[k*3+1]/40,a[k*3+2]/40)),q:new T.Quaternion(a[33],a[34],a[35],a[36]).normalize(),s:a[37]/1000}}));
     if(m.spine) F.forEach((pair,k)=>pair.forEach((p,j)=>{
       p.spine=new T.Quaternion().fromArray(m.spine,8*k+4*j).normalize();
@@ -93,7 +97,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     cons[cur].forEach((c,i)=>{for(const m of parts(c)){m.color.copy(m.userData.c||(m.userData.c=m.color.clone())).lerp(GLOW,.75*k);m.emissive.copy(GLOW);m.emissiveIntensity=.28*k}const h=halos[i];if(h){h.visible=true;h.position.set(...c.p);h.scale.setScalar(dist*.07*(.85+.15*k));h.material.opacity=k}});dirty=true};
   const wrap=document.createElement('div');wrap.className='gl';const cv=ren.domElement;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D animation of the steps below. Arrow keys turn it.');cv.tabIndex=0;
   const tags=['You','Partner'].map(t=>{const e=document.createElement('span');e.textContent=t;wrap.append(e);return e});wrap.prepend(cv);
-  let az=.5,el=.36,box=null,S=[],li=[],cur=0,path=[],cons=[],mv=null,swap=false,once=false,shownPose=null,t0=0,run=true,dirty=true,cx=200,cy=42,dist=430,goal=null;
+  let az=.5,el=.36,box=null,S=[],li=[],cur=0,path=[],cons=[],mv=null,swap=false,once=false,shownPose=null,t0=0,run=true,dirty=true,cx=200,cy=42,cz=0,dist=430,goal=null;
   const put=f=>{shownPose=f;place(you,f[swap?1:0]);place(them,f[swap?0:1]);dirty=true};
   const fin=()=>once&&STOP[box.dataset.anim]!=null?STOP[box.dataset.anim]:S.length-1;
   const btn=()=>box.querySelector('[data-p="0"]');
@@ -101,11 +105,41 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const stepTo=n=>{const m=S.length,cut=n>=m||n<0||calm.matches;n=(n+m)%m;t0=performance.now();litOn=false;dim();
     if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();if(cut)flash()};
   const render=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;const z=ren.getSize(new T.Vector2());if(z.x!==w||z.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-    const d=dist*Math.max(1,1.25/cam.aspect);cam.position.set(cx+d*Math.sin(az)*Math.cos(el),cy+d*Math.sin(el),d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);cam.lookAt(cx,cy,0);ren.render(sc,cam);
+    const d=dist*Math.max(1,(FL.on?.95:1.25)/cam.aspect);cam.position.set(cx+d*Math.sin(az)*Math.cos(el),cy+d*Math.sin(el),cz+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);cam.lookAt(cx,cy-(FL.on?16:0),cz);ren.render(sc,cam);
     const q=[you,them].map(b=>{const v=b.head.clone().project(cam);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h}}),near=Math.abs(q[0].x-q[1].x)<58&&Math.abs(q[0].y-q[1].y)<34,l=q[0].x<=q[1].x?0:1;
     q.forEach((p,i)=>{let x=p.x+(near?(i===l?-34:34):0),y=p.y-(near?26:30);tags[i].style.transform=`translate(${Math.max(26,Math.min(w-30,x))}px,${Math.max(4,y)}px) translate(-50%,-50%)`})};
-  const tick=now=>{requestAnimationFrame(tick);if(!box||!box.isConnected||!box.offsetParent){t0=now;return}
-    if(path.length>1){const n=path.length-1,u=Math.min(1,(now-t0)/Math.max(900,Math.min(1900,n*42))),x=u*u*(3-2*u)*n,k=Math.min(n-1,Math.floor(x));put(path[k].map((p,i)=>mix(p,path[k+1][i],x-k)));if(u>=1){put(path[n]);path=[];t0=now;flash()}}
+  // ---- free flow
+  const FL={on:false,q:[],seg:null,rate:1,last:0};
+  const say=(type,x)=>box.dispatchEvent(new CustomEvent('flow',{bubbles:true,detail:{type,...x}}));
+  const poseOf=ref=>{const [id,i,sw]=ref.split(':'),m=load(id),f=m.F[m.at[Math.min(+i,m.at.length-1)]];return sw==='1'?[f[1],f[0]]:f};
+  const KP=[0,3,4,7,8,9,10],pointsOf=f=>f.flatMap(p=>KP.map(k=>p.v[k]));
+  // turn and slide b on the mat so it lines up with a
+  const fit=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b),mid=X=>X.reduce((t,v)=>t.add(v),V(0,0,0)).divideScalar(X.length),p=mid(P),q=mid(Q);let c=0,x=0;P.forEach((u,i)=>{const ax=u.x-p.x,az=u.z-p.z,bx=Q[i].x-q.x,bz=Q[i].z-q.z;c+=ax*bx+az*bz;x+=ax*bz-az*bx});
+    const R=new T.Quaternion().setFromAxisAngle(UP,Math.atan2(x,c));p.y=q.y=0;return {R,t:p.sub(q.applyQuaternion(R))}};
+  const shift=(f,X)=>f.map(p=>({...p,v:p.v.map(v=>v.clone().applyQuaternion(X.R).add(X.t)),q:X.R.clone().multiply(p.q)}));
+  const flat=f=>f.map(p=>p.spine?p:{...p,spine:new T.Quaternion()});
+  const apart=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b);return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
+  const expand=it=>{const out=[];
+    if(it.clip){const m=load(it.clip),end=Math.min(it.end??9,m.at.length-1),X=fit(shownPose,m.F[0]);
+      for(let i=0;i<=end;i++){const f=i?m.F.slice(m.at[i-1],m.at[i]+1).map(g=>shift(g,X)):[m.F[0]].map(g=>shift(g,X));out.push({f,ms:i?Math.max(850,Math.min(2200,f.length*42)):450,step:i,id:it.clip,cons:m.c[i].map(c=>({...c,p:V(...c.p).applyQuaternion(X.R).add(X.t).toArray()})),hold:650})}}
+    else{const L=window.LINKS?.[it.link];if(L){const F=load(it.link).F,X=fit(shownPose,F[0]);out.push({f:F.map(g=>shift(g,X)),ms:1500})}
+      out.push({to:it.to,ms:420});}
+    if(it.land)out[out.length-1].land=it.land;return out};
+  const begin=now=>{while(!FL.seg&&FL.q.length){const n=FL.q.shift();if(!n.ms){FL.q.unshift(...expand(n));continue}
+      const s=FL.seg=n;if(s.to)s.f=[shift(poseOf(s.to),fit(shownPose,poseOf(s.to)))];
+      const gap=apart(shownPose,s.f[0]);if(gap>.5||s.f.length===1)s.f=[shownPose,...s.f];s.lead=s.f.length>2&&gap>4?Math.min(500,gap*18):0;s.f=s.f.some(g=>g.some(p=>p.spine))?s.f.map(flat):s.f;s.t=0;litOn=false;dim();if(s.id)say('step',{id:s.id,step:s.step})}};
+  const flowTick=now=>{const dt=Math.min(60,now-FL.last)*FL.rate;FL.last=now;if(!FL.seg&&FL.q.length)begin(now);const s=FL.seg;
+    if(s){s.t+=dt;const n=s.f.length-1,total=s.lead+s.ms;
+      if(!s.done){let x;if(calm.matches)x=n;else if(s.lead&&s.t<s.lead){const u=s.t/s.lead;x=u*u*(3-2*u)}else{const u=Math.min(1,(s.t-s.lead)/s.ms),e=u*u*(3-2*u);x=s.lead?1+e*(n-1):e*n}
+        const k=Math.min(n-1,Math.floor(x));put(s.f[k].map((p,i)=>mix(p,s.f[k+1][i],x-k)));
+        if(x>=n){put(s.f[n]);s.done=true;if(s.cons){cons=[s.cons];cur=0;path=[];flash()}if(s.land)say('land',{at:s.land})}}
+      if(s.done&&s.t>=total+(s.hold||0)){FL.seg=null;if(!FL.q.length)say('idle')}}
+    const H=shownPose.map(p=>p.v[0]),hx=(H[0].x+H[1].x)/2,hz=(H[0].z+H[1].z)/2,top=Math.max(...shownPose.map(p=>p.v[0].y+V(0,85,0).applyQuaternion(p.q).y)),k=1-Math.pow(.004,dt/1000),was=cx+cy+cz+dist;
+    cx+=(hx-cx)*k;cz+=(hz-cz)*k;cy+=(Math.max(34,top*.45)-cy)*k;dist+=(Math.max(360,top*1.9+190)-dist)*k;
+    ground.position.set(cx-615,0,cz);sun.position.set(cx-80,320,cz+200);sun.target.position.set(cx,0,cz);lines.forEach((l,i)=>{l.position.x=Math.round(cx/120)*120+(i-1)*120;l.position.z=cz});if(Math.abs(cx+cy+cz+dist-was)>.02)dirty=true};
+  const tick=now=>{requestAnimationFrame(tick);if(!box||!box.isConnected||!box.offsetParent){t0=now;FL.last=now;return}
+    if(FL.on)flowTick(now);
+    else if(path.length>1){const n=path.length-1,u=Math.min(1,(now-t0)/Math.max(900,Math.min(1900,n*42))),x=u*u*(3-2*u)*n,k=Math.min(n-1,Math.floor(x));put(path[k].map((p,i)=>mix(p,path[k+1][i],x-k)));if(u>=1){put(path[n]);path=[];t0=now;flash()}}
     else if(run&&now-t0>(cur===fin()?(once?1200:3000):2200)){if(once&&cur===fin()){run=false;mark();box.dispatchEvent(new CustomEvent('played',{bubbles:true}))}else stepTo(cur+1)}
     glow(now);
     if(goal){az+=(goal[0]-az)*.18;el+=(goal[1]-el)*.18;dirty=true;if(Math.abs(goal[0]-az)+Math.abs(goal[1]-el)<.004)goal=null}
@@ -115,13 +149,19 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>drag=null);
   cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(!k)return;e.preventDefault();az+=k[0];el=Math.max(.05,Math.min(1.5,el+k[1]));dirty=true});
   requestAnimationFrame(tick);
-  return W={open(b){if(box===b)return;box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
+  return W={
+    // the exact pose and camera on screen, to carry into another box
+    snap:()=>({f:(swap?[shownPose[1],shownPose[0]]:shownPose),az,el,cx,cy,cz,dist,flowing:FL.on}),
+    adopt(s){swap=false;put(s.f);S=[s.f];cons=[[]];cur=0;path=[];run=false;({az,el,cx,cy,cz,dist}=s);if(s.flowing){ground.position.set(cx-615,0,cz);ground.scale.set(3,1,3);sun.position.set(cx-80,320,cz+200);sun.target.position.set(cx,0,cz);lines.forEach((l,i)=>{l.scale.z=3;l.position.set(Math.round(cx/120)*120+(i-1)*120,.1,cz)})}render()},
+    flow(b,ref,snap){this.open(b);FL.on=true;FL.q=[];FL.seg=null;FL.last=performance.now();swap=false;run=false;path=[];S=[poseOf(ref)];cons=[[]];cur=0;put(S[0]);lines.forEach(l=>l.scale.z=3);ground.scale.set(3,1,3);ground.position.set(cx-615,0,cz);if(snap){this.adopt(snap);if(apart(snap.f,shift(poseOf(ref),fit(snap.f,poseOf(ref))))>1)FL.q.push({to:ref})}render()},
+    go(list){FL.q.push(...list)},stop(){FL.q=[];if(FL.seg)FL.seg.hold=0},rate(r){FL.rate=r},busy:()=>!!(FL.seg||FL.q.length),
+    open(b){if(box===b)return;FL.on=false;FL.q=[];FL.seg=null;cz=0;ground.position.set(0,0,0);ground.scale.set(1,1,1);sun.position.set(120,320,200);sun.target.position.set(200,0,0);lines.forEach((l,i)=>{l.scale.z=1;l.position.set(85+i*120,.1,0)});box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
       box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol')?.children||[];
       const still=b.dataset.still?.split(':');swap=still?.[2]==='1';once='once' in b.dataset;mv=load(still?still[0]:b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);if(still){S=[S[+still[1]]||S[S.length-1]];cons=[[]]}
       const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
     play(d){if(d){run=false;stepTo(cur+d)}else{run=!run;if(run&&once&&cur>=fin())stepTo(0);t0=performance.now()-(run?1100:0);mark()}},
     cam(v){const a=v==='top'?[0,1.5]:[0,.12];az=Math.atan2(Math.sin(az),Math.cos(az));goal=a;if(calm.matches){[az,el]=a;goal=null;dirty=true}},
-    fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]').setAttribute('aria-pressed',on);dirty=true}}};
+    fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]')?.setAttribute('aria-pressed',on);dirty=true}}};
 const openAnim=b=>{const w=world();if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
 const mountAll=()=>{const b=document.querySelector('#card .anim');if(b)openAnim(b)};
 document.addEventListener('toggle',e=>{const b=e.target.open&&e.target.querySelector(':scope>.anim');if(b)openAnim(b)},true);

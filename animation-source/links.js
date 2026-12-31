@@ -1,0 +1,53 @@
+// Connecting motion for free flow. Solves a collision-free path between two
+// position stills when no authored move joins them, and writes ../links.js.
+// These are generic transitions, not techniques. Run: node links.js
+const fs=require('fs'),rig=require('./build'),{decode}=require('./validate');
+const {T,V,anchor,loc,pen,lens,hits,floor,remember,reset,caps}=rig;
+const w={};new Function('window',fs.readFileSync(__dirname+'/../poses.js','utf8'))(w);const A=w.POSES;
+const page=fs.readFileSync(__dirname+'/../index.html','utf8'),part=(a,b)=>{const i=page.indexOf(a);return page.slice(i,page.indexOf(b,i))};
+const POSE=new Function(part('const POSE=','// counters')+';return POSE')();
+const ALSO=new Function(part('const ALSO=','let tv')+';return ALSO')();
+const tree=page.match(/const TREE=`([\s\S]*?)`;/)[1].trim().split('\n');
+const STOP=new Function(fs.readFileSync(__dirname+'/../player.js','utf8').match(/const STOP=\{.*?\};/)[0]+';return STOP')();
+const pairs=new Set(),joins=new Set();let from;
+for(const l of tree){if(l[0]==='@'){from=l.slice(1);continue}const a=l.replace(/^- /,'').split(' > '),id=l[0]==='-'?ALSO[a[1]]:a[3];if(A[id]){joins.add(from+'>'+id+':0:0');if(a[2]!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2])}else if(a[2]!=='tap'&&a[2]!==from)pairs.add(from+'>'+a[2])}
+const body=p=>{const b={h:p.points[0].clone(),J:p.points.slice(1,5).map(v=>v.clone()),E:p.points.slice(5,9).map(v=>v.clone()),q:p.q.clone(),s:p.s,spine:p.spine?.clone(),sh:[0,1,2,3].map(()=>V(0,0,0))};
+  for(const j of [0,1]){const d=p.points[9+j].clone().sub(anchor(b,j)).applyQuaternion(b.q.clone().invert());if(b.spine)d.applyQuaternion(b.spine.clone().invert());b.sh[j]=d}return b};
+const still=r=>{const [id,i,sw]=r.split(':'),m=A[id],f=decode(m)[m.i[Math.min(+i,m.i.length-1)]].map(body);return sw==='1'?[f[1],f[0]]:f};
+const pts=S=>S.flatMap(b=>[b.h,...b.J.slice(2),...b.E.slice(2),anchor(b,0),anchor(b,1)]);
+const turn=(S,q,t)=>S.map(b=>{const m=v=>v.clone().applyQuaternion(q).add(t);return {...b,h:m(b.h),J:b.J.map(m),E:b.E.map(m),q:q.clone().multiply(b.q),sh:b.sh.map(v=>v.clone())}});
+const fit=(a,b)=>{const P=pts(a),Q=pts(b),c=X=>X.reduce((t,v)=>t.add(v),V(0,0,0)).divideScalar(X.length),p=c(P),q=c(Q);let d=0,x=0;P.forEach((u,i)=>{const ax=u.x-p.x,az=u.z-p.z,bx=Q[i].x-q.x,bz=Q[i].z-q.z;d+=ax*bx+az*bz;x+=ax*bz-az*bx});
+  const r=new T.Quaternion().setFromAxisAngle(V(0,1,0),Math.atan2(x,d));p.y=q.y=0;return turn(b,r,p.sub(q.applyQuaternion(r)))};
+const local=(b,v)=>v.clone().sub(b.h).applyQuaternion(b.q.clone().invert());
+const N=54,CAP=2.4,to=(v,t,k)=>{const d=t.clone().sub(v).multiplyScalar(k),n=d.length();v.addScaledVector(d,n>CAP?CAP/n:1)};
+const copy=b=>({...b,h:b.h.clone(),q:b.q.clone(),J:b.J.map(v=>v.clone()),E:b.E.map(v=>v.clone()),sh:b.sh.map(v=>v.clone())});
+function link(a,b0,way=0){
+  const b=fit(a,b0),c0=a[0].h.clone().add(a[1].h).multiplyScalar(.5),c1=b[0].h.clone().add(b[1].h).multiplyScalar(.5);
+  const d0=a[1].h.clone().sub(a[0].h),d1=b[1].h.clone().sub(b[0].h),l0=d0.length(),l1=d1.length();
+  const u0=d0.clone().normalize(),swing=new T.Quaternion().setFromUnitVectors(u0,d1.clone().normalize()),I=new T.Quaternion();
+  // way 1 rolls around each other the long way, way 2 and 3 over either shoulder
+  const ang=2*Math.acos(Math.min(1,Math.abs(swing.w))),ax=V(swing.x,swing.y,swing.z);if(ax.lengthSq()<1e-6)ax.set(0,0,1);ax.normalize();if(swing.w<0)ax.negate();
+  const spin=e=>way===1?new T.Quaternion().setFromAxisAngle(ax,(ang-2*Math.PI)*e):I.clone().slerp(swing,e),lean=way>1?V(0,0,way===2?1:-1).applyQuaternion(a[0].q).setY(0).normalize():null;
+  const L=[a,b].map(S=>S.map(x=>({E:x.E.map(v=>local(x,v)),J:x.J.map(v=>local(x,v))})));
+  const goal=t=>{const e=t*t*(3-2*t),c=c0.clone().lerp(c1,e),d=u0.clone().applyQuaternion(spin(e)).multiplyScalar(l0+(l1-l0)*e+Math.sin(Math.PI*e)*Math.max(0,34-Math.min(l0,l1))*.6);if(lean)d.addScaledVector(lean,Math.sin(Math.PI*e)*26);
+    return [0,1].map(j=>{const h=c.clone().addScaledVector(d,j?.5:-.5),q=a[j].q.clone().slerp(b[j].q,e),m=k=>L[0][j][k].map((v,i)=>v.clone().lerp(L[1][j][k][i],e).applyQuaternion(q).add(h));return {h,q,E:m('E'),J:m('J'),s:(a[j].s>2.5&&b[j].s<2.5)||(a[j].s<2.5&&b[j].s>2.5)?(e<.5?a[j].s:b[j].s):a[j].s+(b[j].s-a[j].s)*e}})};
+  let S=a.map(copy);S.forEach(x=>{x.spine=undefined});const F=[S.map(copy)];reset();remember(S);
+  for(let n=1;n<=N+14;n++){const G=goal(Math.min(1,n/N)),k=n>N?.35:.22;
+    for(let r=0;r<26;r++){if(r<16)S.forEach((x,j)=>{const g=G[j];x.s=g.s;to(x.h,g.h,k);x.q.slerp(g.q,k);x.E.forEach((v,i)=>to(v,g.E[i],k));x.J.forEach((v,i)=>to(v,g.J[i],k));x.sh.forEach(v=>v.multiplyScalar(.98))});lens(S);hits(S);floor(S)}
+    lens(S);remember(S);F.push(S.map(copy))}
+  // average out single-frame pops, then clear any contact that opened up
+  for(let z=0;z<4;z++){const O=F.map(f=>f.map(copy));reset();remember(F[0]);for(let i=1;i<F.length-1;i++){F[i].forEach((x,j)=>{const A=O[i-1][j],C=O[i+1][j],m=(v,u,t)=>v.multiplyScalar(.5).addScaledVector(u,.25).addScaledVector(t,.25);m(x.h,A.h,C.h);x.q.slerp(A.q.clone().slerp(C.q,.5),.5);x.E.forEach((v,t)=>m(v,A.E[t],C.E[t]));x.J.forEach((v,t)=>m(v,A.J[t],C.J[t]));x.sh.forEach((v,t)=>m(v,A.sh[t],C.sh[t]))});for(let n=0;n<16;n++){lens(F[i]);hits(F[i]);floor(F[i])}lens(F[i]);remember(F[i])}}
+  const P=pts(S),Q=pts(b),miss=Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length);
+  let jump=0,worst=0;F.forEach((f,i)=>{worst=Math.min(worst,pen(f)[0]);if(i)f.forEach((x,j)=>[...x.E,...x.J].forEach((v,t)=>jump=Math.max(jump,v.distanceTo([...F[i-1][j].E,...F[i-1][j].J][t]))))});
+  return {F,miss,jump,worst};
+}
+const ref=k=>POSE[k]||k,gap=(a,b0)=>{const P=pts(a),Q=pts(fit(a,b0));return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
+for(const p of joins){const [x,y]=p.split('>');if(gap(still(ref(x)),still(ref(y)))>14)pairs.add(p)}
+const out={};let rows=[];
+for(const p of pairs){const [x,y]=p.split('>'),tries=[];for(const way of [0,1,2,3]){tries.push(link(still(ref(x)),still(ref(y)),way));const back=link(still(ref(y)),still(ref(x)),way);back.F.reverse();back.back=1;tries.push(back)}
+  const score=t=>t.miss+t.jump*.5-t.worst*5,r=tries.sort((a,b)=>score(a)-score(b))[0];rows.push([p,r.miss,r.jump,r.worst]);
+  if(r.miss<30){const keep=r.F.filter((_,i)=>i%2===0||i===r.F.length-1),buf=[];for(const f of keep)for(const b of f){for(const v of [b.h,...b.J,...b.E,anchor(b,0),anchor(b,1)])buf.push(...v.toArray().map(n=>Math.round(n*40)));buf.push(...b.q.toArray().map(n=>Math.round(n*30000)),Math.round(b.s*1000))}
+    out[p]=Buffer.from(new Int16Array(buf).buffer).toString('base64')}}
+rows.sort((a,b)=>b[1]-a[1]).forEach(r=>console.log(r[0].padEnd(24),'misses by',r[1].toFixed(0).padStart(3),'jump',r[2].toFixed(0).padStart(3),'overlap',(-r[3]).toFixed(1)));
+fs.writeFileSync(__dirname+'/../links.js','// Generated by animation-source/links.js: connecting motion between positions for free flow.\nwindow.LINKS={\n'+Object.entries(out).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n};\n');
+console.log(pairs.size,'links,',Object.keys(out).length,'usable,',Math.round(fs.statSync(__dirname+'/../links.js').size/1024)+' KB');
