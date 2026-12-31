@@ -1,6 +1,6 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, a move tree, a class log and 3D animations of 19 moves.
+A one-page BJJ study app: flashcards, a position ladder, a move tree, a class log and 3D animations of 20 moves.
 
 ## Files
 
@@ -19,11 +19,15 @@ Always name the moves you changed (`node build.js b21,b1`). The others stay as t
 
 ## Who is doing what
 
-**Still to animate:** b3 elbow-knee escape, b4 frame and shrimp, b5 underhook escape, b6 half guard sweep, b7 knee shield, b8 scissor sweep. Make a new file in `animation-source/moves/` for each. Only touch those six files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch, start with b4, and open a pull request into `main` instead of pushing to it.
+**Still to animate:** b3 elbow-knee escape, b5 underhook escape, b6 half guard sweep, b7 knee shield, b8 scissor sweep. Make a new file in `animation-source/moves/` for each. Only touch those five files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
 
-**Done:** b1 back escape, b2 bridge and roll, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break.
+**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break.
 
 The written steps for every move are in the `C` array in `index.html`. Each animation has one pose per written step. `VIEW` in `index.html` sets a starting camera angle for a move.
+
+## Move tree
+
+The tree is the `TREE` text in `index.html`. `POSE` picks a 3D still for each position from an existing animation, and `kob.js` holds one for knee on belly. A new animation shows up in the tree by itself when its card id is on a `TREE` line. `ALSO` links a counter to a card. `STOP` ends a move early in the tree when its last written step is a counter.
 
 ## Format
 
