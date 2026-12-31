@@ -246,10 +246,12 @@ open | b44 | Knee on belly | Pop up off the blocking hand. | They push up on you
 open | b18 | Americana | The near arm is right in front of you. | Their near hand comes up by the head
 go | crosschest | They use the far arm to turn or frame.
 go | kob | Both of their hands go to your neck.
+go | revkesa | Their knees come up to build guard.
+go | northsouth | They turn in toward you.
 go | lowmount | Their near elbow lifts and the hip is flat.
 @kuzure | side-top | Modified scarf hold | You sit beside them facing their head, with one arm under the far armpit and their near arm pulled across your belly.
 why | You get the wide base of the scarf hold, but your arm blocks the far shoulder, so they can't turn into you or reach your back.
-how | Pull their near arm across your belly and hold it under your armpit / Sit your hip tight against their ribs / Send your other arm under the far armpit, hand on the mat / Spread your legs, front leg bent and back leg long
+how | Pull their near arm across your belly and hold it under your armpit / Sit your hip tight against their ribs, front thigh under their elbow / Send your other arm under the far armpit, hand on the mat / Post your back leg wide
 key | Their arm stays on your belly | Hold it above the elbow and squeeze your armpit shut. That arm is the whole pin.
 key | Hand on the mat | The hand under the far armpit is also your post when they bridge.
 key | Ribs on ribs | Lean your side on their chest. Sitting up straight makes it light.
@@ -264,11 +266,12 @@ go | crosschest | They start pulling the near arm out.
 go | seatbeltb | They turn away from you.
 @kesa | side-top | Scarf hold | You sit beside them, facing their head, with your arm around it and their near arm under your armpit. Also called kesa gatame.
 why | You hold their head and one arm off the mat, so they can't bridge or turn with any power.
-how | Wrap around the head / Pull the near arm across your belly and clamp it under your armpit / Sit your hip against their ribs / Spread your legs wide, knees bent
-key | Pull up on the arm | A lifted arm lifts the shoulder, and they can't get to their side.
+how | Wrap around the head / Pull the near arm across your belly and clamp it under your armpit / Sit your hip against their ribs / Slide your front thigh under their elbow / Post your back leg wide behind you
+key | Thigh under the elbow | Your front thigh lifts their elbow off the mat. With nothing to push on, they can't frame or get to their side.
+key | Pull up on the arm | A lifted arm lifts the shoulder. Pull it tight across your belly and squeeze your armpit shut.
 key | Hip under the shoulder | Slide in until your hip touches their armpit.
 key | Head low | Keep your head down by theirs, or they can wrap a leg over it.
-bad | Leaning back. They can sit up behind you and take your back.
+bad | Letting their elbow drop to the mat in front of your thigh. That gives them a post to turn and pull the arm out.
 feel | Your weight is on their ribs and they breathe in small sips.
 they | They bridge toward your back | Widen your legs and lean toward their head
 they | They pull the arm out | Switch back to chest-to-chest side control
@@ -308,19 +311,37 @@ open | b46 | Kimura | Pick up the arm that pushes on you. | An arm pushes on you
 go | crosschest | They bridge or turn to one side.
 go | kesa | One of their arms reaches up to push you.
 go | head | They turn to their knees.
-@crosschest | side-top | Crossface side control | Chest across chest, one arm under the head and the other under the far arm.
-why | Turning the head away stops the bridge, and the far underhook stops them from turning in.
-how | Drive your shoulder into the jaw / Reach under the far arm / Connect your hands, or hold the shoulder and belt / Get your hips low, with knees in or legs back
-key | Weight through the shoulder | Feel it on their cheek or jaw, not on your elbow.
-key | No space by the hip | Your knee or hand fills the gap at the near hip.
-key | Toes on | Push from your toes, so your chest is heavy.
-bad | Lying flat with your weight even everywhere. It's comfortable for them.
-feel | They're looking at the far wall and can't look back.
+@sprawl | side-top | Side control, legs back | The same crossface and underhook, with both legs stretched back and your hips on the mat.
+why | With no weight on your knees, all of it goes through your chest. A bridge has to lift your whole body.
+how | Start in tight side control / Shoot both legs back, feet wide / Drop your hips to the mat / Drive your chest forward from your toes
+key | Toes dig in | Push the mat away. Your weight comes from your feet, not from lying down.
+key | Hips low | Hips in the air turn this back into kneeling with none of the benefits.
+key | Watch the near hip | It's open now. Be ready to bring the knee back.
+bad | Staying here when they stop bridging. The space at the hip is what they want next.
+feel | They bridge and it goes nowhere.
+they | They shrimp toward you | Bring the hip knee back in right away
+they | They reach under for your legs | Walk to north-south
+open | b18 | Americana | When the near hand comes up beside the head. | Their near hand comes up by the head
+open | b46 | Kimura | When the far hand points down. | Their far hand points down
+go | crosschest | They stop bridging and start to shrimp.
+go | northsouth | They turn in toward you.
+go | kuzure | They hug your body and bridge again.
+@crosschest | side-top | Crossface side control | Chest across chest with a crossface, one knee under their near armpit and the other tight at their near hip.
+why | Escapes start by connecting the near elbow and knee. Your two knees sit in exactly those two places, and the crossface keeps them from turning to help.
+how | Drive your shoulder into the jaw and turn the head away / Send your other arm under the far armpit / Slide one knee up under their near armpit / Bring the other knee tight to their near hip, and sink your hips
+key | Knee under the armpit | It lifts their near arm away from their ribs, so the elbow can't come down to frame.
+key | Knee at the hip | This fills the space where their knee would come in. Touch the hip, not just near it.
+key | Shoulder on the jaw | The crossface is shoulder pressure, not forearm. Their chin points away from you.
+key | Hips low, toes on | Sit your hips toward your heels and push from your toes, so your chest stays heavy.
+bad | Leaving space between your knees and their body. Even a few inches is enough for a knee or an elbow.
+feel | They try to shrimp and bump into your knee.
 they | They get a frame on your neck | Attack the arm, or switch to knee on belly
+they | They bridge hard | Shoot your legs back until it's over
 they | They turn in | Switch your hips and pin the shoulder again
 open | b18 | Americana | When the near hand comes up beside the head. | Their near hand comes up by the head
 open | b46 | Kimura | When the far hand points down. | Their far hand points down
 open | b17 | Go to mount | Clear the near elbow and slide the knee. | Their near elbow leaves their ribs
+go | sprawl | They bridge hard.
 go | hipblock | Their near knee starts to come in.
 go | kuzure | They push into you with the near arm.
 go | kesa | They lift their head to look for space.
