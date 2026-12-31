@@ -76,8 +76,11 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     skin.castShadow=skin.receiveShadow=true;
     trunk.add(skin);skin.bind(new T.Skeleton(bones));
     return bend=>{
-      bones[1].quaternion.identity().slerp(bend,.5);
-      bones[2].quaternion.copy(bones[1].quaternion);
+      // Share flexion with the lumbar spine, leaving most axial turn to
+      // the thorax. Preserve the exact chest frame used by both shoulders.
+      const angles=new T.Euler().setFromQuaternion(bend);
+      bones[1].quaternion.setFromEuler(new T.Euler(angles.x*.6,angles.y*.24,angles.z*.45));
+      bones[2].quaternion.copy(bones[1].quaternion).invert().multiply(bend);
     };
   }
   const body=(c,dark,hair)=>{
@@ -106,7 +109,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     mesh(upper,new T.TorusGeometry(6.7,1.2,8,24).rotateX(Math.PI/2),trim,0,29).scale.z=1.1;
     const face=paint('H',skin),ink=paint('H',hair);
     // Broad cranium tapering into cheekbones and chin, above a separate neck.
-    mesh(upper,new T.CylinderGeometry(5.1,6.2,14,20),paint('N',skin),0,34);
+    const neck=mesh(upper,new T.CylinderGeometry(5.1,6.2,14,20),paint('N',skin),0,34);
     const head=new T.Group();upper.add(head);head.position.y=50;
     mesh(head,contour([[-11,.4,1,-5],[-10,4,5,-4],[-7,6.9,7.4,-2],
       [-3,8.4,9.6,-.4],[1,8.8,10],[5,8.9,9.6],[9,6.3,7],[11,.2,.2]],24),face);
@@ -149,11 +152,20 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
           fingers.push({root,tip,len});
         }
       }
-      return {leg,side,u,l,t,j,c:cuff,e,fingers,toes};
+      // Shoulder girdle follows the actual upper-arm socket. The small
+      // cap sits within the joint envelope even at full flexion.
+      const collar=leg?null:mesh(g,new T.CylinderGeometry(5,4.4,1,16),prox);
+      const blade=leg?null:oval(g,prox,0,0,0,6.0,8.6,3.6);
+      const cap=leg?oval(g,distal,0,0,0,4.7,4.3,2.5):null;
+      return {leg,side,u,l,t,j,c:cuff,e,fingers,toes,collar,blade,cap};
     }
     const R=[0,1,2,3].map(limb);sc.add(g);
     // Turn on the neck, with the chin dropping slightly toward the shoulder it faces.
-    const look=t=>head.rotation.set(-.1*Math.abs(t),t*1.05,t*.12,'YXZ');
+    const look=(t,tuck)=>{
+      // The neck follows the turn while the skull stays on its contact track.
+      head.rotation.set(-.1*Math.abs(t)-tuck,t*1.05,t*.12,'YXZ');
+      neck.quaternion.identity().slerp(head.quaternion,.38);
+    };
     return {g,trunk,upper,flex,face:look,R,all,part};
   };
   const you=body(0x1746c4,0x0a2566,0x3a2618),them=body(0xc01020,0x5c0610,0x17171a);
@@ -230,12 +242,23 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     L.e.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(across,axis,normal));
     const on=lock?lock.on:0;
     if(on)L.e.quaternion.slerp(lock.q,on);
+    wrist(L,contact.clone().sub(end).normalize(),curl,post,lock);
     L.fingers.forEach(({root,tip,len})=>{
       root.rotation.x=(.18*(1-post)+curl*.91)*(1-on)+1.02*on;
       const angle=(.25*(1-post)+curl*1.07)*(1-on)+1.2*on;
       tip.rotation.x=angle;
       tip.position.set(0,len+Math.cos(angle)*len*.46,Math.sin(angle)*len*.46);
     });
+  }
+  // Limit hand deviation separately from roll along the forearm.
+  // A supported palm and a clasp take priority over free wrist motion.
+  function wrist(L,target,curl,post,lock){
+    if(!curl||post>=1||lock?.on>=1)return;
+    const q=L.e.quaternion,local=target.applyQuaternion(q.clone().invert());
+    const side=T.MathUtils.clamp(local.x,-.32,.32);
+    const flex=T.MathUtils.clamp(local.z,-.45,.55);
+    const weight=.55*curl*(1-post)*(1-(lock?.on||0));
+    q.multiply(new T.Quaternion().setFromEuler(new T.Euler(flex*weight,0,-side*weight)));
   }
   const setLimb=(L,a,k,e,other,pole,mate)=>{
     // Locked hands meet in the middle, and each forearm follows its hand.
@@ -255,6 +278,14 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       L.e.position.copy(e);
       const width=toe.clone().cross(w).normalize();
       if(width.lengthSq()<1e-8) width.copy(Math.abs(toe.y)<.9?UP:V(1,0,0)).cross(toe).normalize();
+      const plane=k.clone().sub(a).cross(w);
+      if(plane.lengthSq()>1e-6 && !L.hk && !L.aim){
+        plane.normalize();
+        if(plane.dot(width)<0)plane.negate();
+        const bank=Math.atan2(toe.dot(width.clone().cross(plane)),width.dot(plane));
+        width.applyAxisAngle(toe,.22*Math.sin(2*bank)*T.MathUtils.smoothstep(e.y,6,18)
+          *T.MathUtils.smoothstep(k.clone().sub(a).angleTo(w),.2,.8));
+      }
       const height=e.y+toe.y*14;
       L.toes.rotation.x=(1-T.MathUtils.smoothstep(height,1.6,6))*.35*(toe.clone().cross(width).y>0?-1:1);
       L.e.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(width,toe.clone().cross(width),toe));
@@ -283,8 +314,53 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       if(p.ends)q.copy(p.ends[i]);
       clearMat(q,L.leg,L.e.position.y);
     });
+    const bendQ=q.clone().multiply(bend),chestUp=UP.clone().applyQuaternion(bendQ);
+    const waist=at(0,23,0),back=V(0,0,1).applyQuaternion(bendQ);
+    // Render the same sockets and endpoints as the contact solver. Skip
+    // mesh-only articulation while making the cached orientation track.
+    if(b.face)b.R.forEach((L,i)=>{
+      const a=L.t.position,k=L.j.position,e=L.e.position;
+      const upper=k.clone().sub(a).normalize(),lower=e.clone().sub(k).normalize();
+      const bend=upper.angleTo(lower),normal=upper.clone().cross(lower);
+      if(L.leg){
+        const front=upper.clone().sub(lower);
+        const forward=V(0,0,1).applyQuaternion(L.e.quaternion);
+        const axis=upper.clone().add(lower).normalize();
+        forward.addScaledVector(axis,-forward.dot(axis)).normalize();
+        front.normalize().lerp(forward,1-T.MathUtils.smoothstep(bend,.1,.65)).normalize();
+        L.cap.position.copy(k).addScaledVector(front,4.5);
+        L.cap.quaternion.setFromUnitVectors(V(0,0,1),front);
+      }else{
+        const base=V(7*L.side,44,-2).applyQuaternion(bendQ).add(waist);
+        lay(L.collar,base,a);
+        const raise=T.MathUtils.smoothstep(upper.dot(chestUp),-.55,.95);
+        L.blade.position.copy(base).lerp(a,.32).addScaledVector(chestUp,-8+2*raise)
+          .addScaledVector(back,6.4);
+        L.blade.quaternion.copy(bendQ).multiply(new T.Quaternion()
+          .setFromAxisAngle(V(0,0,1),-L.side*raise*.58));
+        // Carry forearm pronation down to the cuff independently of elbow bend.
+        const across=V(1,0,0).applyQuaternion(L.e.quaternion);
+        across.addScaledVector(lower,-across.dot(lower));
+        if(across.lengthSq()>1e-6){
+          across.normalize();
+          const distal=new T.Quaternion().setFromRotationMatrix(new T.Matrix4()
+            .makeBasis(across,lower,across.clone().cross(lower)));
+          L.c.quaternion.copy(distal);
+          L.l.quaternion.copy(distal);
+          L.l.scale.x=.97;L.l.scale.z=1.03;
+        }
+      }
+      if(normal.lengthSq()>1e-6){
+        normal.normalize();
+        L.u.quaternion.setFromRotationMatrix(new T.Matrix4()
+          .makeBasis(normal,upper,normal.clone().cross(upper)));
+        const shape=.035*T.MathUtils.smoothstep(bend,.18,1.6);
+        L.u.scale.x=1+shape;L.u.scale.z=1-shape;
+      }
+    });
     b.head=V(0,50,0).applyQuaternion(bend).addScaledVector(UP,23).applyQuaternion(q).add(h);
-    b.face?.(crossface(p,other,b.head,bend.clone().premultiply(q)))};
+    b.face?.(crossface(p,other,b.head,bendQ),
+      .12*T.MathUtils.smoothstep(-chestUp.y,0,.85)*T.MathUtils.smoothstep(b.head.y,12,25))};
   // Pressure on the side of the jaw turns the face away from it. Only a shoulder or biceps driving in from
   // above counts, so an arm wrapped around the neck from behind leaves the head alone. -1 to 1, + looks left.
   function crossface(p,other,head,q){

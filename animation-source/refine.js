@@ -1,3 +1,4 @@
+const mobility=require('./mobility');
 const {socket,dynamics}=require('./dynamics');
 // Optional post-solve pass. Work on the retained frames so compression and
 // smoothing cannot undo a hold or a planted foot.
@@ -65,6 +66,8 @@ function settle(rig,b){
 }
 function refine(rig,frames,stops,settings,contacts,steps){
   const {T,pull,lens,hits,floor,remember,attach}=rig;
+  const strength=settings.mobility??.65;
+  if(!Number.isFinite(strength)||strength<0||strength>1)throw Error("Invalid mobility strength");
   if(settings.spine.length!==stops.length) throw Error('Expected one spine pair per stop');
   const bends=settings.spine.map(pair=>pair.map(angles=>{
     if(angles.length!==3||angles.some((a,i)=>!Number.isFinite(a)||Math.abs(a)>[35,35,25][i]))
@@ -117,6 +120,8 @@ function refine(rig,frames,stops,settings,contacts,steps){
     pair.forEach((b,j)=>{
       b.spine=bends[step][j].clone().slerp(bends[step+1][j],ease);
       settle(rig,b);
+      // Apply passive resistance before the contact and plant projections.
+      if(strength)for(const i of [2,3,0,1])mobility.relax(rig,b,i,strength);
     });
     const vertical=(settings.floorLocks||[]).filter(([j,key,start,end])=>k>=stops[start-1]&&k<=stops[end-1]);
     remember(pair);
@@ -158,7 +163,7 @@ function refine(rig,frames,stops,settings,contacts,steps){
     pair.constraints={targets,vertical,locks,active:active.filter(([,w])=>w===1)};
   });
 }
-module.exports={pinHand,refine,smoothRig,flexion,plantPoint,groundHeight};
+module.exports={centerOfMass,pinHand,refine,smoothRig,flexion,plantPoint,groundHeight};
 
 // Remove single-frame branch changes in the IK solution, keeping the authored
 // stop times. Resolve contacts after each smoothing sweep.
