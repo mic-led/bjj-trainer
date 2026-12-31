@@ -154,11 +154,33 @@ test('closed guard is closed: ankles crossed behind the back',()=>{
   }
 });
 
-test('hip bump: their free arm never scoops under your leg',()=>{
-  const m=w.POSES.b9;
-  decode(m).forEach((f,k)=>{
-    if(k>m.i[3]) return;
-    const [a,b]=f.map(p=>sample(p,p,0)),leg=rig.caps(a).find(c=>c.n==='Rt'),arm=rig.caps(b).find(c=>c.n==='Lf');
-    assert.ok(rig.near(arm,leg).v.y>-1,'under the leg at frame '+k);
+test('hip bump: both of their arms stay over your thighs, never under a leg',()=>{
+  const m=w.POSES.b9,F=decode(m);
+  // Height of the arm above the leg where the two cross, seen from above.
+  const cross=(p,q,a,b)=>{
+    const d=(q.x-p.x)*(b.z-a.z)-(q.z-p.z)*(b.x-a.x);
+    if(Math.abs(d)<1e-6) return null;
+    const t=((a.x-p.x)*(b.z-a.z)-(a.z-p.z)*(b.x-a.x))/d,u=((a.x-p.x)*(q.z-p.z)-(a.z-p.z)*(q.x-p.x))/d;
+    return t<0||t>1||u<0||u>1?null:p.y+(q.y-p.y)*t-a.y-(b.y-a.y)*u;
+  };
+  F.forEach((f,k)=>{
+    const [a,b]=f.map(p=>sample(p,p,0));
+    for(const arm of [0,1]) for(const leg of [2,3]){
+      const hand=b.E[arm].clone().add(b.E[arm].clone().sub(b.J[arm]).setLength(6));
+      const parts=[[rig.anchor(b,arm),b.J[arm]],[b.J[arm],hand]];
+      const thigh=parts.map(s=>cross(...s,rig.anchor(a,leg),a.J[leg])),shin=parts.map(s=>cross(...s,a.J[leg],a.E[leg]));
+      for(const h of [...thigh,...shin]) assert.ok(h==null||h>0,'under a leg at frame '+k);
+      // Their right arm goes with your left leg, and their left with your right.
+      if(arm+leg===3 && k<=m.i[2] && m.i.includes(k)) assert.ok(thigh.some(h=>h>0),'over the thigh at frame '+k);
+    }
   });
+});
+test('hip bump: your hand stays on the back of their upper arm from the sit-up to mount',()=>{
+  const m=w.POSES.b9,F=decode(m);
+  for(let k=m.i[1];k<F.length;k++){
+    const [a,b]=F[k].map(p=>sample(p,p,0)),arm=rig.caps(b).find(c=>c.n==='Ru'),hit=rig.near(rig.pick(a,'Rh')[0],arm);
+    assert.ok(hit.v.length()-hit.R<5,'hand off the arm at frame '+k);
+    assert.ok(hit.t>.4&&hit.t<.95,'hand is above the elbow at frame '+k);
+    assert.ok(a.E[0].distanceTo(rig.seat(b,{part:'Ru',u:hit.t},'E'))<13,'hand on the triceps side at frame '+k);
+  }
 });

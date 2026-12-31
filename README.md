@@ -58,6 +58,8 @@ Each file exports `steps`, a list of `{pose, depth, grips}`, plus `glow`. `pose`
 - `<` and `=` do the same on your own body. `P:` means the partner does it.
 - Points: h hand, e elbow, k ankle, n knee. Limbs: u upper arm, f forearm, t thigh, s shin.
 
+In `grips`, a `b` after the number means the back of the limb: `Rh~Ru.7b` cups the triceps 70% of the way down their right upper arm.
+
 `glow`: the contacts that light up, one string per written step, such as `Rf-N` (your right forearm on their neck).
 
 Optional: `pin: 0` keeps you flat where you are placed, and `pin: 1` does that for the partner. `pin: [0, 1]` holds both, for holds where locked legs would pull the top person over. Use it when grips lift the bottom person off the mat. `warm: true` helps when the first pose comes out tangled.
@@ -97,7 +99,7 @@ Builds require explicit move IDs and fail on any strict diagnostic by default. F
 
 `check.js` is the quick look: for each move it lists only what a viewer would notice, such as a limb through its own body or a joint rolled past its range. It always uses the full checks. Self contact now covers the neck, the upper arms and crossing thighs (`selfK` in `build.js`).
 
-Moves with `loose: true` in `rig` were tuned before those checks existed and still build the old way. To bring one up to date, remove the line, rebuild, and retune the grips until `validate.js --strict` and `check.js` are both clean. Worst first: b1, b15, b17, b24, b21, b10.
+Moves with `loose: true` in `rig` were tuned before those checks existed and still build the old way. To bring one up to date, remove the line, rebuild, and retune the grips until `validate.js --strict` and `check.js` are both clean. b9 has been brought up to date and is a good example. Worst first: b1, b15, b17, b24, b21, b10.
 
 Stills (`still: true`) are poses that never play, such as the types of side control. They go through the same refinement as a move, and only their last pose is checked.
 

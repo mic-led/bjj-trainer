@@ -73,15 +73,20 @@ const caps1=(b,i,L)=>L[i];
 const pen=S=>{let w=0,who='';for(const x of caps(S[0]))for(const y of caps(S[1])){const m=near(x,y),g=m.v.length()-m.R;if(g<w){w=g;who=x.n+'/'+y.n}}return [w,who]};
 const CAP=1.6,to=(v,t,k)=>{const d=t.clone().sub(v).multiplyScalar(k),n=d.length();v.addScaledVector(d,n>CAP?CAP/n:1)};
 const LI={Rh:['E',0],Lh:['E',1],Re:['J',0],Le:['J',1],Rk:['E',2],Lk:['E',3],Rn:['J',2],Ln:['J',3]};
-const patt=s=>!s?[]:s.trim().split(/\s+(?=(?:P:)?[RL][heknu][>~<=])/).map(t=>{const p=t.startsWith('P:'),m=t.replace('P:','').match(/^(\w\w)([>~<=])(\w+)(?:\(([^)]*)\)|(\.\d+))$/);if(!m)throw 'att '+t;const me=p?1:0,own=m[2]==='<'||m[2]==='=';return {me,L:LI[m[1]],on:own?me:1-me,part:m[3],loc:m[4]&&V(...m[4].split(',').map(Number)),u:m[5]&&+m[5]}});
+const patt=s=>!s?[]:s.trim().split(/\s+(?=(?:P:)?[RL][heknu][>~<=])/).map(t=>{const p=t.startsWith('P:'),m=t.replace('P:','').match(/^(\w\w)([>~<=])(\w+)(?:\(([^)]*)\)|(\.\d+)(b?))$/);if(!m)throw 'att '+t;const me=p?1:0,own=m[2]==='<'||m[2]==='=';return {me,L:LI[m[1]],on:own?me:1-me,part:m[3],loc:m[4]&&V(...m[4].split(',').map(Number)),u:m[5]&&+m[5],back:!!m[6]}});
+// The back of an upper arm or thigh at u: the triceps or hamstring side, away from the way the joint
+// folds. A straight limb has no fold, so there it is the back of the body.
+const behind=(o,c,u)=>{const ax=c.z.clone().sub(c.a).normalize(),f=o.E[c.i].clone().sub(o.J[c.i]).normalize(),flat=v=>v.addScaledVector(ax,-v.dot(ax)),bend=ax.angleTo(f)*180/Math.PI,k=Math.min(1,Math.max(0,(bend-15)/30)),q=o.q.clone();if(c.i<2&&o.spine)q.multiply(o.spine);
+  const back=flat(V(0,0,c.i<2?1:-1).applyQuaternion(q)).normalize(),fold=flat(f);if(fold.lengthSq()>1e-6)fold.normalize();return back.multiplyScalar(1-k).addScaledVector(fold,-k).normalize()};
+const seat=(o,t,k)=>{const c=caps(o).find(c=>c.n===t.part),R=c.r1+(c.r2-c.r1)*t.u+(k==='E'?5.2:5.6);return c.a.clone().lerp(c.z,t.u).addScaledVector(behind(o,c,t.u),R)};
 const attach=(S,list)=>{for(const [t,w] of list){const b=S[t.me],o=S[t.on],[k,i]=t.L,v=b[k][i];if(t.loc){const g=localPoint(o,t.loc.clone()),d=g.sub(v).multiplyScalar(.3*w),n=d.length();if(n>2.2)d.multiplyScalar(2.2/n);v.add(d);if(n>.2){tmove(b,v,d,.03);tmove(o,v,d.clone().negate(),.03)}}
-  else{const c=caps(o).find(c=>c.n===t.part),p=c.a.clone().lerp(c.z,t.u),R=c.r1+(c.r2-c.r1)*t.u+(k==='E'?5.2:5.6),d=v.clone().sub(p),n=d.length()||1,g=d.multiplyScalar((R-n)/n*.3*w),m=g.length();if(m>2.2)g.multiplyScalar(2.2/m);v.addScaledVector(g,.75);shove(c,t.u,p,g.clone().multiplyScalar(-.25))}}};
+  else{const c=caps(o).find(c=>c.n===t.part),p=c.a.clone().lerp(c.z,t.u),R=c.r1+(c.r2-c.r1)*t.u+(k==='E'?5.2:5.6),d=v.clone().sub(p),n=d.length()||1,g=t.back?seat(o,t,k).sub(v).multiplyScalar(.3*w):d.multiplyScalar((R-n)/n*.3*w),m=g.length();if(m>2.2)g.multiplyScalar(2.2/m);v.addScaledVector(g,.75);shove(c,t.u,p,g.clone().multiplyScalar(-.25))}}};
 let HELD=[new Set(),new Set()];
 const goal=(S,G,k)=>S.forEach((b,j)=>{const g=G[j];b.s=g.s;to(b.h,g.h,.10*k);b.q.slerp(g.q,.16*k);for(let i=0;i<4;i++){if(!HELD[j].has('E'+i))to(b.E[i],g.t[i],.10*k);if(!HELD[j].has('J'+i))to(b.J[i],ideal(b,i),.12*k)}});
 const solve=(S,G,C,n,m,AL=[])=>{HELD=[new Set(),new Set()];AL.forEach(([t,w])=>{if(w>.3)HELD[t.me].add(t.L.join(''))});for(let i=0;i<n;i++){goal(S,G,1);C.forEach(([c,w])=>pull(S,c,.5*w));attach(S,AL);if(i%2)for(const b of S)for(let k=0;k<4;k++)rig.ease(b,k,.2);lens(S);hits(S);floor(S)}
   for(let i=0;i<m;i++){for(const b of S)for(let k=0;k<4;k++)if(!HELD[S.indexOf(b)].has('J'+k))b.J[k].lerp(ideal(b,k),.02);if(i<m*.8)attach(S,AL.map(([t,w])=>[t,w*.8]));if(i<m*.6)C.forEach(([c,w])=>pull(S,c,.25*w));lens(S);hits(S);floor(S);if(i>8&&i>m*.6&&pen(S)[0]>-.35)break}lens(S)};
 const copy=b=>({pin:b.pin,sh:b.sh.map(v=>v.clone()),h:b.h.clone(),q:b.q.clone(),s:b.s,E:b.E.map(v=>v.clone()),J:b.J.map(v=>v.clone())});
-const rig={T,V,loc,anchor,caps,pick,best,near,selfOK,selfK,SELF,pen,LEN,parse,patt,localPoint,
+const rig={T,V,seat,loc,anchor,caps,pick,best,near,selfOK,selfK,SELF,pen,LEN,parse,patt,localPoint,
   lens,hits,floor,remember,pull,attach,reset:()=>{SIDE=new Map()}};
 {const j=require('./joints');rig.twist=(b,i)=>j.twist(rig,b,i);rig.ease=(b,i,k)=>LOOSE?0:j.ease(rig,b,i,k)}
 rig.setLoose=setLoose;
