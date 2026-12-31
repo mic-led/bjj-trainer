@@ -15,6 +15,7 @@ function decode(m){
   if(m.i.length<2 || m.i.length!==m.c.length || m.i[0]!==0 || m.i.at(-1)!==count-1 ||
      m.i.some((n,i)=>!Number.isInteger(n)||i&&n<=m.i[i-1]) ||
      m.pressure!=null && Buffer.from(m.pressure,'base64').length!==42*count ||
+     m.feet && m.feet.length!==12*count ||
      m.spine && m.spine.length!==8*count) throw Error('Invalid timeline');
   function rotation(array,offset){
     const q=new Quaternion().fromArray(array,offset);
@@ -23,14 +24,19 @@ function decode(m){
   }
   return Array.from({length:count},(_,k)=>[0,1].map(j=>{
     const offset=k*76+j*38;
-    return {points:Array.from({length:11},(_,n)=>new Vector3().fromArray(data,offset+n*3).divideScalar(40)),
+    const feet=m.feet && [0,1].map(side=>{
+      const v=new Vector3().fromArray(m.feet,k*12+j*6+side*3);
+      if(!(Math.abs(v.length()-30000)<2))throw Error('Invalid foot direction');
+      return v.normalize();
+    });
+    return {feet,points:Array.from({length:11},(_,n)=>new Vector3().fromArray(data,offset+n*3).divideScalar(40)),
       q:rotation(data,offset+33),s:data[offset+37]/1000,
       spine:m.spine?rotation(m.spine,k*8+j*4):undefined};
   }));
 }
 function sample(a,b,t){
   const p=a.points.map((v,j)=>v.clone().lerp(b.points[j],t));
-  const body={h:p[0],J:p.slice(1,5),E:p.slice(5,9),q:a.q.clone().slerp(b.q,t),
+  const body={feet:a.feet?.map((v,i)=>v.clone().lerp(b.feet[i],t).normalize()),h:p[0],J:p.slice(1,5),E:p.slice(5,9),q:a.q.clone().slerp(b.q,t),
     spine:a.spine?.clone().slerp(b.spine,t),s:a.s+(b.s-a.s)*t,sh:LEN.map(()=>V(0,0,0))};
   // Playback interpolates both shoulder positions in world space.
   for(let j=0;j<2;j++){
@@ -45,6 +51,7 @@ function audit(id,m,subdivisions=4,anatomy=false){
   let lastPair;
   const F=decode(m), source=require('./moves/'+id), peaks={};
   rig.setLoose(source.rig?.loose);
+  rig.setSoft(source.rig?.soft);
   if(source.steps.filter(s=>!s.pose.startsWith('~')).length!==m.i.length) throw Error(id+' step count');
   const record=(name,value,part)=>{
     if(!Number.isFinite(value)) throw Error(id+' non-finite '+name);

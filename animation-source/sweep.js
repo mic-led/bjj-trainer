@@ -3,10 +3,11 @@
 // throughout the interval. Subdivide only intervals without a certificate.
 function swept(rig,a,b,c,d,tolerance=.2){
   function at(x,y,t){
-    return {a:x.a.clone().lerp(y.a,t),z:x.z.clone().lerp(y.z,t),r1:x.r1,r2:x.r2};
+    return {a:x.a.clone().lerp(y.a,t),z:x.z.clone().lerp(y.z,t),r1:x.r1,r2:x.r2,b:x.b,n:x.n};
   }
+  const give=rig.give?.(a,c)||0;
   function gap(x,y,n){
-    return Math.min(x.a.dot(n)-x.r1,x.z.dot(n)-x.r2)-
+    return give+Math.min(x.a.dot(n)-x.r1,x.z.dot(n)-x.r2)-
       Math.max(y.a.dot(n)+y.r1,y.z.dot(n)+y.r2);
   }
   const travel=Math.max(a.a.distanceTo(b.a),a.z.distanceTo(b.z))+

@@ -65,7 +65,10 @@ W The moment one arm is inside your legs and the other is outside.
 1 > Lh-pRf | to:C | One arm stays in | This arm ends up across their neck and does half the choking.
 2 > W | up | Lift your hips | Height here decides everything. A low triangle sits on the shoulders and never reaches the neck.
 3 > Rs-pN | down | The shin pulls the head down | Your leg is heavier than their neck is strong.
-3 < pC | up | They try to posture | Hold your own shin and this push is stuck, because they'd have to lift you.
+3 >> Lh-Rs | down | Your hand holds the shin | Your arm and leg make a closed loop around their neck.
+3 < pC | up | They try to posture | With your hand on the shin this push is stuck, because they'd have to lift you.
+4 >> Lh-Rs | to:Lk | Pull the shin into the lock | The hand brings the ankle to the knee. Without it, your legs have to find each other on their own.
+4 > Ls | down | The knee clamps over the ankle | Your leg folds down on top and closes the lock.
 4 o W | - | Turn around your hips | Swing your upper body toward their ear. Straight on, your leg is too wide for the gap.
 5 > Rt-pN | to:pN | Your thigh closes one side | The pressure is on the side of the neck, not the windpipe.
 5 > pRu | to:pN | Their shoulder closes the other | Squeezing your knees pushes their own shoulder into the other side.

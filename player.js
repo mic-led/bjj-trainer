@@ -19,7 +19,7 @@ const STOP={b16:2,b22:3,b24:3};
 const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],scns:[-1.7,.6],schip:[-1.7,.6],b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3]};
 // starting camera (turn, height) for moves that are blocked from the usual side
 // moves where the camera turns between steps, so each step's detail faces you
-const TURN={b9:[[-2.5,.5],[-2.5,.55],[-1.5,.4],[-1.1,.5],[-1.1,.5]],b10:[[.5,.36],[.5,.36],[.9,.7],[1.5,1],[1.5,1]]};
+const TURN={b9:[[-2.5,.5],[-2.5,.55],[-1.5,.4],[-1.1,.5],[-1.1,.5]],b10:[[-2.6,.36],[-2.5,.4],[-1.95,.6],[-1.5,.95],[-1.5,.95]]};
 const VIEW={b9:[-1.1,.5],b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const anim=id=>A[id]?`<div class="anim" data-anim="${id}"><div class="stage"><button data-load>Show in 3D</button></div><div class="ctl"><button data-p="-1" aria-label="Previous step">Back</button><button data-p="0">Pause</button><button data-p="1" aria-label="Next step">Next</button></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div>${A[id].pressure?'<button style="width:100%;margin-top:8px" data-force aria-pressed="false">Show pressure</button><p class="soft" data-key hidden>Estimated contact load · Cyan to orange shows increasing pressure. Arrows show force from blue on red.</p>':''}<p class="soft">Drag sideways to spin. Yellow lights up the contact that matters at each step.</p></div>`:'';
@@ -266,13 +266,20 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     if(lock)e=e.clone().lerp(lock.at,lock.on);
     const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
     L.t.position.copy(a);lay(L.u,a,k);lay(L.l,k,e);L.u.position.copy(a);L.l.position.copy(k);L.j.position.copy(k);const w=e.clone().sub(k).normalize();lay(L.c,e.clone().addScaledVector(w,-4),e);
-    if(L.leg){const toe=p.clone().addScaledVector(w,-p.dot(w)).normalize();if(L.hook){const d=L.hook.clone();d.addScaledVector(w,-d.dot(w)).normalize();toe.lerp(d,L.hk).normalize()}const low=Math.min(1,Math.max(-1,(4.3-e.y)/11));
+    if(L.leg){
+      const toe=L.aim?.clone() || p.clone().addScaledVector(w,-p.dot(w)).normalize();
+      if(!L.aim && L.hook){
+        const d=L.hook.clone();
+        d.addScaledVector(w,-d.dot(w)).normalize();
+        toe.lerp(d,L.hk).normalize();
+      }
+      const low=Math.min(1,Math.max(-1,(4.3-e.y)/11));
       if(toe.y<low) toe.setY(0).setLength(Math.sqrt(1-low*low)).setY(low);
       L.e.position.copy(e);
       const width=toe.clone().cross(w).normalize();
       if(width.lengthSq()<1e-8) width.copy(Math.abs(toe.y)<.9?UP:V(1,0,0)).cross(toe).normalize();
       const plane=k.clone().sub(a).cross(w);
-      if(plane.lengthSq()>1e-6 && !L.hk){
+      if(plane.lengthSq()>1e-6 && !L.hk && !L.aim){
         plane.normalize();
         if(plane.dot(width)<0)plane.negate();
         const bank=Math.atan2(toe.dot(width.clone().cross(plane)),width.dot(plane));
@@ -389,10 +396,15 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       leg,side,t:scratch(),u:scratch(),j:scratch(),l:scratch(),c:scratch(),e:scratch(),
       toes:{rotation:{}},fingers:[]
     }))};
-    for(const pair of F)pair.forEach((p,j)=>{
+    // Read independent left/right instep tracks before smoothing. The
+    // resulting quaternions travel with the existing seek and flow tracks.
+    F.forEach((pair,k)=>pair.forEach((p,j)=>{
+      if(m.feet)for(let side=0;side<2;side++){
+        dummy.R[2+side].aim=V(0,0,0).fromArray(m.feet,k*12+j*6+side*3).normalize();
+      }
       place(dummy,p,pair[1-j]);
       p.ends=dummy.R.map(L=>L.e.quaternion.clone());
-    });
+    }));
     for(let pass=0;pass<8;pass++){
       const direction=pass%2?-1:1;
       for(let k=direction===1?1:F.length-2;k>=0&&k<F.length;k+=direction){
