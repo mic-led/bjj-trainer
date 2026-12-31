@@ -45,15 +45,17 @@ W Right after the bridge, while they are settling back down. That is when they a
 L Your hips drive up into theirs while their trapped arm holds the corner still.
 T The hand they would catch themselves with. You are holding it.
 W When their hand is on the mat and their weight is on it, or when they lean back away from you.
-1 > Lh | down | Post and sit up | Your hand lifts your body. You need to be tall for your hips to reach theirs.
 1 x pRh | - | Their hand is stuck | Their weight is on this hand, so it's slow to move. That is why the sweep is there.
-2 > Rf-pRu | to:C | Trap above the elbow | Hug the arm tight to your ribs. Above the elbow, they can't bend it to pull out.
-3 > W | to:pW | Drive hips into hips | Your hips go into their belly and knock them past their knees.
-3 > Lk | down | This foot pushes | The bump starts at this foot. Your hand only keeps you tall.
-4 o pRk | - | They fall over this corner | No hand on this side, and the knee is the last thing touching. Turn them across it.
-4 > W | up | Keep the hips rising | If your hips stop, their weight settles back and the sweep dies.
-5 < pC | to:C | They drive back | This is their fix for the sweep, and it brings the neck right to you.
-5 > Rf-pN | up | Lift under the neck | You're using their push. They bring the pressure and you only have to hold the frame.
+1 > Lh | down | Post and sit up | Your hand lifts your body. You need to be tall for your hips to reach theirs.
+2 > Rh-pRu | to:C | Trap above the elbow | Hug the arm tight to your ribs. Above the elbow, they can't bend it to pull out.
+2 > C | to:pC | Chest closes the gap | No space between you means your hips move their whole body.
+3 > W | up | Hips leave the mat | This is a bridge. The lift takes the weight off their knees.
+3 > W | to:pW | Then into their belly | Up first, then through them.
+3 > Rk | down | This foot pushes | The bump starts at this foot. Your hand only keeps you tall.
+4 o pRu | - | They fall over this corner | With the arm trapped, nothing on this side can stop them.
+4 > W | to:pC | Keep driving | If your hips stop, their weight settles back and the sweep dies.
+5 > W | down | Sit into mount | Let your weight drop onto their belly as they land.
+5 > Rh-pRu | to:C | The arm is still yours | They have one hand left to defend with.
 @b10
 L Both of your legs squeeze one neck, and their own shoulder is the other wall.
 T Their posture. With their head up, they can pull straight out.
