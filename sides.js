@@ -3,20 +3,32 @@
 // > to | when to switch | how
 window.SIDES=(t=>{const o={};let m;for(const l of t.trim().split('\n')){const a=l.split(' | ');if(l[0]==='@'){o[a[0].slice(1)]=m={ref:a[1],n:a[2],pro:[],con:[],sw:[]};continue}
   if(l[0]==='+')m.pro.push(l.slice(2));else if(l[0]==='-')m.con.push(l.slice(2));else if(l[0]==='>')m.sw.push([a[0].slice(2),a[1],a[2]]);else m.best=l.slice(5)}return o})(`
-@crosschest | b16:2:0 | Crossface
-best Your home base. Use it when they're fresh and fighting to get out.
-+ Stops them from turning either way: the shoulder blocks one side and the far underhook blocks the other.
-+ Works the same with or without a gi.
-+ Every other type is one switch away.
-- Nothing blocks their near hip, so a quick shrimp can bring the knee in.
-- Good shoulder pressure takes effort, and lazy pressure lets them breathe.
-- If you're too high on the chest, they can hug your arm and roll you.
-> hipblock | Their near knee starts to come in. | Pull your far arm back and put that forearm on the mat against their near hip. Bring your knees in behind it.
+@crosschest | sccross:2:0 | Crossface, knees in
+best Your home base. One knee goes under their armpit, the other at their hip, with the crossface.
++ Their elbow and knee can't meet, so the usual shrimp has nowhere to go.
++ The crossface turns the head away, and the far underhook stops them from turning in.
++ You're ready to move: mount, knee on belly and every other type are one step away.
+- Some of your weight is on your knees, so it's lighter than having your legs back.
+- Your hips are a little higher, so a hard bridge can move you.
+- If a knee drifts away from them, the gap opens right there.
+> sprawl | They bridge hard. | Shoot both legs back and drop your hips to the mat. Your chest and crossface don't move.
+> hipblock | Their near knee starts to come in. | Pull your far arm back and put that forearm on the mat against their near hip. Keep your knee tight behind it.
 > kuzure | They push into you with the near arm. | Keep the far armpit. Pull the near arm across your belly, slide the leg closest to their hips through toward their head, and sit on that hip.
 > kesa | They lift their head to look for space. | Wrap the head as it comes up. Pull the near arm across your belly and slide your hip through under their shoulder.
 > revkesa | Their knees come up to build guard. | Slide the leg closest to their head through toward their legs and sit on that hip. Their near elbow stays trapped behind you.
 > kob | They push up on your hips or chest. | Hands on the collar or shoulder and the near hip. Pop up to your toes and slide your shin across the belly.
 > northsouth | They turn in toward you. | Walk your toes toward their head. Your chest stays on theirs and turns like a clock hand.
+@sprawl | b16:2:0 | Crossface, legs back
+best Heavy pressure, and riding out a strong bridge.
++ The heaviest type. Nearly all of your weight goes through your chest.
++ Low hips and long legs make you very hard to roll.
++ Easy to walk around toward north-south.
+- Nothing is beside their hip or armpit, so a quick shrimp can bring the knee in.
+- You're farther from mount and knee on belly.
+- If you relax your toes, the pressure disappears.
+> crosschest | They stop bridging and start to shrimp. | Walk your knees back in. Close the hip first, then slide the other knee under the armpit.
+> northsouth | They turn in toward you. | You're already on your toes, so walk toward their head and keep your chest down.
+> kuzure | They hug your body and bridge again. | Slide the leg closest to their hips through, sit on that hip, and pull their near arm across your belly.
 @hipblock | schip:2:0 | Hip block
 best Someone who keeps getting their guard back.
 + Their knee has no way in, because your forearm fills the space at the hip.
@@ -27,6 +39,8 @@ best Someone who keeps getting their guard back.
 - If your blocking elbow drifts out, they get an underhook.
 > crosschest | They use the far arm to turn or frame. | Keep your shoulder on the jaw. Send the blocking arm across and under the far armpit.
 > kob | Both of their hands go to your neck. | Their middle is open. Push the hip down with your blocking hand and bring that knee onto the belly.
+> revkesa | Their knees come up to build guard. | Your forearm is already at the hip. Slide the leg closest to their head through toward their legs and sit on that hip.
+> northsouth | They turn in toward you. | Keep the arm under the head and walk your toes around toward it. Your chest stays down.
 @kuzure | sckuz:2:0 | Modified scarf
 best Someone strong who bridges hard.
 + The widest base of all the types, so it's very hard to roll.
@@ -39,7 +53,7 @@ best Someone strong who bridges hard.
 > crosschest | They start pulling the near arm out. | Let it go before they get it. Turn your chest down, bring your knees in and put your shoulder on the jaw.
 @kesa | sckesa:2:0 | Scarf hold
 best Tiring someone out, and attacking the head and near arm.
-+ The head and one arm are off the mat, so their bridge has very little power.
++ Your front thigh is under their elbow, so the head and one arm stay off the mat and their bridge has very little power.
 + Your weight sits on the ribs, and every breath gets harder.
 + The head and arm choke, the straight armlock and the americana with your legs are all right there.
 - Your back is open. If the near arm gets free, they can take it.
