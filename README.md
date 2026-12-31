@@ -60,7 +60,7 @@ Each file exports `steps`, a list of `{pose, depth, grips}`, plus `glow`. `pose`
 
 `glow`: the contacts that light up, one string per written step, such as `Rf-N` (your right forearm on their neck).
 
-Optional: `pin: 0` keeps you flat where you are placed, and `pin: 1` does that for the partner. Use it when grips lift the bottom person off the mat. `warm: true` helps when the first pose comes out tangled.
+Optional: `pin: 0` keeps you flat where you are placed, and `pin: 1` does that for the partner. `pin: [0, 1]` holds both, for holds where locked legs would pull the top person over. Use it when grips lift the bottom person off the mat. `warm: true` helps when the first pose comes out tangled.
 
 ## Articulation and validation
 

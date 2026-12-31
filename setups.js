@@ -703,6 +703,17 @@ side-bot|Get a frame, get on your side, then get your knee in.|Off your back and
 mount-bot|Protect your neck and arms, then bridge or shrimp.|In your heels, ready to bridge.|Your elbows away from your ribs.|Elbows in / Stop the climb / Bridge / Shrimp a knee through|Pushing on their chest.
 back-bot|Protect your neck, then get your shoulders to the mat.|Falling to the side away from the choking arm.|An arm under your chin.|Two hands on the choking arm / Chin down / Shoulders to the mat / Clear the hook and turn|Fighting the legs with both hands.
 `.trim().split('\n').map(l=>{const [k,goal,w,they,first,bad]=l.split('|');return [k,{goal,w,they,first:first.split(' / '),bad}]}));
+// how the top person's posture changes everything in closed guard, from each side
+window.POSTURE={
+'guard-bot':{t:'Read their posture',why:'Almost every attack you have needs their head and shoulders over you. Sitting tall keeps their neck and elbows out of reach, so break posture first and attack second.',l:[
+ ['Sitting tall','Your back is flat and your hips rest on the mat or on their thighs. There is little to attack yet. Pull with your knees and arms together, or sit up into them with the hip bump.'],
+ ['Broken down','Your upper back stays flat and your hips come up as your legs climb their back. The triangle, the armbar and the guillotine are all close now.'],
+ ['Standing up','Your hips hang off them and only your shoulders and head touch. Hold on and they can shake you open. Grab an ankle, or open your guard before they do.']]},
+'guard-top':{t:'Why posture comes first',why:'With your back straight and your head over your hips, their arms cannot reach your neck and your elbows stay by your own body. That takes away most of their attacks before they start.',l:[
+ ['Sitting tall','Your weight is over your own hips, so pulling on you moves them instead. You can work on opening the legs.'],
+ ['Broken down','Your head is past your hips and your hands are on the mat. They can climb their legs up your back, and every attack is close. Get your posture back before you do anything else.'],
+ ['Standing up','Their weight hangs on their own ankles, so the legs get tired and open. Keep your back straight and your knees bent, or they can knock you backward.']]}
+};
 // step by step details for moves that aren't in 3D yet: step detail ! mistake
 window.MORE=Object.fromEntries(`
 b26|Touch their hands or head first. The level change works when they look up or reach. ! Shooting from too far away. If you can't touch their chest, you can't reach their hips.|Drop by bending your knees until your shoulders are at their belt. Your eyes stay on their chest. ! Bending at the waist. Your head drops and the guillotine is there.|Your lead foot lands between their feet, or just outside one. Your ear presses on their ribs. ! Diving onto your knees and stopping there. Your back foot has to keep coming.|Hands go behind the knees or low on the thighs, with your elbows in tight. ! Reaching around the waist. High hands are easy to sprawl on.|Turn the corner. Push with your head to one side while you pull the legs to the other. ! Driving straight back. That's the direction they can sprawl.

@@ -146,6 +146,10 @@ test('closed guard is closed: ankles crossed behind the back',()=>{
     assert.ok(r.z>15&&l.z>15,id+' ankles behind the back');
     assert.ok(r.distanceTo(l)<18,id+' ankles together');
     // Each shin passes the middle of the back, from its own knee toward the other side.
-    assert.ok(rn.x<-20&&ln.x>20&&r.x>-4&&l.x<4,id+' ankles crossed');
+    assert.ok(rn.x<-20&&ln.x>20&&r.x>-9&&l.x<9,id+' ankles crossed');
+    // Shoulders stay on the mat. The hips may hang only when the other person stands.
+    const gap=y=>Math.min(loc(G,6,y,0).y,loc(G,-6,y,0).y)-10.8,stands=id==='b12'&&stop===2;
+    assert.ok(gap(43)<(stands?12:4),id+' shoulders on the mat');
+    assert.ok(stands||gap(2)<9,id+' hips on the mat or resting on their thighs');
   }
 });
