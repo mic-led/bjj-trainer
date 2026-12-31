@@ -10,6 +10,7 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree with one fl
 - `study.js`: the detailed notes for study mode, two details and one common mistake per step. The format is at the top of the file.
 - `setups.js`: 42 ties, grips, guards and versions of positions (Russian tie, De La Riva, S-mount and so on), how each position works, and step details for moves that aren't in 3D yet.
 - `forces.js`: how each move works. Leverage, timing and the force arrows for each step of the 3D moves, and a short reason for the rest. The arrows use the same body part codes as `study.js`.
+- `openers.js`: small adjustments that make a stable partner react, what each reaction opens, and arrows for the 3D view. Closed guard so far.
 - `poses.js`: generated animation frames. Do not edit by hand.
 - `animation-source/moves/<id>.js`: one file per move, with its poses, grips and highlighted contacts. **Edit these.**
 - `animation-source/build.js`: solves limb lengths and collisions, then writes `poses.js`.
