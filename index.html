@@ -100,7 +100,7 @@ position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-heigh
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 <section id="tree" hidden>
-<div id="grove"><svg id="art" role="img" aria-label="Flow charts of every move, one for each position. The position sits in the middle and branches out into what they do, your move, and the position it leads to. Use List for a text version."></svg>
+<div id="grove"><svg id="art" role="img" aria-label="Flow charts of every move, one for each position and each standing tie. The position sits in the middle and branches out into what they do, your move, and the position it leads to. Use List for a text version."></svg>
 <div class="gtop"><input id="find" type="search" aria-label="Find a move" placeholder="Find a move"><button data-list="1">List</button></div>
 <div class="gz"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Show all positions">All</button></div>
 <ul id="key" aria-label="Colors in the chart"><li style="--k:var(--pos);--t:var(--post)">Position</li><li class="d">They do</li><li style="--k:var(--you)">You do</li><li style="--k:var(--fin)">Submission</li><li style="--k:var(--known);--t:var(--knownt)">Locked in</li></ul>
@@ -544,7 +544,7 @@ const G={};{let p,m;for(const l of TREE.trim().split('\n')){if(l[0]==='@'){G[p=l
 const POSE={'back-top':'b22:0:0','mount-top':'b19:0:0',kob:'kob:2:0','side-top':'b16:2:0','turt-top':'b24:4:0','half-top':'b15:0:0',head:'b24:3:0','open-top':'b14:0:0','guard-top':'b12:0:0',stand:'b23:0:0','guard-bot':'b11:0:0','open-bot':'b14:0:1','half-bot':'b15:0:1','turt-bot':'b24:4:1','side-bot':'b16:0:1','mount-bot':'b2:0:0','back-bot':'b1:0:0'};
 // counters that already have their own card
 const ALSO={'Switch to the armbar':'b11','Switch to the triangle':'b10','Go straight to the elbow-knee escape':'b3','Switch to the back escape':'b1','Sit up into the hip bump':'b9','Flatten them and pass half guard':'b15','Drop back to chest pressure':'b16','Go straight back the other way':'b14','Switch to the guard kimura':'b62','Switch to the guard guillotine':'b63','Switch to the omoplata':'b65','Switch to the sickle sweep':'b70','Switch to the bow and arrow':'b56','Switch to the kimura':'b46','Switch to a double leg':'b26','Switch to a single leg':'b23','Shrimp and close your guard':'b78','Spin behind':'b32','Attack that arm with the americana':'b52','Follow into a single leg':'b23'};
-const tn=k=>k==='tap'?'Submission':TN[k][0],low=k=>tn(k).toLowerCase(),chip=k=>`<span class="to${k==='tap'?' tap':''}">${k==='tap'?'Submission':'\u2192 '+tn(k)}</span>`,tipOf=k=>TIP[k]||pos(k)[3];
+const tn=k=>k==='tap'?'Submission':TN[k]?.[0]||window.SETUPS[k].n,low=k=>/^(Russian|De La|Reverse De|North|S-|X-)/.test(tn(k))?tn(k):tn(k)[0].toLowerCase()+tn(k).slice(1),chip=k=>`<span class="to${k==='tap'?' tap':''}">${k==='tap'?'Submission':'\u2192 '+tn(k)}</span>`,tipOf=k=>TIP[k]||pos(k)[3];
 const cardOf=id=>id&&C.find(c=>c.id===id);
 const pickBtn=(w,m,to,at,c,cls='')=>`<button class="pick ${cls}" ${at}><span class="if">${w}</span><b>${m}</b>${to?chip(to):''}${c&&A[c.id]?'<span class="go3">Watch</span>':''}</button>`;
 const stillBox=(id)=>`<div class="anim" data-still="${id}"><div class="stage"></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div></div>`;
@@ -555,6 +555,8 @@ const callIt=b=>NAME[b.c]||b.m;
 
 // ---- the tree: one flow chart per position. The position is in the middle and its moves branch up, down, left and right:
 // they do > you do > the next position, with their counters carrying on from your move
+const TIES=Object.keys(window.SETUPS||{}).filter(i=>SETUPS[i].p==='stand'),TG={},onChart=k=>TN[k]||TIES.includes(k)?k:SETUPS[k].p,chartOf=k=>G[k]||TG[k];
+for(const k of TIES)TG[k]=[...SETUPS[k].open.map(([c,n,,w,to])=>{const at=whereIs(c);return {w,m:n,to:to||G[at[0]][at[1]].to,c:c==='-'?null:c,re:[]}}),...SETUPS[k].go.map(([to,w])=>({w:w.split('. ')[0].replace(/\.$/,''),m:'Switch to '+low(to),to:onChart(to),sw:to,re:[]}))];
 const TR={hub:{},leaf:{},cam:{x:0,y:0,z:.1},sel:null,z0:.1};
 const UPPER=['back-top','mount-top','kob','side-top','turt-top','half-top','head','open-top','guard-top','stand'],LOWER=['guard-bot','open-bot','half-bot','turt-bot','side-bot','mount-bot','back-bot'];
 const LANES=[["You\u2019re on top",['guard-top','open-top','half-top','head','side-top','kob','turt-top','mount-top','back-top']],["You\u2019re on the bottom",['guard-bot','open-bot','half-bot','side-bot','turt-bot','mount-bot','back-bot']]];
@@ -566,12 +568,12 @@ const box=(cls,t,r,x2='')=>{const L=wrapT(t,BW-18,(cls==='they'?'500':'700')+' 2
 const goBox=to=>box('land',tn(to),4,` data-to="${to}"`);
 const wire=(d,c='')=>`<path class="wire ${c}" d="${d}"/>`;
 // one move with its counters, worked out pointing down and right, then mirrored into place
-const branch=(k,i)=>{const b=G[k][i],c=cardOf(b.c),T=box('they',b.w,14),M=box('you main'+(b.to==='tap'?' fin':''),callIt(b),8),h=Math.max(T.h,M.h),m=h/2,mb=m+M.h/2,LX=OUT-16,bx=[],ln=[],end={i:h,o:h};
+const branch=(k,i)=>{const b=chartOf(k)[i],c=cardOf(b.c),T=box('they',b.w,14),M=b.sw?box('land main',tn(b.sw),4,` data-to="${b.to}"`):box('you main'+(b.to==='tap'?' fin':''),callIt(b),8),h=Math.max(T.h,M.h),m=h/2,mb=m+M.h/2,LX=OUT-16,bx=[],ln=[],end={i:h,o:h};
   bx.push([T,IN,m-T.h/2],[M,OUT,m-M.h/2,c&&!!A[c.id]]);ln.push([[0,m],[IN,m]],[[IN+BW,m],[OUT,m]]);
   const chain=(list,col,straight)=>{const x=col==='i'?IN:OUT,cx=x+BW/2;let y=end[col]+30;const f=list[0],fm=y+f.h/2;
     ln.push(straight?[[cx,mb],[cx,y]]:[[OUT+16,mb],[OUT+16,h+13],[LX,h+13],[LX,fm],[col==='i'?IN+BW:OUT,fm]]);
     list.forEach((q,n)=>{if(n){ln.push([[cx,y],[cx,y+28]]);y+=28}bx.push([q,x,y]);y+=q.h});end[col]=y};
-  const next=b.to==='tap'?[]:[[goBox(b.to)]],re=b.re.map(([w,a,to])=>[box('they',w,14),box('you'+(to==='tap'?' fin':''),a,8),...(to==='tap'?[]:[goBox(to)])]);
+  const next=b.to==='tap'||b.sw?[]:[[goBox(b.to)]],re=b.re.map(([w,a,to])=>[box('they',w,14),box('you'+(to==='tap'?' fin':''),a,8),...(to==='tap'?[]:[goBox(to)])]);
   if(!re.length)next.forEach(x=>chain(x,'o',true));else{chain(re[0],'o',true);[...next,...re.slice(1)].forEach(x=>chain(x,end.i<=end.o?'i':'o',false))}
   const H=Math.max(end.i,end.o);
   return {H,m,put:(cx,y0,s,d)=>{const X=x=>+(cx+s*x).toFixed(1),Y=y=>+(y0+d*y).toFixed(1);TR.leaf[k+':'+i]={x0:Math.min(X(0),X(HALF)),x1:Math.max(X(0),X(HALF)),y0:Math.min(Y(0),Y(H)),y1:Math.max(Y(0),Y(H)),rx:X(HALF),ry:Y(m),s};
@@ -579,12 +581,16 @@ const branch=(k,i)=>{const b=G[k][i],c=cardOf(b.c),T=box('they',b.w,14),M=box('y
     return `<g class="mv${c&&solid(c)?' on':''}" data-m="${k}:${i}"><rect x="${Math.min(X(IN),X(HALF))}" y="${Math.min(Y(-8),Y(H+8))}" width="${HALF-IN}" height="${H+16}" fill="transparent"/>${L}${bx.map(([q,x,y,p])=>q.at(s>0?X(x):X(x+BW),d>0?Y(y):Y(y+q.h),p)).join('')}</g>`}}};
 // a whole position: hand each move to whichever corner has the most room
 const island=k=>{const Q=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([s,d])=>({s,d,y:HH/2+40,last:0,in:[]}));
-  G[k].map((_,i)=>branch(k,i)).forEach(b=>{const q=Q.reduce((a,c)=>c.y<a.y?c:a);q.in.push([b,q.y]);q.last=q.y+b.m;q.y+=b.H+46});
+  chartOf(k).map((_,i)=>branch(k,i)).forEach(b=>{const q=Q.reduce((a,c)=>c.y<a.y?c:a);q.in.push([b,q.y]);q.last=q.y+b.m;q.y+=b.H+46});
   const up=Math.max(HH/2,Q[0].y-46,Q[1].y-46),dn=Math.max(HH/2,Q[2].y-46,Q[3].y-46);
-  return {up,dn,draw:(cx,cy)=>{const cs=G[k].map(b=>cardOf(b.c)).filter(Boolean),n=cs.filter(solid).length,L=wrapT(tn(k),HALF*2-70,'800 112px'),lh=L.length*114+56;
+  return {up,dn,draw:(cx,cy)=>{const cs=chartOf(k).map(b=>cardOf(b.c)).filter(Boolean),n=cs.filter(solid).length,L=wrapT(tn(k),HALF*2-70,'800 112px'),lh=L.length*114+56;
     TR.hub[k]={x0:cx-HALF,x1:cx+HALF,y0:cy-up,y1:cy+dn,cx,cy};
-    return `<g class="limb" data-k="${k}"><rect x="${cx-HALF}" y="${cy-up}" width="${HALF*2}" height="${up+dn}" fill="transparent"/>${wire(`M${cx} ${cy-Math.max(Q[0].last,Q[1].last)}V${cy+Math.max(Q[2].last,Q[3].last)}`)}${Q.map(q=>q.in.map(([b,y])=>b.put(cx,cy+q.d*y,q.s,q.d)).join('')).join('')}<g class="head" data-p="${k}"><rect x="${cx-HW/2}" y="${cy-HH/2}" width="${HW}" height="${HH}" rx="8"/><text x="${cx}" y="${cy+2}">${tn(k)}</text><text class="n" x="${cx}" y="${cy+28}">${n} of ${cs.length} locked in</text></g><g class="far0" transform="translate(${cx} ${cy})"><g><rect x="${-HALF}" y="${-lh/2}" width="${HALF*2}" height="${lh}" rx="26"/>${L.map((l,i)=>`<text y="${-lh/2+118+i*114}">${l}</text>`).join('')}</g></g></g>`}}};
-const plant=()=>{const GAP=130,MID=190,W1=HALF*2,X=[0,W1+GAP,2*W1+GAP+MID,3*W1+2*GAP+MID],W=X[3]+W1,cx=W/2,st=island('stand');let art=st.draw(cx,st.up),f=st.up+st.dn+70,H=0,wires=wire(`M${cx} ${st.up}V${f}`,'main');
+    return `<g class="limb" data-k="${k}"><rect x="${cx-HALF}" y="${cy-up}" width="${HALF*2}" height="${up+dn}" fill="transparent"/>${wire(`M${cx} ${cy-Math.max(Q[0].last,Q[1].last)}V${cy+Math.max(Q[2].last,Q[3].last)}`)}${Q.map(q=>q.in.map(([b,y])=>b.put(cx,cy+q.d*y,q.s,q.d)).join('')).join('')}<g class="head" data-p="${k}"><rect x="${cx-HW/2}" y="${cy-HH/2}" width="${HW}" height="${HH}" rx="8"/><text x="${cx}" y="${cy+2}">${tn(k)}</text><text class="n" x="${cx}" y="${cy+28}">${TG[k]?'Tie from standing':`${n} of ${cs.length} locked in`}</text></g><g class="far0" transform="translate(${cx} ${cy})"><g><rect x="${-HALF}" y="${-lh/2}" width="${HALF*2}" height="${lh}" rx="26"/>${L.map((l,i)=>`<text y="${-lh/2+118+i*114}">${l}</text>`).join('')}</g></g></g>`}}};
+const plant=()=>{const GAP=130,MID=190,W1=HALF*2,X=[0,W1+GAP,2*W1+GAP+MID,3*W1+2*GAP+MID],W=X[3]+W1,cx=W/2,st=island('stand');let art=st.draw(cx,st.up),f=st.up+st.dn+70,H=0,wires='';
+  // the ties: a row of four charts, twice, all hanging off the line down from standing
+  art+=`<g class="lane"><rect x="${cx-770}" y="${f}" width="1540" height="180" rx="30"/><text x="${cx}" y="${f+130}">Pick a tie</text></g>`;f+=270;
+  for(let q=0;q<TIES.length;q+=4){const row=TIES.slice(q,q+4).map(k=>island(k)),up=Math.max(...row.map(o=>o.up)),dn=Math.max(...row.map(o=>o.dn)),y=f+up;wires+=wire(`M${X[0]+HALF} ${y}H${X[row.length-1]+HALF}`,'main');art+=row.map((o,j)=>o.draw(X[j]+HALF,y)).join('');f=y+dn+120}
+  wires+=wire(`M${cx} ${st.up}V${f}`,'main');
   LANES.forEach(([name,ks],l)=>{const xs=[X[l*2],X[l*2+1]],bus=xs[1]-GAP/2,y0=f+80,ey=[y0+270,y0+270];let deep=0;wires+=wire(`M${cx} ${f}H${bus}V${y0}`,'main');
     art+=`<g class="lane"><rect x="${bus-770}" y="${y0}" width="1540" height="180" rx="30"/><text x="${bus}" y="${y0+130}">${name}</text></g>`;
     for(const k of ks){const c=ey[1]<ey[0]?1:0,o=island(k),y=ey[c]+o.up,x=xs[c]+HALF;art+=o.draw(x,y);wires+=wire(`M${bus} ${y}H${x}`,'main');deep=Math.max(deep,y);ey[c]=y+o.dn+130}
@@ -599,14 +605,14 @@ const swoop=(to,now)=>{cancelAnimationFrame(easeId);if(now||calm.matches){TR.cam
     TR.cam={z,x:a.x+(to.x-a.x)*k,y:a.y+(to.y-a.y)*k};aim();if(u<1)easeId=requestAnimationFrame(run)};easeId=requestAnimationFrame(run)};
 const room=()=>{const g=$('grove').getBoundingClientRect(),sh=$('sheet'),side=innerWidth>=900;return {w:g.width-(!sh.hidden&&side?400:0),h:g.height-(!sh.hidden&&!side?Math.min(sh.offsetHeight,g.height*.64):0)}};
 const frame=(x0,y0,x1,y1,now,cap=1.1)=>{const {w,h}=room(),pad=14,top=66,z=Math.min(cap,(w-pad*2)/(x1-x0),Math.max(60,h-top-pad)/(y1-y0));swoop({z,x:w/2-(x0+x1)/2*z,y:top+(h-top-pad)/2-(y0+y1)/2*z},now)};
-const fitAll=now=>{const {w,h}=room();TR.z0=Math.min((w-24)/TR.W,1.5*(h-140)/TR.H);swoop({z:TR.z0,x:(w-TR.W*TR.z0)/2,y:70},now)};
+const fitAll=now=>{const {w,h}=room();TR.z0=Math.min((w-24)/TR.W,2.2*(h-140)/TR.H);swoop({z:TR.z0,x:(w-TR.W*TR.z0)/2,y:70},now)};
 // right-angle route from a point to a position's box
 const flowTo=(x,y,s,k,cls)=>{const o=TR.hub[k],g=x+s*34;return `<path class="sap ${cls}" d="M${x} ${y}H${g}V${o.cy}H${o.cx+(g<o.cx?-HW/2:HW/2)}"/>`};
 const fromHub=(k,to,cls)=>{const o=TR.hub[k],s=TR.hub[to].cx<o.cx?-1:1;return flowTo(s<0?o.x0:o.x1,o.cy,s,to,cls)};
 const ringOn=(k,c='')=>{const o=TR.hub[k];return `<rect class="ring ${c}" x="${o.cx-HW/2-10}" y="${o.cy-HH/2-10}" width="${HW+20}" height="${HH+20}" rx="16"/>`};
 const mark=()=>{const t=TR.sel,a=$('art');a.classList.toggle('held',!!t);a.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));let h='';
-  if(t){const on=new Set([t.k]);if(t.i!=null){const b=G[t.k][t.i],L=TR.leaf[t.k+':'+t.i];a.querySelector(`[data-m="${t.k}:${t.i}"]`)?.classList.add('sel');if(b.to!=='tap'){on.add(b.to);if(b.to!==t.k)h+=flowTo(L.rx,L.ry,L.s,b.to,'')+ringOn(b.to)}b.re.forEach(x=>{if(x[2]!=='tap'&&x[2]!==t.k){on.add(x[2]);h+=flowTo(L.rx,L.ry,L.s,x[2],'thin')}})}
-    else new Set(G[t.k].map(b=>b.to).filter(x=>x!=='tap'&&x!==t.k)).forEach(x=>on.add(x));
+  if(t){const on=new Set([t.k]);if(t.i!=null){const b=chartOf(t.k)[t.i],L=TR.leaf[t.k+':'+t.i];a.querySelector(`[data-m="${t.k}:${t.i}"]`)?.classList.add('sel');if(b.to!=='tap'){on.add(b.to);if(b.to!==t.k)h+=flowTo(L.rx,L.ry,L.s,b.to,'')+ringOn(b.to)}b.re.forEach(x=>{if(x[2]!=='tap'&&x[2]!==t.k){on.add(x[2]);h+=flowTo(L.rx,L.ry,L.s,x[2],'thin')}})}
+    else new Set(chartOf(t.k).map(b=>b.to).filter(x=>x!=='tap'&&x!==t.k)).forEach(x=>on.add(x));
     on.forEach(k=>a.querySelector(`.limb[data-k="${k}"]`)?.classList.add('sel'))}
   if(TR.roll?.length>1)for(let i=1;i<TR.roll.length;i++)if(TR.roll[i]!==TR.roll[i-1])h+=fromHub(TR.roll[i-1],TR.roll[i],'roll');
   $('saps').innerHTML=h;$('hint').hidden=!!t;if(t)$('hint').classList.add('off')};
@@ -618,17 +624,18 @@ const lookAt=(k,now)=>{const o=TR.hub[k],{w,h}=room(),top=70,foot=$('sheet').hid
 const dive=k=>{if(!$('sheet').hidden)closeSheet();lookAt(k);$('saps').innerHTML=ringOn(k,'flash')};
 const plainStill=k=>`<div class="anim" data-still="${POSE[k]}"><div class="stage"></div></div>`;
 const showSheet=h=>{const sh=$('sheet');sh.hidden=false;sh.style.animation='none';sh.innerHTML=`<button class="x" data-shut aria-label="Close">\u00d7</button>`+h;sh.scrollTop=0;const b=sh.querySelector('.anim');if(b)openAnim(b)};
-const openPos=(k,now,snap)=>{TR.sel={k};const n=G[k].length;showSheet(`<div class="peek">${plainStill(k)}<div><h2>${tn(k)}</h2><p>${tipOf(k)}</p></div></div><div class="two"><button class="go" data-ff="${k}">Flow from here</button><button data-f="${k}">Drill it</button></div><button data-study="${k}" style="width:100%;margin-top:8px">Study this position</button>${TR.roll?.length>1?'<p class="soft">The red line is the roll you just did.</p>':`<p class="soft">${n} moves from here. Close this to read the chart.</p>`}`);if(snap)world()?.adopt(snap);mark();lookAt(k,now)};
-const openMove=(k,i,now)=>{TR.roll=null;TR.sel={k,i};const b=G[k][i],c=cardOf(b.c),an=c&&A[c.id];
+const openPos=(k,now,snap)=>{TR.sel={k};if(TG[k]){showSheet(`<p class="soft" style="margin:0">Tie from standing</p><h2>${tn(k)}</h2><p>${SETS[k].is}</p><button class="go" data-study="${k}" style="width:100%;margin-top:8px">Study this tie</button><p class="soft">Close this to read the chart. Tap a solid box to switch to that tie or position.</p>`);mark();return lookAt(k,now)}
+  const n=G[k].length;showSheet(`<div class="peek">${plainStill(k)}<div><h2>${tn(k)}</h2><p>${tipOf(k)}</p></div></div><div class="two"><button class="go" data-ff="${k}">Flow from here</button><button data-f="${k}">Drill it</button></div><button data-study="${k}" style="width:100%;margin-top:8px">Study this position</button>${TR.roll?.length>1?'<p class="soft">The red line is the roll you just did.</p>':`<p class="soft">${n} moves from here. Close this to read the chart.</p>`}`);if(snap)world()?.adopt(snap);mark();lookAt(k,now)};
+const openMove=(k,i,now)=>{const b=chartOf(k)[i];if(b.sw){return dive(b.to)}TR.roll=null;TR.sel={k,i};const ff=TG[k]?(b.c?whereIs(b.c).join(':'):null):k+':'+i,c=cardOf(b.c),an=c&&A[c.id];
   showSheet(`<p class="soft" style="margin:0">${tn(k)}. ${b.w}.</p><h2>${callIt(b)}</h2>${chip(b.to)}`+(an?anim(c.id).replace('class="anim"','class="anim" data-once'):plainStill(b.to==='tap'?k:b.to)+`<p class="soft">Not animated yet. This is where it ${b.to==='tap'?'starts':'leaves you'}.</p>`)+
-    (c?studyBtn(c.id,'margin-top:14px','go'):'')+`<div class="two" style="margin-top:8px"><button data-ff="${k}:${i}">Play in free flow</button>${b.to==='tap'||b.to===k?`<button data-look="${k}">Back to ${low(k)}</button>`:`<button data-look="${b.to}">Follow to ${low(b.to)}</button>`}</div>`+
+    (c?studyBtn(c.id,'margin-top:14px','go'):'')+`<div class="two" style="margin-top:8px">${ff?`<button data-ff="${ff}">Play in free flow</button>`:''}${b.to==='tap'||b.to===k?`<button data-look="${k}">Back to ${low(k)}</button>`:`<button data-look="${b.to}">Follow to ${low(b.to)}</button>`}</div>`+
     (c?`<ol>${c.s.map(x=>`<li>${E(x)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}`:'')+
     (b.re.length?`<h3>If they counter</h3>`+b.re.map(x=>{const w=ALSO[x[1]]&&whereIs(ALSO[x[1]]);return pickBtn(x[0],x[1],x[2],w?`data-open="${w.join(':')}"`:x[2]==='tap'?'disabled':`data-look="${x[2]}"`,cardOf(ALSO[x[1]]))}).join(''):''));mark();
   const L=TR.leaf[k+':'+i];frame(L.x0,L.y0-14,L.x1,L.y1+14,now,.95)};
-const list=()=>{const q=$('find').value.trim().toLowerCase();let h='';for(const k of [...UPPER,...LOWER]){const m=G[k].map((b,i)=>[b,i]).filter(([b])=>hit(b,q));if(m.length)h+=`<h3 style="margin:26px 0 10px">${tn(k)}</h3>`+m.map(([b,i])=>pickBtn(b.w,callIt(b),b.to,`data-open="${k}:${i}"`,cardOf(b.c))).join('')}
+const list=()=>{const q=$('find').value.trim().toLowerCase();let h='';for(const k of ['stand',...TIES,...UPPER.filter(k=>k!=='stand'),...LOWER]){const m=chartOf(k).map((b,i)=>[b,i]).filter(([b])=>hit(b,q));if(m.length)h+=`<h3 style="margin:26px 0 10px">${tn(k)}</h3>`+m.map(([b,i])=>pickBtn(b.w,callIt(b),b.to,`data-open="${k}:${i}"`,cardOf(b.c))).join('')}
   $('branches').innerHTML=h||'<p>No match. Try a shorter word, like \u201cback\u201d or \u201cchoke\u201d.</p>'};
 const hit=(b,q)=>!q||[b.w,b.m,callIt(b),b.to==='tap'?'submission':'',...b.re.map(x=>x[0]+' '+x[1])].join(' ').toLowerCase().includes(q);
-const hunt=()=>{const q=$('find').value.trim().toLowerCase(),a=$('art');a.classList.toggle('hunt',!!q);if(!$('sheet').hidden)closeSheet();let x0=1e9,y0=1e9,x1=0,y1=0,n=0;a.querySelectorAll('.mv').forEach(e=>{const [k,i]=e.dataset.m.split(':'),on=!!q&&hit(G[k][+i],q);e.classList.toggle('hit',on);if(on){const L=TR.leaf[e.dataset.m];n++;x0=Math.min(x0,L.x0);x1=Math.max(x1,L.x1);y0=Math.min(y0,L.y0-30);y1=Math.max(y1,L.y1+30)}});
+const hunt=()=>{const q=$('find').value.trim().toLowerCase(),a=$('art');a.classList.toggle('hunt',!!q);if(!$('sheet').hidden)closeSheet();let x0=1e9,y0=1e9,x1=0,y1=0,n=0;a.querySelectorAll('.mv').forEach(e=>{const [k,i]=e.dataset.m.split(':'),on=!!q&&hit(chartOf(k)[+i],q);e.classList.toggle('hit',on);if(on){const L=TR.leaf[e.dataset.m];n++;x0=Math.min(x0,L.x0);x1=Math.max(x1,L.x1);y0=Math.min(y0,L.y0-30);y1=Math.max(y1,L.y1+30)}});
   $('hint').hidden=false;$('hint').classList.toggle('off',!q);$('hint').textContent=!q?'':n?n+(n===1?' match':' matches'):'No match. Try a shorter word, like \u201cback\u201d.';if(n)frame(x0,y0,x1,y1,false,1);else if(!q)fitAll()};
 // ---- study: the small details of one move
 const sd={stack:[],id:null,i:0,f:null,from:'positions',at:[],pins:[],layer:'d'},DEEP=window.STUDY||{},FORCE=window.FORCES||{},WHY=window.WHY||{},SETS=window.SETUPS||{},PINFO=window.POSINFO||{},MORE=window.MORE||{};
@@ -644,7 +651,7 @@ const fights=l=>`<h3>When they fight back</h3>`+l.map(([w,a])=>`<div class="ctr"
 // a tie, grip or version of a position
 const setPage=id=>{const m=SETS[id];$('sname').textContent=m.n;$('swhen').textContent='';flat(m.p,`This one isn\u2019t in 3D yet. The picture shows ${low(m.p)}.`);
   $('notes').innerHTML=`<p>${m.is}</p><h3>How to get it</h3><ol class="steps">${m.how.map(x=>`<li><b>${x}</b></li>`).join('')}</ol><h3>The small details</h3><ol class="steps big">${m.key.map(([n,t])=>`<li><b>${n}</b><span>${t}</span></li>`).join('')}</ol><p class="oops"><b>Common mistake:</b> ${m.bad}</p>`;
-  $('deep').innerHTML=`<h3>What it opens</h3><div class="rows">${m.open.map(([c,n,t])=>c==='-'?`<div class="ctr" style="border-color:var(--line)"><b>${n}</b>${t}</div>`:`<button class="row" data-study="${c}"><span>${n}<small>${t}</small></span>${tag3(c)}</button>`).join('')}</div><h3>Why it works</h3><p>${m.why}</p><h3>You have it right when</h3><p>${m.feel}</p>${fights(m.they)}${more(m.p,id)}`};
+  $('deep').innerHTML=`<h3>What it opens</h3><div class="rows">${m.open.map(([c,n,t])=>c==='-'?`<div class="ctr" style="border-color:var(--line)"><b>${n}</b>${t}</div>`:`<button class="row" data-study="${c}"><span>${n}<small>${t}</small></span>${tag3(c)}</button>`).join('')}</div><h3>Switch to</h3><div class="rows">${m.go.map(([to,w])=>`<button class="row" data-study="${to}"><span>${tn(to)}<small>${w}</small></span></button>`).join('')}</div>${TG[id]?`<button data-chart="${id}" style="width:100%">See it on the Tree</button>`:''}<h3>Why it works</h3><p>${m.why}</p><h3>You have it right when</h3><p>${m.feel}</p>${fights(m.they)}${more(m.p,id)}`};
 const more=(k,id)=>{const l=setsOf(k).filter(i=>i!==id);return `<h3>More from ${low(k)}</h3><div class="rows">${l.map(i=>`<button class="row" data-study="${i}">${SETS[i].n}</button>`).join('')}<button class="row" data-study="${k}">Everything from ${low(k)}</button></div>`};
 // a position: what to do there, then everything you can pick from it
 const posPage=k=>{const m=PINFO[k],l=setsOf(k),mv=C.filter(c=>c.p===k);$('sname').textContent=tn(k);$('swhen').textContent='';flat(k);
@@ -706,6 +713,7 @@ const tree=()=>{const asList=!!TR.list;$('grove').hidden=asList;$('tlist').hidde
 const treeClick=d=>{if(d.z)d.z==='fit'?(closeSheet(),fitAll()):TR.zoom(d.z==='in'?1.5:1/1.5);
   if('shut' in d){closeSheet();}
   if(d.list!=null){TR.list=d.list==='1';closeSheet();tree()}
+  if(d.chart){TR.list=false;glide(()=>{go('tree');dive(d.chart)})}
   if(d.look){TR.roll=null;openPos(d.look)}
   if(d.open){const [k,i]=d.open.split(':'),was=TR.list;TR.list=false;if(was){tree();$('art').classList.remove('hunt')}openMove(k,+i,was)}
   if(d.leads){const w=whereIs(d.leads);if(w){TR.list=false;glide(()=>{go('tree');openMove(w[0],w[1],true)})}}
