@@ -1,10 +1,11 @@
 // More moves for the tree. Owned by the site. None of these need 3D: they show as steps until an animation exists.
-// @id | position | name | when they do this | where it lands (a position, or tap)
+// @id | position | name | when they do this | where it lands (a position, or tap) | group on the tree (optional)
 //   five lines: step | small detail ! common mistake
-//   tip: one line to remember      why: why it works      - they do this > you do this > where it lands
+//   tip: one line to remember      why: why it works      warn: safety note, shown in red (optional)
+//       - they do this > you do this > where it lands
 window.MOVES=(t=>{const L=[];let m;for(const l of t.trim().split('\n')){if(!l)continue;
-  if(l[0]==='@'){const [id,p,n,w,to]=l.slice(1).split(' | ');L.push(m={id,p,n,w,to,s:[],d:[],re:[]});continue}
-  if(l.startsWith('tip '))m.t=l.slice(4);else if(l.startsWith('why '))m.why=l.slice(4);else if(l.startsWith('- '))m.re.push(l.slice(2).split(' > '));
+  if(l[0]==='@'){const [id,p,n,w,to,g]=l.slice(1).split(' | ');L.push(m={id,p,n,w,to,g,s:[],d:[],re:[]});continue}
+  if(l.startsWith('tip '))m.t=l.slice(4);else if(l.startsWith('why '))m.why=l.slice(4);else if(l.startsWith('warn '))m.warn=l.slice(5);else if(l.startsWith('- '))m.re.push(l.slice(2).split(' > '));
   else{const [s,d]=l.split(' | ');m.s.push(s);m.d.push(d.split(' ! '))}}return L})(`
 @b87 | stand | Ankle pick | Their front foot is flat and close to you | open-top
 Get a collar tie and pull on the back of their head | Hang the weight of your forearm on them so they lean over their front foot. ! Going for the foot first. They see it and step back.
@@ -256,7 +257,7 @@ tip Fold the knees and lie on them.
 why On their side with knees stacked, their legs only work in one direction. You go the other way around.
 - They roll away from you > Take the back > back-top
 - They get flat and frame > Knee slice over the bottom leg > side-top
-@b112 | open-top | Kneebar | They hook your leg and stretch theirs out | tap
+@b112 | open-top | Kneebar | They hook your leg and stretch theirs out | tap | Leg locks
 Trap their leg between yours, above the knee | Squeeze your knees so the leg can't turn. ! Letting their knee slip below yours.
 Turn your hips and fall alongside the leg | You face the foot. Go down with control. ! Dropping fast on a leg you don't control.
 Hug the leg to your chest, heel by your ear | Their toes point the same way as your nose. ! Holding the shin low. There's no lever.
@@ -264,9 +265,10 @@ Pull the foot tight and pinch your knees | Your hips sit just above their kneeca
 Push your hips forward slowly | It comes on fast and hurts late. Tap early in training. ! Jerking it.
 tip Many gyms and belts don't allow this one. Ask first, and go slow.
 why It's an armbar on the leg. Your hips are the point it bends over, and your whole body holds the long end.
+warn Go slowly and let go at the tap. Many rule sets keep kneebars for higher belts.
 - They triangle their legs > Come back up into the pass > open-top
 - They sit up toward you > Roll away and keep the knees tight > tap
-@b113 | open-top | Toe hold | Their foot crosses your hip or your body | tap
+@b113 | open-top | Toe hold | Their foot crosses your hip or your body | tap | Leg locks
 Grab the toes with the hand on that side | Cover the little toe, thumb with your fingers. ! Grabbing the middle of the foot.
 Reach your other arm over the shin and grab your own wrist | It's the same lock as a kimura. ! Leaving your elbows wide.
 Pin their knee so the leg can't spin | Your body or legs stop the knee. ! Working on the foot while the knee is free.
@@ -274,6 +276,7 @@ Bring the heel toward their backside | Elbows in, chest over your hands. ! Twist
 Turn the foot slowly | Tap comes quickly. Give them time. ! Cranking it in one move.
 tip Not legal for every belt. Check the rules and go slow.
 why The foot is a short handle on the ankle. With the knee held still, all of the turn goes into the ankle.
+warn It can hurt the ankle and knee quickly. Go slowly, and check that your gym allows it.
 - They kick the leg straight > Take the straight ankle lock > tap
 - They roll with it > Stay on the knee and come up on top > open-top
 @b114 | half-top | Backstep pass | They lock your leg and hold you close | side-top
@@ -706,7 +709,7 @@ tip Let them come. Then keep them coming.
 why They're running at you. You only change the direction from forward to up and over.
 - They sit back > Sit up with them for the ankle sweep > mount-top
 - They step around > Hook the near leg with De La Riva > open-bot
-@b157 | open-bot | Ankle lock from single-leg X | They stay standing in your single-leg X | tap
+@b157 | open-bot | Ankle lock from single-leg X | They stay standing in your single-leg X | tap | Leg locks
 Trap the foot under your armpit | The laces are behind your shoulder and your elbow is tight. ! Holding the shin with space at the heel.
 Get your wrist bone on the Achilles | Just above the heel. ! On the calf muscle.
 Squeeze your knees around their thigh | It stops the leg from turning. ! Knees open.
@@ -946,4 +949,282 @@ tip Clear the arm, then go around the elbow.
 why They lean on your head and neck. When you take the arm off and step out, there's nothing under them.
 - They spin behind > Sit through and face them > open-bot
 - They lock a guillotine > Pass to the side away from the choke > side-top
+@b181 | open-bot | Toreando counter | They push both of your knees to one side | open-bot | Stop their pass
+Put a straight arm on the shoulder coming toward you | Your hand goes on the front of their near shoulder. It buys you a second. ! Reaching for their head. They walk around your arm.
+Turn onto the hip that faces them | You're facing them again, not looking at the ceiling. ! Staying flat while your knees point away.
+Slide your hips away from them | One big hip escape. Push off your outside foot. ! Pushing with only your arms.
+Pull your near knee up between you | Knee to your own chest first, then turn it in front of their belly. ! Swinging a straight leg around. They just push it down again.
+Put both feet back on their hips | Take a sleeve or collar right away so they can't start over. ! Relaxing once your legs are back.
+tip Shoulder, hip, knee. In that order.
+why They only win if their chest reaches yours. Your arm slows the chest down long enough for your knee to get back in the way.
+- They run around toward your head > Spin under them and bring your feet around > open-bot
+- They drop their chest on your hips > Turn to your knees with your elbows tight > turt-bot
+@b182 | open-bot | Knee slice counter | Their knee slides across your thigh | half-bot | Stop their pass
+Turn to your side to face the sliding knee | Your bottom shoulder is on the mat, and your chest looks at them. ! Lying flat. That's what the pass needs.
+Block the arm that wants your head | Forearm on their biceps or collarbone, so the crossface doesn't land. ! Hugging their neck. It pulls their weight onto you.
+Get your other hand under their armpit | Win the underhook on the same side as the slicing knee. ! Letting them have it. That's most of their pass.
+Bring your top knee up across their belly | It's a wall between you. Point it at their far shoulder. ! Leaving your top leg flat on the mat.
+Hook their foot with your bottom leg | Now you have half guard with a knee shield. ! Holding on and stopping there. Start your next move.
+tip Win the head fight and the underhook, and the knee has nowhere to go.
+why A knee slice needs you flat with your head turned away. On your side with an underhook, they're sliding into your best half guard.
+- They switch their hips and sit through > Follow the underhook and take the back > back-top
+- They pull back to stand up > Put your feet on their hips > open-bot
+@b183 | open-bot | Leg drag counter | They pull your leg across their hip | open-bot | Stop their pass
+Put a straight arm on their near shoulder | Do it before their chest lands on your thigh. ! Waiting until they've settled.
+Keep your back off the mat on their side | Turn your chest toward them, even with your legs pointing away. ! Turning your back. That's the back take they want.
+Scoot your hips away | Small scoots. You need space for the leg to come back through. ! Kicking the dragged leg against their hip while you're still close.
+Pull the dragged knee to your chest | The knee clears first, then the foot. ! Leading with the foot.
+Square up with your feet on their hips | Both feet, then grips. ! Leaving one leg behind.
+tip Never let them sit behind your hips.
+why The leg drag twists your hips away while your chest is pinned. Keep your chest facing them, and the twist comes undone.
+- They keep the pressure and go for your back > Turn to your knees with your elbows tight > turt-bot
+- They step to knee on belly > Block the shin with your knee and frame > half-bot
+@b184 | open-bot | Stack pass counter | They stack your hips up over your head | open-bot | Stop their pass
+Put your hands on their knees or thighs | Straight arms keep them from walking in closer. ! Pulling on their back.
+Turn your head to the side they're heading | It protects your neck. Don't carry their weight on it. ! Looking straight up with your neck folded.
+Walk your shoulders away from them | Small steps, one shoulder then the other. ! Trying to push them off with your legs.
+Drop your hips to one side | Your hips come down beside them instead of over your face. ! Rolling straight back.
+Bring your knee in and put your feet on their hips | Knee first, since it fits into a small gap. ! Leaving your legs on their shoulders.
+tip Go sideways, not backward.
+why Their weight works when your hips are right above your head. One step to the side and they're pushing past you.
+- They lock their hands behind your legs > Peel the top hand and turn to that side > open-bot
+- They get chest to chest > Frame right away and shrimp > side-bot
+@b185 | open-bot | Spin back to guard | They get past your legs toward your head | open-bot | Stop their pass
+Hands up on their shoulders or hips | You want a post between you and their chest. ! Hugging them.
+Tuck your chin and look at your belly | You roll across your shoulders, never over your neck. ! Rolling on your head.
+Swing your hips up and toward them | Your knees come to your chest, so you're a small ball. ! Trying it with long legs.
+Thread your near leg in front of their chest | Shin or foot, whichever gets there. ! Waiting for both legs.
+Finish with both feet on them | Hips or biceps, then sit up or take grips. ! Staying upside down.
+tip Shoulders, not neck.
+why They circle a long way around you. You spin on the spot, so you travel less and get there first.
+- They sprawl on your hips > Turn to your knees and guard your neck > turt-bot
+- They back out and stand > Stand up with your guard up > stand
+@b186 | open-bot | Body lock pass counter | They lock their arms around your hips | open-bot | Stop their pass
+Keep one knee between you | A shin across their belly or a butterfly hook. It has to be in before they squeeze. ! Letting both knees fall to one side.
+Push their head to one side | Your hand goes on the forehead or temple, with a straight arm. ! Pushing on their back or shoulders.
+Lean your weight on your far hip | Go away from the side they're trying to pass. ! Lying flat.
+Pull your hook leg out wide | Point that knee out so it lifts and makes room. ! Kicking straight.
+Slide your hips back and get both feet in | As their hands open, your feet go to their hips. ! Grabbing the back of their neck and giving them the hug again.
+tip Move the head and the hands follow.
+why Their lock holds your hips, but their head is what steers. With their head pushed to the side, they can't put weight where they want it.
+- They let go and slice a knee > Get the underhook and your knee shield > half-bot
+- They lift you and stand > Hook a leg and come up on it > open-top
+@b187 | guard-top | Guillotine defense | They wrap an arm around your neck | side-top | Open the guard and defend
+Two hands on the choking wrist, chin down | Pull it toward your chest. Breathe first. ! Pulling your head straight out. It makes the choke tighter.
+Put one arm over their far shoulder | It takes the bend out of your neck and holds them flat. ! Leaving both arms underneath.
+Step your body to the side away from the choking arm | If your head is on their right, go to their left. ! Going toward the arm. That's their finish.
+Open their legs with your hips low | Knee in the middle, small steps. No rush once the choke is loose. ! Standing up tall with your neck still caught.
+Drop your shoulder into their neck | Come around to side control. If they hold on, you're close to a choke of your own. ! Relaxing before your head is free.
+tip Hands first, then walk away from the arm.
+why The choke needs their hips under yours and your head bent forward. Move to the other side and both are gone.
+- They switch to a high elbow > Hold that elbow down and keep walking around > side-top
+- They try to roll you over > Post your free hand and drive them flat > guard-top
+@b188 | stand | Standing guillotine defense | They wrap your neck while you're both standing | side-top | Defend and set up
+Grab the choking wrist and pull it down | Two hands if you need them. ! Pulling your head backward.
+Throw your other arm over their far shoulder | Hang on it, so they carry you. ! Leaving them free to lift.
+Step to the side away from the choking arm | Your hip ends up behind their hip. ! Standing square, where they can pull guard on you.
+Put your knee behind theirs | It blocks the leg they need to step back with. ! Reaching for it with your hands.
+Sit them down over your leg | Stay on top and land beside them, away from the choke. ! Falling into their guard with your neck still in.
+tip Pull the wrist, hang on the shoulder, go around.
+why They need you bent over in front of them. Standing beside them with your arm over the shoulder, they can't stretch your neck.
+- They jump to closed guard > Put your hands on the wrist and pass to the other side > guard-top
+- They let go and push you off > Get your grips back first > stand
+@b189 | stand | Headlock escape | They wrap your head and hold it at their hip | back-top | Defend and set up
+Turn your chin into their ribs | Your neck is safe and you can breathe. Pull down on their wrist. ! Lifting your chin.
+Wrap your far arm around their waist | Your hand goes to the far hip. ! Pushing on their back with a straight arm.
+Bend your knees and get your hips lower than theirs | It stops the hip throw. ! Bending over at the waist.
+Step your leg behind them | Now you're beside and behind, not in front. ! Trying to step in front of them.
+Pull the arm off your head and look up | Come out behind them and lock your hands at the waist. ! Letting go of the waist when your head comes out.
+tip Get low, hug the waist, come out the back.
+why The headlock holds your head but nothing holds your hips. Once your hips are behind theirs, all they have is an arm.
+- They try to throw you over the hip > Sit your hips down and pull them back onto you > back-top
+- They pull you to the mat > Get your elbow to the mat and turn in > side-bot
+@b190 | stand | Waist lock escape | They lock your waist from behind | stand | Defend and set up
+Drop your hips and widen your feet | Be heavy before you do anything else. ! Standing straight. That's the lift.
+Two hands on their top wrist | Thumb side is the weak side. ! Pulling at their fingers.
+Push the wrist down past your hip | Straight arms, and lean your weight on it. ! Pulling it up toward your chest.
+Step your hips away and turn toward the open side | Turn to the side where the grip broke. ! Turning without clearing the hands.
+Face them and keep the wrist | Get an underhook or a tie right away. ! Letting go and turning into a double leg.
+tip Heavy hips, then hands, then turn.
+why They lift and trip you through their locked hands. No lock, no throw.
+- They lift you > Hook your foot behind their leg and stay heavy > stand
+- They drag you down to your knees > Keep the wrist and stand back up > turt-bot
+@b191 | stand | Single leg defense | They have one of your legs in the air | head | Defend and set up
+Push their head down and to the outside | It takes away their drive. ! Letting their head stay tight on your chest.
+Wrap an overhook around the near arm | Pull up on it and lean your hip in. ! Holding only their back.
+Point your caught foot between their legs or outside the hip | Don't leave it where they can pull it straight up. ! Leaving your knee bent in their arms.
+Kick the leg back and down as your hips drop | The hip goes into their shoulder. ! Hopping backward. They run you over.
+Sprawl and take the front headlock | Chest on the back of the head. ! Stopping once the leg is free.
+tip Head down, hip in, leg back.
+why A single leg works with their head up and their chest tight to your leg. Take the head down, and their arms do all the work.
+- They switch to your other leg > Sprawl both legs and circle > head
+- They turn the corner behind you > Keep the overhook and square up to them > stand
+@b192 | stand | Front body lock defense | They lock their arms around your waist from the front | stand | Defend and set up
+Get your hips back right away | Feet back and chest forward. ! Leaning back. That's how they take you down.
+Put your hands or forearms on their hips | It keeps a gap you can work with. ! Hugging them back.
+Push their chin or forehead away | Forearm under the jaw, body behind it. ! Pushing with your hand far from your body.
+Swim one arm in for an underhook | The gap you made is where it goes. ! Trying to win both at once.
+Circle to the underhook side and square up | Their hands come apart as you turn. ! Backing straight up.
+tip Hips back first. Everything else comes after.
+why Their lock only throws you when their hips are under yours. Space at the hips makes it a hug.
+- They step to your side for a trip > Step over it and turn to face them > stand
+- They change levels to your legs > Sprawl your hips back > head
+@b193 | side-bot | Americana defense | They pin your wrist to the mat by your head | side-bot
+Slide your elbow down to your ribs | It takes the angle away. Do it before the second hand locks. ! Pushing up against the wrist.
+Turn onto your side toward them | Your shoulder follows the arm, so it isn't stretched. ! Staying flat.
+Grab your own hand or your collar | Two arms are stronger than one. ! Reaching for their back with it.
+Bridge into them | They have to catch themselves, and the grip loosens. ! Bridging away and opening the arm.
+Bring both elbows inside and get your frames back | Forearm at the neck, forearm at the hip. ! Resting with your arm out again.
+tip Elbow to the ribs beats it.
+why The lock needs your elbow away from your body. At your ribs, your shoulder has nowhere to twist.
+- They straighten the arm for an armlock > Turn your thumb down and pull the elbow in > side-bot
+- They step over to mount > Bring your knee in between > half-bot
+@b194 | side-bot | Kimura defense from the bottom | They lock a figure four on your far arm | half-bot
+Grab your own belt, shorts or thigh | Anything on your body. Hold it as deep as you can. ! Leaving your hand open near the mat.
+Squeeze your elbow to your ribs | No space at the elbow means no turn. ! Letting them lift the elbow.
+Bridge and turn your shoulder back to the mat | They want you tipped up on your side. ! Rolling away and giving them the arm behind your back.
+Link your hands and pull the arm across your belly | Both arms together. ! Pulling with only the caught arm.
+Bring your near knee in under them | They're busy with your arm, so the hips are open. ! Watching only the arm.
+tip Hold yourself, then fight the knees in.
+why They're using two hands on one arm, so nothing is guarding your legs. Hide the hand and use that.
+- They step over your head for the armbar > Lock your hands and turn toward them > guard-top
+- They break your grip > Straighten the arm and turn with it > turt-bot
+@b195 | mount-bot | Arm triangle defense | They push your arm across your own neck | half-bot
+Put your hand to your own ear, like answering a phone | It makes a wall so your shoulder doesn't close on your neck. ! Letting the arm lie across your face.
+Drive your elbow down between you | You're making room for one breath. ! Pushing their head with your other hand.
+Clasp your hands and push your elbow up into them | Both arms now. ! Waiting for them to slide off to the side.
+Turn toward them as they slide off | Face them. Your trapped shoulder comes off the mat. ! Turning away, which tightens it.
+Catch their leg between yours | They have to leave mount to finish, so there's a leg to catch. ! Forgetting your legs.
+tip Answer the phone early.
+why Your own shoulder is one half of the choke. The hand at your ear keeps it off your neck.
+- They stay in mount > Work the elbow back inside > mount-bot
+- They get past your legs > Keep your hand at your ear and frame the hip > side-bot
+@b196 | half-bot | D'Arce defense | They reach under your arm and behind your neck | half-bot
+Look up and get your chin off your chest | A bent neck is what they need. ! Curling up smaller.
+Pull your underhook elbow back to your ribs | It pinches their arm so it can't go deeper. ! Reaching further around them.
+Grab the hand before it reaches their other arm | No lock, no choke. ! Going for the elbow.
+Turn your back toward the mat | It pulls your neck away from the squeeze. ! Coming up to your knees with the arm in.
+Get your knee shield in and start again | Then win the underhook with your head up. ! Reaching for the same underhook with your head down.
+tip Head up before you go for the underhook.
+why It goes through the hole under your armpit. Closed elbow and head up, there's no hole.
+- They lock their hands > Go to your back and hug their leg tight > half-bot
+- They come over the top to pass > Frame at the neck and hip > side-bot
+@b197 | open-top | Ankle lock defense | They have your ankle under their armpit | open-top | Escape leg locks
+Pull your toes up toward your shin | Your foot is like a boot now. Push it deeper through the armpit. ! Pointing your toes. It bares the tendon.
+Grab their collar, sleeve or the hand on your leg | It stops them from leaning back. ! Leaning back to pull the foot out.
+Push their foot off your hip | That foot keeps you away. ! Ignoring it and pulling the leg.
+Come forward over your bent knee | Weight on them. They can't arch with you on top. ! Falling back to trade leg locks.
+Slide your knee to the mat and pull the foot free | You land in a good place to pass. ! Standing up before the grip is open.
+tip Boot on, weight forward.
+why They need to lie back and push you away. Take both away and it's just someone hugging your foot.
+- They roll to their belly > Roll with them and keep the knee bent > open-top
+- They switch to your heel > Hide the heel and take their hands > open-top
+@b198 | open-top | Heel hook escape | They clamp your leg and reach for your heel | open-top | Escape leg locks
+Take their hands first | Two hands on the wrist nearest to your heel. ! Pulling your leg while they hold the heel.
+Hide your heel | Turn your knee and foot so the heel is against their body or on the mat. ! Leaving the foot loose with the toes sideways.
+Push their top foot off your hip | Peel it down past your knee. ! Kicking them with your free leg and leaving their legs locked.
+Move your hips closer, then turn your knee out | Your knee has to pass their knees. That's the real escape. ! Trying to yank it straight back.
+Pull your knee free and stand up over them | Knee first, foot last. ! Going back in with that leg while their hands are free.
+tip If they have a tight grip on your heel, tap. Don't wait for pain.
+why Your knee is locked between their legs while your heel turns. Free either end and there's no twist.
+warn A heel hook can tear your knee before it hurts. Tap as soon as the heel is caught, and never spin fast to get out.
+- They roll with you > Stay with the hands and hide the heel again > open-top
+- They let go and come up on top > Get your feet on their hips > open-bot
+@b199 | open-top | Saddle escape | They lock their legs in a triangle around your thigh | open-top | Escape leg locks
+Hide your heel and hold their hands | Same order every time. Hands first. ! Looking at their legs while they take the heel.
+Keep your other leg away from them | If they hold that one too, you can't turn or stand. ! Putting your free foot close to their hands.
+Sit your hips toward them | It loosens the lock and gives your knee room to bend. ! Leaning away with a straight leg.
+Push the locking foot out from behind their knee | Use your free foot or your hand. ! Pushing on their shin near the knee.
+Slide your knee out and turn to face them | Come up on top as the lock opens. ! Turning your back with your heel out.
+tip Hands, heel, hips. Then the legs.
+why The saddle holds your hip and knee together. Opening the triangle lets your hip turn, and your knee follows.
+warn This position leads to heel hooks. If the heel is caught, tap right away.
+- They take your second leg > Pull that knee to your chest first > open-top
+- They go to the kneebar > Bend your knee and hug their leg > open-top
+@b200 | open-top | Kneebar defense | They hug your straight leg to their chest | open-top | Escape leg locks
+Bend your knee right away | Pull your heel to your backside. ! Trying to stand with it straight.
+Lock your feet together or hook behind your own knee | Your legs help each other. ! Leaving the caught leg by itself.
+Grab their leg or hip and come closer | They need space to stretch you. ! Leaning away.
+Pull your knee back past their hips | Push their hips down toward your foot, so all they hold is your shin. ! Fighting at the foot.
+Pull your leg back and come up on top | They're on their side, so you're ready to pass. ! Resting beside them.
+tip A bent knee can't be kneebarred.
+why It's an armbar on your leg. If their hips aren't right above your knee, there's nothing to bend it over.
+- They switch to a toe hold > Hide your toes and fight that hand > open-top
+- They roll through > Follow and stay heavy on top > side-top
+@b201 | open-bot | Toe hold defense | They grab the toes of your foot across your body | open-bot | Escape leg locks
+Straighten your leg hard | Push your heel through their hands. ! Curling the foot up toward you.
+Grab the hand on your toes | Two on one. Peel it from the little finger side. ! Pulling on their elbow.
+Move your hips the way they're twisting | It takes the pressure out while you work. ! Turning against it.
+Kick the foot out between their arms | Straight line, away from their chest. ! Pulling it back to you.
+Put both feet on their hips | Get your guard back. ! Leaving a foot crossed over your body again.
+tip Straighten first, fight the hand second.
+why They need your knee bent to turn the foot. With a straight leg, there's nothing to turn against.
+warn Toe holds can hurt your ankle and knee quickly. If you can't straighten the leg, tap.
+- They fall back with it > Come up on top and keep straightening > open-top
+- They give up and pass > Bring your knee between you > half-bot
+@b202 | open-bot | Outside heel hook | You have outside ashi and their heel is showing | tap | Leg locks
+Pinch your knees above theirs | If their knee slides out, stop and go back to this. ! Reaching for the heel with loose legs.
+Trap their toes behind your armpit | Squeeze your elbow down so the foot can't turn. ! Holding the foot with your hands only.
+Put your forearm under the heel | The heel sits in the bend of your elbow or on the wrist bone. ! Gripping the ankle.
+Lock your hands and pull them to your chest | Tight to you, with no space. ! Holding your hands away from your body.
+Turn your shoulders a little and wait for the tap | Use your body, very slowly. In training, catch it and stop. ! Jerking it.
+tip Catch it, hold it, let them tap.
+why Your legs hold the thigh still while your chest turns the foot. The knee is caught in between.
+warn This can tear a knee before it hurts. Only use it if your coach and partner allow it. Many gyms and rule sets don't, mostly for newer belts and in the gi.
+- They hide the heel > Switch to the straight ankle lock > tap
+- They turn their knee in > Follow with your legs into the saddle > open-bot
+@b203 | open-bot | Inside heel hook | You have the saddle and their heel is in front of you | tap | Leg locks
+Lock your triangle high on their thigh | Your knees stay closed the whole time. ! Letting the lock slip below the knee.
+Hold their other foot | Under your arm or by the heel, so they can't turn or stand. ! Going for the heel while they can still move.
+Bring their caught foot across your chest | Toes go behind your armpit on the far side. ! Leaving the foot by your belly.
+Get your wrist under the heel and lock your hands | Tight to your chest. ! Squeezing the toes.
+Turn your shoulders very slowly and wait for the tap | In training, stop when you have the heel. ! Going fast because they're fighting it.
+tip Control the hips first. The heel comes later.
+why The saddle holds their hip, so they can't turn with it. All of it goes to the knee.
+warn This is the most dangerous leg lock. It can tear a knee before it hurts. Only use it if your coach and partner allow it, and let go at the first tap.
+- They hide the heel > Go back to holding both legs > open-bot
+- They straighten the leg > Switch to the kneebar from the saddle > tap
+@b204 | open-bot | Kneebar from the saddle | They straighten their leg to pull the heel away | tap | Leg locks
+Hug the straight leg to your chest | Their foot goes beside your ear. ! Holding it at the shin with your arms out.
+Move your hips up above their knee | Their kneecap faces your hips. ! Staying low. Then you only bend the calf.
+Pinch your knees together | It keeps their knee from turning. ! Letting your knees open to move.
+Trap the foot with your head and shoulder | It can't slide down. ! Leaving a gap at the ankle.
+Push your hips forward slowly | It's an armbar for the leg. ! Pulling only with your arms.
+tip Hips above the knee, always.
+why Your hips are the point it bends over, and your whole back pulls the other end.
+warn Go slowly and let go at the tap. Many rule sets keep kneebars for higher belts.
+- They bend the knee again > Go back to the saddle > open-bot
+- They turn away on their belly > Follow and stay tight to the thigh > tap
+@b205 | open-bot | Saddle entry | They turn their knee in when you have their leg | open-bot
+Hold the leg to your chest | Stay glued to it as they move. ! Letting go to move your legs.
+Take your foot off their hip | That leg is about to cross over. ! Taking it off before you own the leg.
+Swing it over their thigh to the far hip | It goes across the top of their leg. ! Going over their knee. Too low.
+Lock your legs in a triangle | Your foot goes behind your own knee. ! Just crossing your ankles.
+Reach for their other foot | It stops them from turning or standing. ! Going for the heel first.
+tip Position first. Nobody escapes both legs.
+why They turn in to hide the outside of the leg, and that opens the inside.
+warn This position leads to heel hooks. Check with your coach and partner before you use it.
+- They pull the knee out > Sit up and come on top > open-top
+- They hold your feet and lean on you > Go back to single-leg X > open-bot
+@b206 | open-bot | Come up from the legs | They sit back to save their foot | open-top
+Keep their foot under your arm | You own a leg, so they can't stand up. ! Letting go to stand.
+Sit up toward them | Put your other hand on the mat behind you. ! Lying back for the submission that's gone.
+Bring your inside knee under you | You're on one knee and one foot. ! Leaving your legs tangled in theirs.
+Drive your chest over their leg | Their back goes to the mat. ! Standing up tall while they're still sitting.
+Start your pass with the leg in your hand | Fold it or drag it across. ! Letting them put their feet back on you.
+tip If they sit, you stand.
+why All they can do is defend their foot. They gave you the top to save it.
+- They come up at the same time > Pull the leg and tip them back over > open-top
+- They pull the foot free > Get your grips and stay on top > open-top
+@b207 | back-top | Calf slicer | You have the truck and their leg is folded over your shin | tap | Leg locks
+Lock your legs around the leg you have | Your shin sits right behind their knee. ! Having your shin down at the ankle.
+Roll to your side with them | Their back is to you and their hips can't turn. ! Rolling before the lock.
+Reach for their foot with both hands | Hold it by the toes or the instep. ! Reaching for their arm.
+Pull their heel toward their backside | The leg folds over your shin. ! Pulling to the side.
+Lift your shin and squeeze slowly | You feel it close like a nutcracker. ! Jerking.
+tip Shin deep behind the knee.
+why Your shin is a wedge. Folding their leg over it squeezes the calf and stretches the knee.
+warn It can hurt the knee as well as the calf. Go slowly, and check that your gym allows it.
+- They push your lock off > Go to the back with hooks > back-top
+- They sit up and turn > Ride them to the seatbelt > back-top
 `);
