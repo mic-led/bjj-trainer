@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BJJ recall trainer</title>
-<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a ladder of positions from worst to best with step-by-step moves, a study mode that scrubs through one move and flies the camera to small details, a move tree with one flow chart per position to pan and zoom, with roots for bottom positions, a canopy for top positions and submissions as red fruit, and a free flow mode where one continuous 3D roll moves from position to position, and 85 moves with written steps. Twenty moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
+<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a study library as the home screen, where each animated move can be taken apart step by step with small details and arrows for the forces, leverage and pivots, a move tree with one flow chart per position to pan and zoom, with roots for bottom positions, a canopy for top positions and submissions as red fruit, and a free flow mode where one continuous 3D roll moves from position to position, and 85 moves with written steps. Every move opens a study page with its steps, why it works and how partners counter it. Twenty moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#14161a,#f2f3f5);--soft:light-dark(#5a606b,#a9afba);--line:light-dark(#d9dce2,#30343c);--mat:light-dark(#1d5bd1,#173f8f);--tint:light-dark(#e8effc,#182339);--link:light-dark(#1a50b8,#8db4ff);--red:light-dark(#c8182a,#ff6b78)}
@@ -37,7 +37,7 @@ nav button[aria-current=page]{border-color:var(--red)}
 <g id="stripes" stroke-width="5"><path d="M418 107H459"/><path d="M426 117H468"/><path d="M434 127H477"/><path d="M442 137H486"/></g>
 <path d="M322 26Q360 14 398 26L406 78Q360 94 314 78Z" fill="#fff"/><path d="M314 78Q360 94 406 78L404 66Q360 82 316 66Z" fill="#cbd2df"/><path d="M330 32L392 72M340 28L399 62" stroke="#c3cad7" stroke-width="1.5"/>
 </svg></header>
-<nav aria-label="Sections"><button data-v="drill">Drill</button><button data-v="positions">Positions</button><button data-v="tree">Tree</button><button data-v="flow">Flow</button></nav>
+<nav aria-label="Sections"><button data-v="positions">Study</button><button data-v="drill">Drill</button><button data-v="tree">Tree</button><button data-v="flow">Flow</button></nav>
 
 <style>
 #card{border:2px solid var(--ink);border-radius:12px;padding:20px;margin-top:14px}
@@ -61,10 +61,10 @@ nav button[aria-current=page]{border-color:var(--red)}
 <style>
 #ladder details{border-top:1px solid var(--line)}#ladder>details>summary{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px;align-items:center;padding:14px 0;cursor:pointer;font-size:19px;font-weight:800;list-style:none}
 summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid var(--ink);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mat)}
-#ladder details details{margin-left:14px}#ladder details details summary{padding:12px 0;font-weight:600;cursor:pointer;color:var(--link)}
-.group{color:var(--red);font-weight:800;margin:26px 0 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;font-size:17px;padding:12px 14px;line-height:1.25}#ladder .row{margin:0 0 6px}.row .tag{flex:none;font-size:13px;font-weight:600;padding:3px 8px;border-radius:5px;background:var(--tint);color:var(--link)}
+#ladder summary small{display:block;font-size:14px;font-weight:400;color:var(--soft)}#ladder details>p{margin-top:0}#ladder .group{color:var(--soft);font-size:15px}#resume button{margin:0 0 12px}#sfind{margin-bottom:6px}
 </style>
-<section id="positions" class="band" hidden><div class="in"><h2>Best to worst</h2><p>Always know which rung you're on, then work one rung up. Bars show how much of each position you've locked in.</p><div id="ladder"></div></div></section>
+<section id="positions" class="band" hidden><div class="in"><h2>Take a move apart</h2><p>Pick a move to see every step, the small details and why it works.</p><div id="resume"></div><input id="sfind" type="search" aria-label="Find a move to study" placeholder="Find a move"><div id="ladder"></div></div></section>
 
 <style>
 #grove{--floor:light-dark(#eceef2,#121419);--pos:light-dark(#14161a,#eef2fa);--post:light-dark(#fff,#14161a);--they:light-dark(#fff,#22262f);--edge:light-dark(#a3abba,#5c6577);--you:light-dark(#cde6bd,#274d2c);--fin:light-dark(#ffc9ce,#6a2530);--known:light-dark(#1d5bd1,#6fa2ff);--knownt:light-dark(#fff,#0b1220);--wire:light-dark(#6b7280,#8c98b0);--lane:light-dark(#dfe3ea,#1f242e);
@@ -115,16 +115,24 @@ position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-heigh
 .pin{position:absolute;left:0;top:0;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;z-index:2;display:grid;place-items:center}.pin i{width:28px;height:28px;border-radius:50%;background:#14161a;color:#fff;border:2px solid #fff;display:grid;place-items:center;font:800 15px/1 Archivo,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)}.pin.on i{background:#ffc400;color:#14161a}
 #scrub{width:100%;min-height:44px;padding:0;border:0;background:none;accent-color:var(--link);margin:4px 0 0;touch-action:none}
 .stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.stops button{padding:6px 0}.stops [aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#notes h3{margin:20px 0 12px;font-size:21px}.note{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;font-weight:400;padding:14px;margin-bottom:8px;border-width:2px}.note i{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 15px/1 Archivo,sans-serif}.note b{font-size:18px;line-height:1.25}.note.on{border-color:var(--link);background:var(--tint)}
+#notes h3,#deep h3{margin:22px 0 10px;font-size:21px}.note{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;font-weight:400;padding:14px;margin-bottom:8px;border-width:2px}.note i{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 15px/1 Archivo,sans-serif}.note b{font-size:18px;line-height:1.25}.note.on{border-color:var(--link);background:var(--tint)}
 .oops{border-radius:8px;padding:13px 14px;background:light-dark(#fdecee,#33151a);margin:0 0 8px}.oops b{color:var(--red)}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#fx g{transition:opacity .2s}#fx .off{opacity:.22}
+.pin.f1 i,.note .f1{background:#ffc400!important;color:#14161a!important}.pin.f2 i,.note .f2{background:#e02538!important;color:#fff!important}.pin.f3 i,.note .f3{background:#fff!important;color:#14161a!important;border:2px solid #14161a}.pin.on i{outline:3px solid var(--link)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:var(--tint);margin:10px 0 0}.seg button{border:0;background:none;min-height:44px}.seg [aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(10,20,50,.18)}
+.why{margin:0}.why dt{font-weight:800;margin-top:12px}.why dd{margin:2px 0 0}.fkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;font-weight:600}.fkey li{display:flex;align-items:center;gap:6px;padding:0}.fkey i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}
+.ctr{border-left:4px solid var(--red);padding:2px 0 2px 12px;margin:0 0 12px}.ctr b{display:block;font-size:17px}.ctr .to{margin-top:4px}.ctr button{margin-top:8px}#swhen{margin:-4px 0 8px}
 </style>
 <section id="study" class="band" hidden><div class="in">
 <div class="top"><button data-back2>Back</button><h2 id="sname"></h2></div>
-<div class="anim" id="sbox"><div class="stage"><div class="cap" id="scap" hidden><b></b><span></span></div></div></div>
-<input id="scrub" type="range" min="0" max="100" step="any" value="0" aria-label="Move through the technique">
+<p class="soft" id="swhen"></p>
+<div id="lab"><div class="anim" id="sbox"><div class="stage"><svg id="fx" aria-hidden="true"></svg><div class="cap" id="scap" hidden><b></b><span></span></div></div></div>
+<div id="s3d"><input id="scrub" type="range" min="0" max="100" step="any" value="0" aria-label="Move through the technique">
 <div class="stops" id="stops"></div>
 <div class="ctl"><button data-sloop aria-pressed="false">Loop step</button><button data-wide>Zoom out</button><button data-xr aria-pressed="false">X-ray</button></div>
-<div id="notes"></div>
+<div class="seg" role="group" aria-label="What to look at"><button data-layer="d" aria-pressed="true">Technique</button><button data-layer="f" aria-pressed="false">Forces</button></div></div>
+<div id="sstill"></div>
+<div id="notes"></div></div><div id="deep"></div>
 </div></section>
 
 <section id="flow" class="band" hidden><div class="in"><div id="free">
@@ -142,6 +150,7 @@ position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-heigh
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="player.js"></script>
 <script src="study.js"></script>
+<script src="forces.js"></script>
 <script>
 {
 const P=[
@@ -255,7 +264,7 @@ const NAME={b1:'Seatbelt escape',b2:'Bridge and roll (upa)',b3:'Elbow-knee escap
 const GAP=[0,1,3,7,16,35],NEW=6,$=i=>document.getElementById(i),KEY='bjj-recall-1',K=['cards','moves','log'];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-let S={cards:{},moves:{},log:{}},db=null,ready=false,synced=false,view='drill',cur=null,shown=false,ahead=false,last=null;
+let S={cards:{},moves:{},log:{}},db=null,ready=false,synced=false,view='positions',cur=null,shown=false,ahead=false,last=null;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)for(const k of K)S[k]=o[k]||{}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const say=t=>{$('save').textContent=t};
@@ -296,9 +305,13 @@ const rate=r=>{
 
 const head=()=>{const d=deck(),n=d.filter(solid).length;$('count').textContent=`${n} of ${d.length} moves locked in`;
   const s=Math.floor(n/d.length*4);[...$('stripes').children].forEach((e,i)=>e.setAttribute('stroke',i<s?'#fff':'#444a55'))};
-const ladder=()=>{let g='';$('ladder').innerHTML=P.map(p=>{const m=deck().filter(c=>c.p===p[0]),w=m.reduce((a,c)=>a+Math.min(S.cards[c.id]?.b||0,3)/3,0)/(m.length||1)*100;
-  const h=p[2]!==g?`<p class="group">${g=p[2]}</p>`:'';
-  return h+`<details><summary><span>${p[1]}</span><span class="bar" role="img" aria-label="${Math.round(w)}% learned"><i style="width:${w}%"></i></span></summary><p>${p[3]}</p><button data-f="${p[0]}">Drill this position</button>${m.map(c=>`<details><summary>${E(NAME[c.id]||c.q)}${A[c.id]?' <span class="soft">Animated</span>':''}</summary>${anim(c.id)}<ol>${c.s.map(s=>`<li>${E(s)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}${studyBtn(c.id)}</details>`).join('')}</details>`}).join('')};
+
+const openPs=new Set();
+const ladder=()=>{const q=$('sfind').value.trim().toLowerCase();let g='';
+  $('resume').innerHTML=sd.id&&!q?`<button class="go" data-study="${sd.id}" data-keep style="width:100%">Continue ${E(NAME[sd.id])}${A[sd.id]?', step '+(sd.i+1):''}</button>`:'';
+  $('ladder').innerHTML=P.map(p=>{const all=C.filter(c=>c.p===p[0]),m=q?all.filter(c=>(NAME[c.id]+' '+p[1]+' '+c.q).toLowerCase().includes(q)):all;if(!m.length)return '';
+    const w=all.reduce((a,c)=>a+Math.min(S.cards[c.id]?.b||0,3)/3,0)/all.length*100,n3=all.filter(c=>A[c.id]).length,h=p[2]!==g?`<p class="group">${g=p[2]}</p>`:'';
+    return h+`<details data-pk="${p[0]}"${q||openPs.has(p[0])?' open':''}><summary><span>${p[1]}<small>${all.length} moves${n3?`, ${n3} in 3D`:''}</small></span><span class="bar" role="img" aria-label="${Math.round(w)}% learned"><i style="width:${w}%"></i></span></summary><p>${p[3]}</p>${[...m].sort((a,b)=>!!A[b.id]-!!A[a.id]).map(c=>`<button class="row" data-study="${c.id}"><span>${E(NAME[c.id])}</span>${A[c.id]?'<span class="tag">3D</span>':''}</button>`).join('')}</details>`}).join('')||'<p>No match. Try a shorter word, like \u201cchoke\u201d or \u201csweep\u201d.</p>'};
 // Move tree. "@" starts a position. Then: what you see > your move > where you land > flashcard id
 // A line starting with "-" is what to do if they counter the move above it.
 const TN={'back-top':['Back control',17,30],'mount-top':['Mount',50,30],'kob':['Knee on belly',83,30],'side-top':['Side control',50,92],'turt-top':['Attacking turtle',17,92],'half-top':['Half guard top',83,154],'head':['Front headlock',17,154],'open-top':['Passing open guard',50,216],'guard-top':['Inside their guard',83,216],'stand':['Standing',50,278],'guard-bot':['Closed guard',17,340],'open-bot':['Your open guard',50,340],'half-bot':['Half guard bottom',83,340],'turt-bot':['Turtled up',17,416],'side-bot':['Under side control',50,416],'mount-bot':['Under mount',34,492],'back-bot':['Back taken',68,492]};
@@ -603,7 +616,7 @@ const showSheet=h=>{const sh=$('sheet');sh.hidden=false;sh.style.animation='none
 const openPos=(k,now,snap)=>{TR.sel={k};const n=G[k].length;showSheet(`<div class="peek">${plainStill(k)}<div><h2>${tn(k)}</h2><p>${tipOf(k)}</p></div></div><div class="two"><button class="go" data-ff="${k}">Flow from here</button><button data-f="${k}">Drill it</button></div>${TR.roll?.length>1?'<p class="soft">The red line is the roll you just did.</p>':`<p class="soft">${n} moves from here. Close this to read the chart.</p>`}`);if(snap)world()?.adopt(snap);mark();lookAt(k,now)};
 const openMove=(k,i,now)=>{TR.roll=null;TR.sel={k,i};const b=G[k][i],c=cardOf(b.c),an=c&&A[c.id];
   showSheet(`<p class="soft" style="margin:0">${tn(k)}. ${b.w}.</p><h2>${callIt(b)}</h2>${chip(b.to)}`+(an?anim(c.id).replace('class="anim"','class="anim" data-once'):plainStill(b.to==='tap'?k:b.to)+`<p class="soft">Not animated yet. This is where it ${b.to==='tap'?'starts':'leaves you'}.</p>`)+
-    `<div class="two"><button class="go" data-ff="${k}:${i}">Play in free flow</button>${b.to==='tap'||b.to===k?`<button data-look="${k}">Back to ${low(k)}</button>`:`<button data-look="${b.to}">Follow to ${low(b.to)}</button>`}</div>`+(c?studyBtn(c.id):'')+
+    (c?studyBtn(c.id,'margin-top:14px','go'):'')+`<div class="two" style="margin-top:8px"><button data-ff="${k}:${i}">Play in free flow</button>${b.to==='tap'||b.to===k?`<button data-look="${k}">Back to ${low(k)}</button>`:`<button data-look="${b.to}">Follow to ${low(b.to)}</button>`}</div>`+
     (c?`<ol>${c.s.map(x=>`<li>${E(x)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}`:'')+
     (b.re.length?`<h3>If they counter</h3>`+b.re.map(x=>{const w=ALSO[x[1]]&&whereIs(ALSO[x[1]]);return pickBtn(x[0],x[1],x[2],w?`data-open="${w.join(':')}"`:x[2]==='tap'?'disabled':`data-look="${x[2]}"`,cardOf(ALSO[x[1]]))}).join(''):''));mark();
   const L=TR.leaf[k+':'+i];frame(L.x0,L.y0-14,L.x1,L.y1+14,now,.95)};
@@ -613,27 +626,50 @@ const hit=(b,q)=>!q||[b.w,b.m,callIt(b),b.to==='tap'?'submission':'',...b.re.map
 const hunt=()=>{const q=$('find').value.trim().toLowerCase(),a=$('art');a.classList.toggle('hunt',!!q);if(!$('sheet').hidden)closeSheet();let x0=1e9,y0=1e9,x1=0,y1=0,n=0;a.querySelectorAll('.mv').forEach(e=>{const [k,i]=e.dataset.m.split(':'),on=!!q&&hit(G[k][+i],q);e.classList.toggle('hit',on);if(on){const L=TR.leaf[e.dataset.m];n++;x0=Math.min(x0,L.x0);x1=Math.max(x1,L.x1);y0=Math.min(y0,L.y0-30);y1=Math.max(y1,L.y1+30)}});
   $('hint').hidden=false;$('hint').classList.toggle('off',!q);$('hint').textContent=!q?'':n?n+(n===1?' match':' matches'):'No match. Try a shorter word, like \u201cback\u201d.';if(n)frame(x0,y0,x1,y1,false,1);else if(!q)fitAll()};
 // ---- study: the small details of one move
-const sd={id:null,i:0,f:null,from:'tree',at:[],pins:[]},DEEP=window.STUDY||{};
-const studyBtn=(id,css='')=>DEEP[id]&&A[id]?`<button data-study="${id}" style="width:100%;margin-top:8px;${css}">Study the details</button>`:'';
-const openStudy=id=>{sd.id=id;sd.i=0;sd.f=null;if(view!=='study')sd.from=view;glide(()=>go('study'))};
-const study=()=>{if(!DEEP[sd.id])return go('drill');const w=world(),b=$('sbox');$('sname').textContent=NAME[sd.id];sd.loop=sd.xr=false;$('study').querySelectorAll('[data-sloop],[data-xr]').forEach(e=>e.setAttribute('aria-pressed',false));
-  if(w){sd.at=w.study(b,sd.id);$('scrub').max=sd.at[4];$('scrub').value=0}else openAnim(b);$('scrub').hidden=!w;sd.w=w;step3(sd.i,true)};
-const step3=(i,now)=>{scap(null);const m=DEEP[sd.id],c=cardOf(sd.id);sd.i=i;sd.f=null;$('stops').innerHTML=[0,1,2,3,4].map(j=>`<button data-stop="${j}" aria-label="Step ${j+1}"${j===i?' aria-current="step"':''}>${j+1}</button>`).join('');
-  $('notes').innerHTML=`<h3>${E(c.s[i])}</h3>`+m.d[i].map((d,j)=>`<button class="note" data-note="${j}"><i>${j+1}</i><b>${d.n}</b><span>${d.t}</span></button>`).join('')+`<p class="oops"><b>Common mistake:</b> ${m.x[i]}</p>`+
-    (i<4?`<button class="go" data-stop="${i+1}" style="width:100%">Next: ${E(c.s[i+1])}</button>`:`<button class="go" data-ff="${whereIs(sd.id).join(':')}" style="width:100%">Try it in free flow</button>`)+`<h3>Why it works</h3><p>${m.why}</p><h3>You have it right when</h3><p>${m.feel}</p>`;
-  if(sd.w){const st=$('sbox').querySelector('.stage');sd.pins.forEach(p=>p.el.remove());sd.pins=m.d[i].map((d,j)=>{const el=document.createElement('button');el.className='pin';el.dataset.note=j;el.setAttribute('aria-label',d.n);el.innerHTML=`<i>${j+1}</i>`;st.append(el);return {el,at:d.at}});sd.w.pins(sd.pins);sd.w.focus(null);
+const sd={id:null,i:0,f:null,from:'positions',at:[],pins:[],layer:'d'},DEEP=window.STUDY||{},FORCE=window.FORCES||{},WHY=window.WHY||{};
+const full=id=>!!(DEEP[id]&&A[id]);
+const studyBtn=(id,css='',cls='')=>NAME[id]?`<button class="${cls}" data-study="${id}" style="width:100%;margin-top:8px;${css}">Study this move</button>`:'';
+const openStudy=(id,keep)=>{if(!keep||sd.id!==id){sd.i=0;sd.f=null}sd.id=id;if(view!=='study'){sd.from=view;sd.y=scrollY}const f=()=>{go('study');scrollTo(0,$('study').getBoundingClientRect().top+scrollY-52)};view==='study'?f():glide(f)};
+const items=()=>sd.layer==='f'?FORCE[sd.id].f[sd.i]:DEEP[sd.id].d[sd.i],kind=d=>({'>':'f1','<':'f2',o:'f3',x:'f3'})[d.k]||'';
+const study=()=>{const c=cardOf(sd.id);if(!c)return go('positions');const at=whereIs(sd.id),b=at&&G[at[0]][at[1]],three=full(sd.id);$('sname').textContent=NAME[sd.id];$('swhen').textContent=`${pos(c.p)[1]}. ${b?b.w+'.':''}`;
+  sd.loop=sd.xr=false;$('study').querySelectorAll('[data-sloop],[data-xr]').forEach(e=>e.setAttribute('aria-pressed',false));$('sbox').hidden=$('s3d').hidden=!three;$('sstill').innerHTML='';sd.w=null;deep(c,b,at);
+  if(!three){$('sstill').innerHTML=plainStill(c.p)+'<p class="soft">This move isn\u2019t in 3D yet. The picture shows the position you start from.</p>';openAnim($('sstill').firstElementChild);$('notes').innerHTML=`<h3>Step by step</h3><ol>${c.s.map(x=>`<li>${E(x)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}`;return}
+  const w=world(),x=$('sbox');if(w){sd.at=w.study(x,sd.id);$('scrub').max=sd.at[4];$('scrub').value=0}else openAnim(x);$('scrub').hidden=!w;sd.w=w;step3(sd.i,true)};
+// everything about the move that doesn't change from step to step
+const deep=(c,b,at)=>{const m=DEEP[c.id],f=FORCE[c.id],same=C.filter(x=>x.p===c.p),nx=same[(same.findIndex(x=>x.id===c.id)+1)%same.length];
+  $('deep').innerHTML=`<h3>Why it works</h3><p>${m?.why||WHY[c.id]||''}</p>`+(f?`<dl class="why"><dt>Leverage</dt><dd>${f.L}</dd><dt>What it takes away</dt><dd>${f.T}</dd><dt>When it\u2019s there</dt><dd>${f.W}</dd></dl>`:'')+(m?`<h3>You have it right when</h3><p>${m.feel}</p>`:'')+
+    (b?.re.length?`<h3>When they fight back</h3>`+b.re.map(([w,a,to])=>{const id=ALSO[a];return `<div class="ctr">${w}<b>${a}</b>${chip(to)}${id?`<button class="row" data-study="${id}">Study ${E(NAME[id])}</button>`:''}</div>`}).join(''):'')+
+    `<h3>Keep going</h3><div class="two" style="margin-top:0"><button data-ff="${at?.join(':')}">Try it in free flow</button><button data-leads="${c.id}">See it on the chart</button></div>${nx.id!==c.id?`<button class="row" style="margin-top:8px" data-study="${nx.id}"><span>Next: ${E(NAME[nx.id])}</span>${A[nx.id]?'<span class="tag">3D</span>':''}</button>`:''}`};
+// arrows for the forces, drawn over the 3D view each time it moves
+const drawFx=(pts,w,h)=>{
+  // numbers sit at the tail of an arrow, or on the rim of a ring, and move apart when two would overlap
+  const at=pts.map(([ax,ay,bx,by,cx,cy],j)=>{const d=items()[j];if(!d)return [0,0];if('ox'.includes(d.k))return [cx+20,cy-20];const n=Math.hypot(bx-ax,by-ay);if(d.to==='down'&&n>=16)return [cx-(bx-ax)/n*Math.max(n,62),cy-(by-ay)/n*Math.max(n,62)];return [ax,ay]});
+  for(let k=0;k<4;k++)at.forEach((p,i)=>at.slice(i+1).forEach(q=>{let x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y);if(l<32){if(l<1){x=1;y=0;l=1}const m=(32-l)/2;p[0]-=x/l*m;p[1]-=y/l*m;q[0]+=x/l*m;q[1]+=y/l*m}}));
+  sd.pins.forEach((p,j)=>{if(at[j])p.el.style.transform=`translate(${Math.max(18,Math.min(w-18,at[j][0]))}px,${Math.max(18,Math.min(h-18,at[j][1]))}px) translate(-50%,-50%)`});
+  $('fx').setAttribute('viewBox',`0 0 ${w} ${h}`);$('fx').innerHTML=pts.map(([ax,ay,bx,by,cx,cy],j)=>{const d=items()[j],off=sd.f!=null&&sd.f!==j?' class="off"':'';if(!d)return '';
+  if(d.k==='o')return `<g${off} fill="none" stroke-linecap="round"><path d="M${cx-26} ${cy}a26 26 0 1 1 26 26" stroke="#14161a" stroke-width="9"/><path d="M${cx-26} ${cy}a26 26 0 1 1 26 26" stroke="#fff" stroke-width="5"/><path d="M${cx+9} ${cy+15}l-12 11l12 10" stroke="#14161a" stroke-width="9"/><path d="M${cx+9} ${cy+15}l-12 11l12 10" stroke="#fff" stroke-width="5"/></g>`;
+  if(d.k==='x')return `<g${off} fill="none"><circle cx="${cx}" cy="${cy}" r="25" stroke="#14161a" stroke-width="9"/><circle cx="${cx}" cy="${cy}" r="25" stroke="#fff" stroke-width="5"/><path d="M${cx-17} ${cy+17}l34 -34" stroke="#14161a" stroke-width="9"/><path d="M${cx-17} ${cy+17}l34 -34" stroke="#fff" stroke-width="5"/></g>`;
+  const n=Math.hypot(bx-ax,by-ay),col=d.k==='<'?'#e02538':'#ffc400',ring=d.k==='<'?'#fff':'#14161a';if(n<16)return `<g${off} fill="none"><circle cx="${ax}" cy="${ay}" r="24" stroke="${ring}" stroke-width="10"/><circle cx="${ax}" cy="${ay}" r="24" stroke="${col}" stroke-width="6"/></g>`;
+  // keep every arrow long enough to read past its number
+  const L=Math.max(n,62),ux=(bx-ax)/n,uy=(by-ay)/n,down=d.to==='down',sx=down?bx-ux*L:ax,sy=down?by-uy*L:ay,ex=down?bx:ax+ux*L,ey=down?by:ay+uy*L,qx=ex-ux*17,qy=ey-uy*17,sh=`M${sx-uy*4} ${sy+ux*4}L${qx-uy*4} ${qy+ux*4}L${qx-uy*13} ${qy+ux*13}L${ex} ${ey}L${qx+uy*13} ${qy-ux*13}L${qx+uy*4} ${qy-ux*4}L${sx+uy*4} ${sy-ux*4}Z`;
+  return `<path${off} d="${sh}" fill="${col}" stroke="${ring}" stroke-width="2.5" stroke-linejoin="round"/>`}).join('')};
+const step3=(i,now)=>{scap(null);const c=cardOf(sd.id),m=DEEP[sd.id];if(sd.layer==='f'&&!FORCE[sd.id])sd.layer='d';sd.i=i;sd.f=null;const fx=sd.layer==='f',l=items();$('study').querySelectorAll('[data-layer]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.layer===sd.layer));
+  $('stops').innerHTML=[0,1,2,3,4].map(j=>`<button data-stop="${j}" aria-label="Step ${j+1}"${j===i?' aria-current="step"':''}>${j+1}</button>`).join('');
+  $('notes').innerHTML=(fx?`<p style="margin:12px 0 0">The arrows show who is pushing where, and which way. Tap a number to zoom in on it.</p><ul class="fkey"><li><i style="background:#ffc400"></i>Your force</li><li><i style="background:#e02538"></i>Theirs</li><li><i style="background:#fff"></i>Pivot or lost post</li></ul>`:'')+`<h3 style="margin-top:14px">${i+1}. ${E(c.s[i])}</h3>`+l.map((d,j)=>`<button class="note" data-note="${j}"><i class="${kind(d)}">${j+1}</i><b>${d.n}</b><span>${d.t}</span></button>`).join('')+(fx?'':`<p class="oops"><b>Common mistake:</b> ${m.x[i]}</p>`)+
+    (i<4?`<button class="go" data-stop="${i+1}" style="width:100%">Next: ${E(c.s[i+1])}</button>`:fx?'':`<button class="go" data-layer="f" data-first style="width:100%">Now see the forces</button>`);
+  if(sd.w){const st=$('sbox').querySelector('.stage');sd.pins.forEach(p=>p.el.remove());sd.pins=l.map((d,j)=>{const el=document.createElement('button');el.className='pin '+kind(d);el.dataset.note=j;el.setAttribute('aria-label',d.n);el.innerHTML=`<i>${j+1}</i>`;st.append(el);return {el,at:d.at}});sd.w.pins(fx?[]:sd.pins);$('fx').innerHTML='';sd.w.marks(fx?l:[],fx?drawFx:null);sd.w.focus(null);
     if(sd.loop)loopStep();else sd.w.seek(sd.at[i],now&&!i?0:Math.max(700,Math.min(2600,Math.abs(sd.at[i]-(+$('scrub').value))*45)))}};
 const loopStep=()=>sd.w?.loop(sd.at[Math.max(0,sd.i-1)],sd.at[Math.max(1,sd.i)]);
-const note=j=>{const same=sd.f===j;sd.f=same?null:j;document.querySelectorAll('#study [data-note]').forEach(e=>e.classList.toggle('on',!same&&+e.dataset.note===j));sd.w?.focus(same?null:DEEP[sd.id].d[sd.i][j].at);scap(same?null:DEEP[sd.id].d[sd.i][j])};
+const note=j=>{const same=sd.f===j;sd.f=same?null:j;document.querySelectorAll('#study [data-note]').forEach(e=>e.classList.toggle('on',!same&&+e.dataset.note===j));sd.w?.focus(same?null:items()[j].at);scap(same?null:items()[j])};
 const scap=d=>{const c=$('scap');c.hidden=!d;if(d){c.children[0].textContent=d.n;c.children[1].textContent=d.t}};
 document.addEventListener('study',e=>{$('scrub').value=e.detail.x});
 $('scrub').addEventListener('input',e=>{const x=+e.target.value;if(sd.loop){sd.loop=false;$('study').querySelector('[data-sloop]').setAttribute('aria-pressed',false)}sd.w?.seek(x);
   let n=0;sd.at.forEach((a,j)=>{if(Math.abs(a-x)<Math.abs(sd.at[n]-x))n=j});if(n!==sd.i){const keep=x;step3(n);sd.w.seek(keep)}});
-const studyClick=d=>{if(d.study)openStudy(d.study);if(d.stop!=null){step3(+d.stop);const y=$('study').getBoundingClientRect().top+scrollY-46;if(scrollY>y+60)scrollTo({top:y,behavior:calm.matches?'auto':'smooth'})}
+const studyClick=d=>{if(d.study)openStudy(d.study,'keep' in d);if(d.layer){sd.layer=d.layer;step3('first' in d?0:sd.i)}if(d.stop!=null){step3(+d.stop);const y=$('study').getBoundingClientRect().top+scrollY-46;if(scrollY>y+60)scrollTo({top:y,behavior:calm.matches?'auto':'smooth'})}
   if(d.note!=null)note(+d.note);if('wide' in d){sd.f=null;document.querySelectorAll('#study .on').forEach(e=>e.classList.remove('on'));sd.w?.focus(null);scap(null)}
   if('xr' in d){sd.xr=!sd.xr;$('study').querySelector('[data-xr]').setAttribute('aria-pressed',sd.xr);sd.w?.fade(sd.xr)}
   if('sloop' in d){sd.loop=!sd.loop;$('study').querySelector('[data-sloop]').setAttribute('aria-pressed',sd.loop);sd.loop?loopStep():sd.w?.seek(sd.at[sd.i],500)}
-  if('back2' in d)glide(()=>go(sd.from))};
+  if('back2' in d)glide(()=>{go(sd.from);if(sd.from==='positions')scrollTo(0,sd.y||0)})};
 const tree=()=>{const asList=!!TR.list;$('grove').hidden=asList;$('tlist').hidden=!asList;if(asList)return list();paint();mark();const {h}=room();if(TR.seenH!==h||!TR.sel){TR.seenH=h;if(!TR.sel)fitAll(true)}aim();const b=$('sheet').querySelector('.anim');if(b)openAnim(b)};
 {const a=$('art'),P=new Map();let moved=0,down=null;
   const zoomAt=(x,y,f)=>{cancelAnimationFrame(easeId);const c=TR.cam,z=Math.max(TR.z0*.6,Math.min(2.4,c.z*f)),k=z/c.z;TR.cam={z,x:x-(x-c.x)*k,y:y-(y-c.y)*k};aim()};
@@ -689,8 +725,8 @@ const freeClick=d=>{if(d.fr==='auto')setAuto(!fr.auto);
   if(d.fr==='back'&&!fr.now&&fr.past.length){setAuto(false);fr.route=[];const k=fr.past.pop();play({name:'Back to '+low(k),w:'',to:k},1)}
   if(d.go!=null&&!fr.now){clearTimeout(fr.timer);fr.route=[];if(d.go==='reset')play({name:'Slap hands, start again',w:'',to:'stand'});else if(d.go==='stay')play({name:'Back to '+low(fr.k),w:'',to:fr.k},1);else play(exits(fr.k)[+d.go])}};
 const show=v=>{if(view==='flow'&&v!=='flow'){clearTimeout(fr.timer);if(fr.auto)setAuto(false);const s=W3?.snap();fr.snap=s?.flowing?s:null}
-  view=['drill','positions','tree','flow','study'].includes(v)?v:'drill';for(const s of ['drill','positions','tree','flow','study'])$(s).hidden=s!==view;
-  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  view=['drill','positions','tree','flow','study'].includes(v)?v:'positions';for(const s of ['drill','positions','tree','flow','study'])$(s).hidden=s!==view;
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===(view==='study'?'positions':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(view==='positions')ladder();if(view==='tree')tree();if(view==='study')study();if(view==='flow'){free(fr.snap);fr.snap=null}};
 const go=v=>{if(location.hash!=='#'+v)location.hash=v;show(v);const y=document.querySelector('header').offsetHeight;if(scrollY>y||v==='tree'||v==='flow'||v==='study')scrollTo(0,y)};
 
@@ -705,14 +741,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.f){$('focus').value=d.f;ahead=true;next();go('drill')}
 });
 $('focus').addEventListener('change',()=>{ahead=!!$('focus').value;next()});
+$('sfind').addEventListener('input',()=>ladder());
+$('ladder').addEventListener('toggle',e=>{const k=e.target.dataset.pk;if(k&&!$('sfind').value)openPs[e.target.open?'add':'delete'](k)},true);
 $('find').addEventListener('input',()=>TR.list?list():hunt());
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==view)show(h)});
 
 $('focus').innerHTML=opts('<option value="">What\u2019s due, all positions</option>');
 const F=['focus'];let held={};
 const open=()=>{if(ready)return;ready=true;head();if(held.cur&&deck().some(c=>c.id===held.cur)){cur=held.cur;shown=!!held.shown;ahead=!!held.ahead;card()}else next();show(view)};
-const snap=()=>({cur,shown,ahead,fk:fr.k,sid:sd.id,sfrom:sd.from,f:F.map(i=>$(i).value)});
-const start=d=>{held=d||{};if(G[held.fk])fr.k=held.fk;if(DEEP[held.sid]){sd.id=held.sid;sd.from=held.sfrom||'tree'}held.f?.forEach((v,i)=>{$(F[i]).value=v});show(location.hash.slice(1));sync()};
+const snap=()=>({cur,shown,ahead,fk:fr.k,sid:sd.id,si:sd.i,sfrom:sd.from,f:F.map(i=>$(i).value)});
+const start=d=>{held=d||{};if(G[held.fk])fr.k=held.fk;if(NAME[held.sid]){sd.id=held.sid;sd.i=held.si||0;sd.from=held.sfrom||'positions'}held.f?.forEach((v,i)=>{$(F[i]).value=v});show(location.hash.slice(1));sync()};
 const sync=async()=>{
   const timer=setTimeout(()=>{open();say('Saved progress has not loaded yet. Ratings are kept on this device.')},10000);
   try{

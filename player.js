@@ -108,6 +108,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();if(cut)flash()};
   const render=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;const z=ren.getSize(new T.Vector2());if(z.x!==w||z.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
     const d=dist*Math.max(1,(FL.on||ST.on?.95:1.25)/cam.aspect);cam.position.set(cx+d*Math.sin(az)*Math.cos(el),cy+d*Math.sin(el),cz+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);cam.lookAt(cx,cy-(FL.on?16:0),cz);ren.render(sc,cam);if(ST.on)ST.pins.forEach(({el,at})=>{const v=spots(at).project(cam);el.style.transform=`translate(${Math.max(20,Math.min(w-20,(v.x+1)/2*w))}px,${Math.max(20,Math.min(h-20,(1-v.y)/2*h))}px) translate(-50%,-50%)`});
+    if(ST.on&&ST.draw)ST.draw(ST.marks.map(m=>{const c=spots(m.at),[t,k]=(m.to||'-').split(':'),d=t==='up'?V(0,1,0):t==='down'?V(0,-1,0):k?spot(k).sub(c).multiplyScalar(t==='from'?-1:1):V(0,0,0),n=d.length();if(n)d.multiplyScalar(46/n);const a=t==='down'?c.clone().sub(d):c,b=a.clone().add(d);return [a,b,c].flatMap(v=>{v=v.clone().project(cam);return [(v.x+1)/2*w,(1-v.y)/2*h]})}),w,h);
     const q=[you,them].map(b=>{const v=b.head.clone().project(cam);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h}}),near=Math.abs(q[0].x-q[1].x)<58&&Math.abs(q[0].y-q[1].y)<34,l=q[0].x<=q[1].x?0:1;
     q.forEach((p,i)=>{let x=p.x+(near?(i===l?-34:34):0),y=p.y-(near?26:30);tags[i].style.transform=`translate(${Math.max(26,Math.min(w-30,x))}px,${Math.max(4,y)}px) translate(-50%,-50%)`})};
   // ---- free flow
@@ -140,7 +141,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     cx+=(hx-cx)*k;cz+=(hz-cz)*k;cy+=(Math.max(34,top*.45)-cy)*k;dist+=(Math.max(360,top*1.9+190)-dist)*k;
     ground.position.set(cx-615,0,cz);sun.position.set(cx-80,320,cz+200);sun.target.position.set(cx,0,cz);lines.forEach((l,i)=>{l.position.x=Math.round(cx/120)*120+(i-1)*120;l.position.z=cz});if(Math.abs(cx+cy+cz+dist-was)>.02)dirty=true};
   // ---- study: one move, frame by frame, with the camera on a detail
-  const ST={on:false,x:0,go:null,loop:null,foc:null,pins:[],last:0,view:null,rate:1};
+  const ST={marks:[],draw:null,on:false,x:0,go:null,loop:null,foc:null,pins:[],last:0,view:null,rate:1};
   const spot=code=>{const b=code[0]==='p'?1:0,k=b?code.slice(1):code,p=shownPose[b],v=p.v,q=p.q,up=y=>V(0,y,0).applyQuaternion(q).add(v[0]),mid=(a,c)=>a.clone().lerp(c,.5),i=k[0]==='L'?1:0;
     const at={h:()=>v[5+i],k:()=>v[7+i],e:()=>v[1+i],n:()=>v[3+i],f:()=>mid(v[1+i],v[5+i]),u:()=>mid(v[9+i],v[1+i]),t:()=>mid(v[0],v[3+i]),s:()=>mid(v[3+i],v[7+i])};
     return k.length===2?at[k[1]]().clone():k==='W'?up(5):k==='C'?up(38):k==='N'?up(56):up(73)};
@@ -171,8 +172,10 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(!k)return;e.preventDefault();az+=k[0];el=Math.max(.05,Math.min(1.5,el+k[1]));dirty=true});
   requestAnimationFrame(tick);
   return W={
-    study(b,id){b.dataset.anim=id;if(box===b){box=null;b.querySelector('.stage').classList.remove('live')}this.open(b);ST.on=true;run=false;path=[];litOn=false;dim();ST.x=0;ST.go=ST.loop=ST.foc=ST.view=null;ST.pins=[];ST.wide=dist*1.04;ST.last=performance.now();return mv.at},
-    pins(l){ST.pins=l;dirty=true},seek(x,ms){if(ms){ST.go={a:ST.x,b:x,ms,t:0};ST.loop=null}else{ST.go=ST.loop=null;ST.x=x;ST.dirty=true}},
+    study(b,id){b.dataset.anim=id;if(box===b){box=null;b.querySelector('.stage').classList.remove('live')}this.open(b);ST.on=true;run=false;path=[];litOn=false;dim();ST.x=0;ST.go=ST.loop=ST.foc=ST.view=null;ST.pins=[];ST.draw=null;ST.wide=dist*1.04;ST.last=performance.now();return mv.at},
+    pins(l){ST.pins=l;dirty=true},
+    // force arrows: [{at:[parts], to:'up'|'down'|'to:PART'|'from:PART'}], draw gets screen points [from, to, part] for each
+    marks(l,draw){ST.marks=l;ST.draw=draw;dirty=true},seek(x,ms){if(ms){ST.go={a:ST.x,b:x,ms,t:0};ST.loop=null}else{ST.go=ST.loop=null;ST.x=x;ST.dirty=true}},
     loop(a,b){ST.go=null;ST.loop=b>a?{a,b,t:0}:null},
     focus(c){dim();ST.foc=c;if(c)ST.view=clearView(spots(c));dirty=true},
     // the exact pose and camera on screen, to carry into another box
