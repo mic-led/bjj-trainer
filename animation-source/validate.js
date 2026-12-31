@@ -1,6 +1,7 @@
 // Read-only diagnostics for legacy and articulated clips.
 const fs=require('fs');
 const rig=require('./build');
+const mobility=require('./mobility');
 const {flexion,plantPoint,groundHeight}=require('./refine');
 const {V,T,anchor,localPoint,caps,near,pen,pick,best,LEN,selfK}=rig;
 const {crossings}=require('./sweep');
@@ -40,7 +41,8 @@ function sample(a,b,t){
   return body;
 }
 
-function audit(id,m,subdivisions=4){
+function audit(id,m,subdivisions=4,anatomy=false){
+  let lastPair;
   const F=decode(m), source=require('./moves/'+id), peaks={};
   rig.setLoose(source.rig?.loose);
   if(source.steps.filter(s=>!s.pose.startsWith('~')).length!==m.i.length) throw Error(id+' step count');
@@ -90,6 +92,10 @@ function audit(id,m,subdivisions=4){
     frame=n/subdivisions;
     const k=Math.floor(frame),next=Math.min(k+1,F.length-1);
     const pair=F[k].map((a,j)=>sample(a,F[next][j],frame-k));
+    if(anatomy){
+      mobility.inspect(rig,pair,lastPair,record);
+      if(n%subdivisions===0)lastPair=pair;
+    }
     if(n%subdivisions===0){
       const current=pair.map(caps);
       if(previous) for(const event of crossings(rig,previous,current,.35)){
@@ -182,7 +188,7 @@ if(require.main===module){
   const w={};
   new Function('window',fs.readFileSync(__dirname+'/../poses.js','utf8'))(w);
   const ids=process.argv.slice(2).filter(s=>!s.startsWith('--'));
-  const results=(ids.length?ids:Object.keys(w.POSES)).map(id=>audit(id,w.POSES[id],10));
+  const results=(ids.length?ids:Object.keys(w.POSES)).map(id=>audit(id,w.POSES[id],10,process.argv.includes('--anatomy')));
   if(process.argv.includes('--strict')){
     const failures=results.flatMap(violations);
     if(failures.length){console.error(failures.join('\n'));process.exitCode=1}

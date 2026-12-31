@@ -33,6 +33,12 @@ async function settlePair(r,pair,gravity=9.81){
         if(hinge){
           const joint=world.createImpulseJoint(R.JointData.revolute(a,zero,hinge.axis),parent,child,true);
           joint.setLimits(hinge.min,hinge.max);
+          // A damped spring tracks the authored bend under contact. Near
+          // either stop the passive restoring torque increases smoothly.
+          const margin=Math.max(0,Math.min(-hinge.min,hinge.max));
+          const tension=1-r.T.MathUtils.smoothstep(margin,0,.42);
+          const stiffness=45+165*tension;
+          joint.configureMotorPosition(0,stiffness,1.4*Math.sqrt(stiffness));
         }else world.createImpulseJoint(R.JointData.spherical(a,zero),parent,child,true);
         return child;
       }

@@ -218,3 +218,66 @@ test('side control: chest flat across theirs, shoulder on the jaw',()=>{
     }
   }
 });
+
+const mobility=require('./mobility');
+test('passive resistance ramps smoothly and mobility rejects invalid gains',()=>{
+  assert.equal(mobility.spring(70,80),0);
+  assert.equal(mobility.spring(90,80),10);
+  assert.ok(mobility.spring(79,80)<mobility.spring(80,80));
+  const p=decode(b4)[0][0],b=sample(p,p,0);
+  assert.throws(()=>mobility.relax(rig,b,2,1.1),/strength/);
+  const old=b.J[2].clone();
+  mobility.relax(rig,b,2,0);
+  assert.ok(old.equals(b.J[2]));
+});
+
+test('knee rotation allowance changes with flexion, mirrored on both sides',()=>{
+  const p=decode(b4)[0][0],b=sample(p,p,0);
+  b.q.identity();
+  for(const i of [2,3]){
+    b.J[i].copy(rig.anchor(b,i)).add(rig.V(0,-44,0));
+    function envelope(angle){
+      b.E[i].copy(b.J[i]).add(rig.V(0,-44*Math.cos(angle),44*Math.sin(angle)));
+      return mobility.measure(rig,b,i);
+    }
+    assert.ok(envelope(.5).limit<envelope(1.6).limit);
+    assert.equal(envelope(0).strain,0);
+  }
+});
+
+test('compensation reduces strain without dragging wrists, ankles or the chest',()=>{
+  for(const id of ['b1','b15','b17','b24']){
+    let before=0,after=0;
+    for(const pair of decode(w.POSES[id]))for(const p of pair){
+      const b=sample(p,p,0),head=rig.loc(b,0,73,0);
+      const score=()=>b.J.reduce((n,_,i)=>n+mobility.measure(rig,b,i).cost,0);
+      before+=score();
+      for(const i of [2,3,0,1])mobility.relax(rig,b,i,.65);
+      after+=score();
+      assert.ok(head.distanceTo(rig.loc(b,0,73,0))<1e-6);
+      b.E.forEach((e,i)=>assert.ok(e.equals(p.points[5+i])));
+    }
+    assert.ok(after<before,id+' did not improve');
+  }
+});
+
+test('pinned pelvis stays fixed and a free pelvis can compensate',()=>{
+  let moved=false;
+  for(const pair of decode(w.POSES.b1)){
+    const p=pair[1],b=sample(p,p,0),root=b.h.clone();
+    b.pin=1;
+    for(const i of [2,3])mobility.compensate(rig,b,i,.65);
+    assert.ok(b.h.equals(root)&&b.q.equals(p.q));
+    b.pin=0;
+    for(const i of [2,3])mobility.compensate(rig,b,i,.65);
+    if(b.h.distanceTo(root)>1e-5){moved=true;break}
+  }
+  assert.ok(moved);
+});
+test('anatomy diagnostics identify rotation between stops and missing support',()=>{
+  const peaks=audit('b17',w.POSES.b17,2,true).peaks;
+  assert.ok(peaks.hipRoll.value>0 && peaks.planeChange.value>0);
+  const air=decode(b4)[0].map(p=>sample(p,p,0));
+  for(const b of air)for(const v of [b.h,...b.J,...b.E])v.y+=300;
+  assert.equal(mobility.balance(rig,air),null);
+});
