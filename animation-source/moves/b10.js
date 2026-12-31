@@ -1,6 +1,7 @@
 // Triangle
 module.exports={
  rig:{
+   physics:.65,
    finish:lockTriangle,
    checkHold:insideFold,
    arcs:[[0,'Lh',4.2,.35,0,27,0],[0,'Ln',4.2,.5,8,12,8]],
