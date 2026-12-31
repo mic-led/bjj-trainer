@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BJJ recall trainer</title>
-<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a ladder of positions from worst to best with step-by-step moves, a move tree that maps how positions connect and what to do when moves are countered, and a class log. Nineteen moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
+<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a ladder of positions from worst to best with step-by-step moves, a move tree played out step by step in 3D, where each choice of what the partner does leads to the next move or position, with a map and a searchable list, and a class log. Nineteen moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#14161a,#f2f3f5);--soft:light-dark(#5a606b,#a9afba);--line:light-dark(#d9dce2,#30343c);--mat:light-dark(#1d5bd1,#173f8f);--tint:light-dark(#e8effc,#182339);--link:light-dark(#1a50b8,#8db4ff);--red:light-dark(#c8182a,#ff6b78)}
@@ -72,24 +72,23 @@ summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid v
 .row{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}.row p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <style>
-#map{position:relative;height:570px;margin:16px 0 8px}#map svg{position:absolute;inset:0;width:100%;height:100%}#map path{fill:none;stroke:var(--line);stroke-width:1.5;vector-effect:non-scaling-stroke}#map path.hot{stroke:var(--link);stroke-width:3}
-#map button{position:absolute;transform:translate(-50%,-50%);width:31%;min-height:44px;padding:4px;font-size:14px;line-height:1.15;border:2px solid var(--line)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:16px}.seg button{padding:8px 4px}
+#trail{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px}#trail button{flex:none;min-height:44px;padding:6px 12px;font-size:14px}#trail button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#flow .stage{margin:12px 0 8px}#flow h2{margin-top:4px}#flow h3{margin:24px 0 10px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:13px 14px;margin:0 0 8px;font-weight:400;line-height:1.3}.pick:active{background:var(--tint)}
+.pick .if{grid-column:1;font-size:15px;color:var(--soft)}.pick b{grid-column:1;font-size:18px;font-weight:800;line-height:1.2}.pick .to{grid-column:1;justify-self:start}.pick .go3{grid-column:2;grid-row:1/4;font-size:13px;font-weight:600;color:var(--link)}
+.pick.win{border:2px solid var(--mat)}.ready .pick{animation:up .35s ease-out}.pick>summary{cursor:pointer}details.pick{display:block;border:1px solid var(--line);border-radius:8px}@keyframes up{from{transform:translateY(8px);opacity:.3}}
+.to{display:inline-block;margin-top:5px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:5px;background:var(--tint)}.to.tap{background:var(--red);color:var(--bg)}
+#map{position:relative;height:570px;margin:8px 0}#map svg{position:absolute;inset:0;width:100%;height:100%}#map path{fill:none;stroke:var(--line);stroke-width:1.5;vector-effect:non-scaling-stroke}#map path.hot{stroke:var(--link);stroke-width:3}
+#map button{position:absolute;transform:translate(-50%,-50%);width:31%;min-height:46px;padding:4px;font-size:14px;line-height:1.15;border:2px solid var(--line)}
 #map button.hot{border-color:var(--link)}#map button.here{background:var(--mat);border-color:var(--mat);color:#fff}
-.side{position:absolute;right:0;font-size:13px;color:var(--soft)}
-.br{position:relative;margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.br>summary{list-style:none;cursor:pointer;padding:11px 34px 11px 12px;position:relative}.br>summary::after{content:"+";position:absolute;right:12px;top:8px;font-size:22px;font-weight:600;color:var(--soft)}.br[open]>summary::after{content:"\2212"}
-.br .if,.re .if{display:block;font-size:14px;color:var(--soft)}.br b,.re b{display:block;font-weight:800;font-size:17px;line-height:1.25}
-.to{display:inline-block;margin-top:5px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:5px;background:var(--tint)}.to.tap{background:var(--red);color:var(--bg)}.to.done{background:none;border:1px solid var(--line)}
-.kids{border-left:3px solid var(--mat);margin:0 0 10px 12px;padding-left:12px}.kids>.br::before,.re::before{content:"";position:absolute;left:-12px;top:22px;width:10px;border-top:3px solid var(--mat)}
-.re{position:relative;padding:8px 0}.kids>p{margin:0;padding-top:4px;font-size:14px;font-weight:600}
-.grow{margin:6px 0 10px;min-height:44px;text-align:left;color:var(--link)}.steps{margin:4px 12px 10px}.steps>summary{cursor:pointer;color:var(--link);font-weight:600;padding:8px 0}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}#tree h3{margin:26px 0 4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
 </style>
-<section id="tree" class="band" hidden><div class="in"><h2>Move tree</h2><p>Tap a position to see every place it can lead. The best spots are at the top.</p>
-<label for="find">Find a move or a problem</label><input id="find" type="search" placeholder="Try kimura, or they stand up">
-<div class="two"><button data-all="0">One position</button><button data-all="1">Whole tree</button></div>
-<div id="map"></div>
-<div id="branches"></div>
+<section id="tree" class="band" hidden><div class="in">
+<div class="seg"><button data-tv="flow">Play it out</button><button data-tv="map">Map</button><button data-tv="all">All moves</button></div>
+<div id="flow"></div>
+<div id="mapv" hidden><h2>Where everything leads</h2><p>Tap a position to play from there. The best spots are at the top.</p><div id="map"></div></div>
+<div id="allv" hidden><label for="find" style="margin-top:0">Find a move or a problem</label><input id="find" type="search" placeholder="Try kimura, or they stand up"><div id="branches"></div></div>
 <p class="soft">Common white belt options, not every answer in the sport. Your coach may prefer different ones.</p>
 </div></section>
 
@@ -156,6 +155,7 @@ const C=[
 
 // 3D moves live in poses.js: solved frames where the bodies rest against each other, and the contacts to light up.
 const A=window.POSES||{};
+const SVIEW={b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3]};
 // starting camera (turn, height) for moves that are blocked from the usual side
 const VIEW={b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -211,16 +211,17 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const GLOW=new T.Color(0xffc400);let lit=0,litOn=false;
   const parts=c=>[[you,c.a],[c.o?you:them,c.b]].flatMap(([b,n])=>b.part[n]||[]);
   const dim=()=>{for(const b of [you,them])for(const m of b.all){m.emissive.set(0);m.emissiveIntensity=0;if(m.userData.c)m.color.copy(m.userData.c)}halos.forEach(h=>h.visible=false);dirty=true};
+  document.addEventListener('played',e=>{const t=e.target.parentElement.querySelector('#then');if(t)t.classList.add('ready')});
   const flash=()=>{dim();lit=performance.now();litOn=true};
   const glow=now=>{if(!litOn)return;const t=(now-lit)/1000,END=1.9;if(t>END||path.length){litOn=false;dim();return}
     const k=calm.matches?1:Math.min(1,t/.18)*Math.min(1,(END-t)/.5)*(.82+.18*Math.cos(t*9));
     cons[cur].forEach((c,i)=>{for(const m of parts(c)){m.color.copy(m.userData.c||(m.userData.c=m.color.clone())).lerp(GLOW,.75*k);m.emissive.copy(GLOW);m.emissiveIntensity=.28*k}const h=halos[i];if(h){h.visible=true;h.position.set(...c.p);h.scale.setScalar(dist*.07*(.85+.15*k));h.material.opacity=k}});dirty=true};
   const wrap=document.createElement('div');wrap.className='gl';const cv=ren.domElement;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D animation of the steps below. Arrow keys turn it.');cv.tabIndex=0;
   const tags=['You','Partner'].map(t=>{const e=document.createElement('span');e.textContent=t;wrap.append(e);return e});wrap.prepend(cv);
-  let az=.5,el=.36,box=null,S=[],li=[],cur=0,path=[],cons=[],mv=null,shownPose=null,t0=0,run=true,dirty=true,cx=200,cy=42,dist=430,goal=null;
-  const put=f=>{shownPose=f;place(you,f[0]);place(them,f[1]);dirty=true};
+  let az=.5,el=.36,box=null,S=[],li=[],cur=0,path=[],cons=[],mv=null,swap=false,once=false,shownPose=null,t0=0,run=true,dirty=true,cx=200,cy=42,dist=430,goal=null;
+  const put=f=>{shownPose=f;place(you,f[swap?1:0]);place(them,f[swap?0:1]);dirty=true};
   const btn=()=>box.querySelector('[data-p="0"]');
-  const mark=()=>{[...li].forEach((e,j)=>e.classList.toggle('on',j===cur));btn().textContent=run?'Pause':'Play'};
+  const mark=()=>{[...li].forEach((e,j)=>e.classList.toggle('on',j===cur));const p=btn();if(p)p.textContent=run?'Pause':'Play'};
   const stepTo=n=>{const m=S.length,cut=n>=m||n<0||calm.matches;n=(n+m)%m;t0=performance.now();litOn=false;dim();
     if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();if(cut)flash()};
   const render=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;const z=ren.getSize(new T.Vector2());if(z.x!==w||z.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
@@ -229,7 +230,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     q.forEach((p,i)=>{let x=p.x+(near?(i===l?-34:34):0),y=p.y-(near?26:30);tags[i].style.transform=`translate(${Math.max(26,Math.min(w-30,x))}px,${Math.max(4,y)}px) translate(-50%,-50%)`})};
   const tick=now=>{requestAnimationFrame(tick);if(!box||!box.isConnected||!box.offsetParent){t0=now;return}
     if(path.length>1){const n=path.length-1,u=Math.min(1,(now-t0)/Math.max(900,Math.min(1900,n*42))),x=u*u*(3-2*u)*n,k=Math.min(n-1,Math.floor(x));put(path[k].map((p,i)=>mix(p,path[k+1][i],x-k)));if(u>=1){put(path[n]);path=[];t0=now;flash()}}
-    else if(run&&now-t0>(cur===S.length-1?3000:2200))stepTo(cur+1);
+    else if(run&&now-t0>(cur===S.length-1?(once?1200:3000):2200)){if(once&&cur===S.length-1){run=false;mark();box.dispatchEvent(new CustomEvent('played',{bubbles:true}))}else stepTo(cur+1)}
     glow(now);
     if(goal){az+=(goal[0]-az)*.18;el+=(goal[1]-el)*.18;dirty=true;if(Math.abs(goal[0]-az)+Math.abs(goal[1]-el)<.004)goal=null}
     if(dirty||ren.getSize(new T.Vector2()).x!==wrap.clientWidth){dirty=false;render()}};
@@ -239,10 +240,10 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(!k)return;e.preventDefault();az+=k[0];el=Math.max(.05,Math.min(1.5,el+k[1]));dirty=true});
   requestAnimationFrame(tick);
   return W={open(b){if(box===b)return;box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
-      box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol').children;
-      mv=load(b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);
-      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,85,0).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches;[az,el]=VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
-    play(d){if(d){run=false;stepTo(cur+d)}else{run=!run;t0=performance.now()-(run?1100:0);mark()}},
+      box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol')?.children||[];
+      const still=b.dataset.still?.split(':');swap=still?.[2]==='1';once='once' in b.dataset;mv=load(still?still[0]:b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);if(still){S=[S[+still[1]]||S[S.length-1]];cons=[[]]}
+      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,85,0).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
+    play(d){if(d){run=false;stepTo(cur+d)}else{run=!run;if(run&&once&&cur===S.length-1)stepTo(0);t0=performance.now()-(run?1100:0);mark()}},
     cam(v){const a=v==='top'?[0,1.5]:[0,.12];az=Math.atan2(Math.sin(az),Math.cos(az));goal=a;if(calm.matches){[az,el]=a;goal=null;dirty=true}},
     fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]').setAttribute('aria-pressed',on);dirty=true}}};
 const openAnim=b=>{const w=world();if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
@@ -280,7 +281,7 @@ const card=()=>{
   if(!c){$('card').innerHTML=`<h2>Done for today</h2><p>Short sessions spaced over days stick better than one long one. Come back tomorrow, or keep going.</p><button class="go" data-a="ahead">Keep drilling</button>`;return}
   const old=S.cards[c.id]?.b,nx=old==null?3:GAP[Math.min(old+1,5)];
   $('card').innerHTML=`<div class="soft">${E(pos(c.p)[1])} · ${old==null?'New':'Review'}</div><p class="q">${E(c.q)}</p>`+(shown?
-  `${anim(c.id)}<ol>${c.s.map(s=>`<li>${E(s)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}<div class="rate"><button data-r="0">Missed<small>today</small></button><button data-r="1">Shaky<small>tomorrow</small></button><button class="go" data-r="2">Got it<small>${early(c)?'no change':nx+(nx===1?' day':' days')}</small></button></div>`
+  `${anim(c.id)}<ol>${c.s.map(s=>`<li>${E(s)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}<div class="rate"><button data-r="0">Missed<small>today</small></button><button data-r="1">Shaky<small>tomorrow</small></button><button class="go" data-r="2">Got it<small>${early(c)?'no change':nx+(nx===1?' day':' days')}</small></button></div>${whereIs(c.id)?`<button data-leads="${c.id}" style="width:100%;margin-top:8px">See what comes next</button>`:''}`
   :`<p class="soft">Say the steps out loud or walk through them before you look.</p><button class="go" data-a="show">Show steps</button>`);mountAll()};
 const early=c=>{const s=S.cards[c.id];return s?.b!=null&&s.d>day()};
 const rate=r=>{
@@ -494,25 +495,40 @@ They get one hook in > Hand fight and clear it before the second > turt-bot
 - The second hook goes in > Switch to the back escape > back-bot
 `;
 const G={};{let p,m;for(const l of TREE.trim().split('\n')){if(l[0]==='@'){G[p=l.slice(1)]=[];continue}const c=l[0]==='-',a=(c?l.slice(2):l).split(' > ');if(c)m.re.push(a);else G[p].push(m={w:a[0],m:a[1],to:a[2],c:a[3],re:[]})}}
-let troot='guard-bot',tall=false;
-const tn=k=>k==='tap'?'Submission':TN[k][0],chip=k=>`<span class="to${k==='tap'?' tap':''}">${k==='tap'?'Submission':'\u2192 '+tn(k)}</span>`;
-const growB=(k,from)=>k==='tap'?'':k===from?'':`<button class="grow" data-grow="${k}">Branch out from ${tn(k).toLowerCase()} +</button>`;
-const branch=(b,k,open)=>{const c=b.c&&C.find(x=>x.id===b.c);return `<details class="br"${open?' open':''}><summary><span class="if">${b.w}</span><b>${b.m}</b>${chip(b.to)}${c&&solid(c)?' <span class="to done">Locked in</span>':''}</summary>`+
-  (c?`<details class="steps"><summary>Steps${A[c.id]?' and 3D animation':''}</summary>${anim(c.id)}<ol>${c.s.map(s=>`<li>${E(s)}</li>`).join('')}</ol></details>`:'')+
-  `<div class="kids">${b.re.length?'<p>If they counter</p>'+b.re.map(r=>`<div class="re"><span class="if">${r[0]}</span><b>${r[1]}</b>${chip(r[2])}${open?'':growB(r[2],k)}</div>`).join(''):''}${open||b.to==='tap'||b.to===k?(b.re.length||open?'':`<p>${b.to==='tap'?'Finish slowly and give them time to tap.':'You reset here and look for the next opening.'}</p>`):`<p>If it works</p>${growB(b.to,k)}`}</div></details>`};
-const own=k=>live('moves').filter(m=>m.p===k).map(m=>`<details class="br"><summary><span class="if">Your card</span><b>${E(m.q)}</b></summary><div class="kids"><ol>${(m.s||[]).map(s=>`<li>${E(s)}</li>`).join('')}</ol></div></details>`).join('');
-const tipOf=k=>TIP[k]||pos(k)[3];
-const map=()=>{const out=k=>new Set(G[k].flatMap(b=>[b.to,...b.re.map(r=>r[2])]).filter(x=>x!=='tap'&&x!==k)),hot=out(troot);
+// 3D still for each position: move, step, and 1 if you and your partner trade places
+const POSE={'back-top':'b22:0:0','mount-top':'b19:0:0',kob:'kob:2:0','side-top':'b16:2:0','turt-top':'b24:4:0','half-top':'b15:0:0',head:'b24:3:0','open-top':'b14:0:0','guard-top':'b12:0:0',stand:'b23:0:0','guard-bot':'b11:0:0','open-bot':'b14:0:1','half-bot':'b15:0:1','turt-bot':'b24:4:1','side-bot':'b16:0:1','mount-bot':'b2:0:0','back-bot':'b1:0:0'};
+// counters that already have their own card
+const ALSO={'Switch to the armbar':'b11','Switch to the triangle':'b10','Go straight to the elbow-knee escape':'b3','Switch to the back escape':'b1','Sit up into the hip bump':'b9','Flatten them and pass half guard':'b15','Drop back to chest pressure':'b16','Go straight back the other way':'b14'};
+let tv='flow',trail=[{k:'guard-bot'}];
+const tn=k=>k==='tap'?'Submission':TN[k][0],low=k=>tn(k).toLowerCase(),chip=k=>`<span class="to${k==='tap'?' tap':''}">${k==='tap'?'Submission':'\u2192 '+tn(k)}</span>`,tipOf=k=>TIP[k]||pos(k)[3];
+const cardOf=id=>id&&C.find(c=>c.id===id);
+// a stop on the trail: {k} position, {k,b} a move from it, {k,b,r} a counter that has its own card, end:1 a submission
+const moveAt=t=>{const b=G[t.k][t.b];if(t.r==null)return {name:b.m,to:b.to,c:cardOf(b.c),re:b.re};const x=b.re[t.r];return {name:x[1],to:x[2],c:cardOf(ALSO[x[1]]),re:[]}};
+const pickBtn=(w,m,to,at,c,cls='')=>`<button class="pick ${cls}" ${at}><span class="if">${w}</span><b>${m}</b>${to?chip(to):''}${c&&A[c.id]?'<span class="go3">Watch</span>':''}</button>`;
+const stillBox=(id)=>`<div class="anim" data-still="${id}"><div class="stage"></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div></div>`;
+const flow=()=>{const t=trail[trail.length-1],m=t.b!=null?moveAt(t):null;let h='';
+  h+=`<div id="trail" role="navigation" aria-label="Your path">${trail.map((x,i)=>`<button data-crumb="${i}"${i===trail.length-1?' aria-current="step"':''}>${x.end?'Submission':x.b!=null?moveAt(x).name:tn(x.k)}</button>`).join('')}</div>`;
+  if(t.end){h+=`<h2>${m.name}</h2><p><span class="to tap">Submission</span></p><p>You got there in ${trail.filter(x=>x.b!=null).length===1?'1 move':trail.filter(x=>x.b!=null).length+' moves'}. Finish slowly and give them time to tap.</p>${m.c&&A[m.c.id]?stillBox(m.c.id+':9:0'):stillBox(POSE[t.k])}<div class="two"><button data-crumb="${trail.length-2}">Go back</button><button class="go" data-crumb="0">Start over</button></div>`}
+  else if(m){const an=m.c&&A[m.c.id];
+    h+=`<h2>${m.name}</h2>`+(an?anim(m.c.id).replace('class="anim"','class="anim" data-once'):`<p>${m.to==='tap'?'No 3D for this one yet. This is where it starts.':m.to===t.k?'No 3D for this one yet. You stay here.':'No 3D for this one yet. This is where you land.'}</p>${stillBox(POSE[m.to==='tap'?t.k:m.to])}`)+
+    (m.c?`<ol>${m.c.s.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`:'')+
+    `<div id="then"><h3>What happens next?</h3>${pickBtn('It works',m.to==='tap'?'They tap':m.to===t.k?'Stay in '+low(m.to):'You land in '+low(m.to),'',`data-win`,null,'win')}${m.re.map((x,i)=>pickBtn(x[0],x[1],x[2],`data-re="${i}"`,cardOf(ALSO[x[1]]))).join('')}</div>`}
+  else{h+=`<h2>${tn(t.k)}</h2>${t.via?`<p class="soft">You got here with: ${t.via}</p>`:''}<p>${tipOf(t.k)}</p>${stillBox(POSE[t.k])}<h3>What do they do?</h3>${G[t.k].map((b,i)=>pickBtn(b.w,b.m,b.to,`data-mv="${i}"`,cardOf(b.c))).join('')}`+
+    live('moves').filter(x=>x.p===t.k).map(x=>`<details class="pick"><summary><b>${E(x.q)}</b> <span class="soft">Your card</span></summary><ol>${(x.s||[]).map(y=>`<li>${E(y)}</li>`).join('')}</ol></details>`).join('')+
+    (P.some(x=>x[0]===t.k)?`<button data-f="${t.k}">Drill this position</button>`:'')}
+  $('flow').innerHTML=h;const box=$('flow').querySelector('.anim');if(box&&tv==='flow'&&view==='tree')openAnim(box);const l=$('trail');l.scrollLeft=l.scrollWidth};
+const step=(x)=>{trail.push(x);if(trail.length>40)trail=trail.slice(-40);flow();toTop()};
+const toTop=()=>{const y=$('tree').getBoundingClientRect().top+scrollY-50;if(scrollY>y)scrollTo(0,y)};
+const map=()=>{const troot=trail[trail.length-1].k,out=k=>new Set(G[k].flatMap(b=>[b.to,...b.re.map(x=>x[2])]).filter(x=>x!=='tap'&&x!==k)),hot=out(troot);
   const line=(a,b,c)=>{const [,x,y]=TN[a],[,X,Y]=TN[b],q=y===Y?26:0,w=x===X&&Math.abs(Y-y)>70?18:0;return `<path class="${c}" d="M${x} ${y}Q${(x+X)/2+w} ${(y+Y)/2+q} ${X} ${Y}"/>`};
   const seen=new Set();let g='';for(const a in G)for(const b of out(a)){const id=[a,b].sort().join();if(!seen.has(id)){seen.add(id);g+=line(a,b,'')}}
-  $('map').innerHTML=`<svg viewBox="0 0 100 570" preserveAspectRatio="none" aria-hidden="true">${g}${[...hot].map(b=>line(troot,b,'hot')).join('')}</svg>`+Object.entries(TN).map(([k,[n,x,y]])=>`<button data-root="${k}" class="${k===troot?'here':hot.has(k)?'hot':''}" aria-pressed="${k===troot}" style="left:${x}%;top:${y}px">${n}</button>`).join('')+`<span class="soft" style="position:absolute;left:0;right:0;bottom:0;text-align:center">Blue lines show where you can go from ${tn(troot).toLowerCase()}</span>`};
-const list=()=>{const q=$('find').value.trim().toLowerCase(),head=(k,n)=>`<h3>${tn(k)}</h3><p>${tipOf(k)}</p>`;let h='';
-  if(q){for(const k in G){const m=G[k].filter(b=>[b.w,b.m,b.to==='tap'?'submission':'',...b.re.flat()].join(' ').toLowerCase().includes(q));if(m.length)h+=`<h3>From ${tn(k).toLowerCase()}</h3>`+m.map(b=>branch(b,k,false)).join('')}
-    h=h||'<p>No match. Try a shorter word, like \u201cback\u201d or \u201cchoke\u201d.</p>'}
-  else if(tall)for(const k in TN)h+=head(k)+G[k].map(b=>branch(b,k,true)).join('')+own(k);
-  else h=head(troot)+G[troot].map(b=>branch(b,troot,false)).join('')+own(troot);
-  $('branches').innerHTML=h;document.querySelectorAll('[data-all]').forEach(b=>b.setAttribute('aria-pressed',!q&&(b.dataset.all==='1')===tall))};
-const tree=()=>{map();list()};
+  $('map').innerHTML=`<svg viewBox="0 0 100 570" preserveAspectRatio="none" aria-hidden="true">${g}${[...hot].map(b=>line(troot,b,'hot')).join('')}</svg>`+Object.entries(TN).map(([k,[n,x,y]])=>`<button data-root="${k}" class="${k===troot?'here':hot.has(k)?'hot':''}" style="left:${x}%;top:${y}px">${n}</button>`).join('')+`<span class="soft" style="position:absolute;left:0;right:0;bottom:0;text-align:center">Blue lines show where you can go from ${low(troot)}</span>`};
+const list=()=>{const q=$('find').value.trim().toLowerCase();let h='';
+  for(const k in TN){const m=G[k].map((b,i)=>[b,i]).filter(([b])=>!q||[b.w,b.m,b.to==='tap'?'submission':'',...b.re.map(x=>x[0]+' '+x[1])].join(' ').toLowerCase().includes(q));
+    if(m.length)h+=`<h3 style="margin:26px 0 10px">${q?'From '+low(k):tn(k)}</h3>`+m.map(([b,i])=>pickBtn(b.w,b.m,b.to,`data-jump="${k}:${i}"`,cardOf(b.c))).join('')}
+  $('branches').innerHTML=h||'<p>No match. Try a shorter word, like \u201cback\u201d or \u201cchoke\u201d.</p>'};
+const tree=()=>{$('flow').hidden=tv!=='flow';$('mapv').hidden=tv!=='map';$('allv').hidden=tv!=='all';document.querySelectorAll('[data-tv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tv===tv));if(tv==='flow')flow();else if(tv==='map')map();else list()};
+const whereIs=id=>{for(const k in G){const i=G[k].findIndex(b=>b.c===id);if(i>=0)return [k,i]}};
 
 const show=v=>{view=['drill','positions','tree','class'].includes(v)?v:'drill';for(const s of ['drill','positions','tree','class'])$(s).hidden=s!==view;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -522,9 +538,15 @@ const go=v=>{if(location.hash!=='#'+v)location.hash=v;show(v);const y=document.q
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.v)go(d.v);const an=b.closest('.anim');if(an){const w=openAnim(an);if(w){if(d.p!=null)w.play(+d.p);if(d.cam)w.cam(d.cam);if('fade' in d)w.fade(b.getAttribute('aria-pressed')!=='true')}}
   if(d.r!=null)rate(+d.r);
-  if(d.root){troot=d.root;tall=false;$('find').value='';tree();$('map').querySelector('.here').focus({preventScroll:true})}
-  if(d.all){tall=d.all==='1';$('find').value='';list()}
-  if(d.grow){const k=d.grow,w=document.createElement('div');w.className='kids';w.innerHTML=`<p>${tn(k)}</p>`+G[k].map(x=>branch(x,k,false)).join('');b.replaceWith(w)}
+  if(d.tv){tv=d.tv;tree()}
+  if(d.root){tv='flow';trail=[{k:d.root}];tree();toTop()}
+  if(d.jump){const [k,i]=d.jump.split(':');tv='flow';trail=[{k},{k,b:+i}];tree();toTop()}
+  if(d.leads){const w=whereIs(d.leads);if(w){tv='flow';trail=[{k:w[0]},{k:w[0],b:w[1]}];go('tree');toTop()}}
+  if(d.crumb!=null){trail=trail.slice(0,+d.crumb+1);flow();toTop()}
+  {const t=trail[trail.length-1];
+  if(d.mv!=null)step({k:t.k,b:+d.mv});
+  if('win' in d){const m=moveAt(t);step(m.to==='tap'?{...t,end:1}:{k:m.to,via:m.name})}
+  if(d.re!=null){const x=G[t.k][t.b].re[+d.re],c=ALSO[x[1]];step(c&&A[c]?{k:t.k,b:t.b,r:+d.re}:x[2]==='tap'?{k:t.k,b:t.b,r:+d.re,end:1}:{k:x[2],via:x[1]})}}
   if(d.a==='show'){shown=true;card()}
   if(d.a==='ahead'){ahead=true;next()}
   if(d.a==='undo'&&last){const l=last;last=null;put('cards',l.id,l.was||{b:null,d:null});cur=l.id;shown=true;$('undo').hidden=true;head();card()}
@@ -543,8 +565,8 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==view)sh
 $('focus').innerHTML=opts('<option value="">What\u2019s due, all positions</option>');$('stuck').innerHTML=opts('<option value="">Nowhere in particular</option>');$('mpos').innerHTML=opts('');
 const F=['focus','note','stuck','mpos','mq','msteps'];let held={};
 const open=()=>{if(ready)return;ready=true;head();if(held.cur&&deck().some(c=>c.id===held.cur)){cur=held.cur;shown=!!held.shown;ahead=!!held.ahead;card()}else next();show(view)};
-const snap=()=>({cur,shown,ahead,troot,tall,f:F.map(i=>$(i).value)});
-const start=d=>{held=d||{};if(TN[held.troot])troot=held.troot;tall=!!held.tall;held.f?.forEach((v,i)=>{$(F[i]).value=v});show(location.hash.slice(1));sync()};
+const snap=()=>({cur,shown,ahead,tv,trail,f:F.map(i=>$(i).value)});
+const start=d=>{held=d||{};if(['flow','map','all'].includes(held.tv))tv=held.tv;if(Array.isArray(held.trail)&&held.trail.length&&held.trail.every(t=>G[t.k]&&(t.b==null||G[t.k][t.b]&&(t.r==null||G[t.k][t.b].re[t.r]))))trail=held.trail;held.f?.forEach((v,i)=>{$(F[i]).value=v});show(location.hash.slice(1));sync()};
 const sync=async()=>{
   const timer=setTimeout(()=>{open();say('Saved progress has not loaded yet. Ratings are kept on this device.')},10000);
   try{
