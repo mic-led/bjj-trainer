@@ -158,7 +158,29 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const lay=(o,a,b)=>{const d=b.clone().sub(a),n=d.length()||1;o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,n,1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(n))};
   // Orient the palm from the elbow plane and flex the fingers around nearby
   // limbs. Compute from this frame alone so seeking and reverse play agree.
-  function hand(L,a,k,e,w,other){
+  // A person's own two hands locked together, as in a gable grip: how far in it is, 0 to 1, and where
+  // this hand goes so the palms meet and the fingers wrap. A hand on the other wrist is not a clasp.
+  const PALM=3.6;
+  function clasp(e,w,mate){
+    const v=mate.e.clone().sub(mate.k).normalize();
+    const mine=e.clone().addScaledVector(w,PALM),theirs=mate.e.clone().addScaledVector(v,PALM);
+    const d=theirs.clone().sub(mine),n=d.length();
+    if(n>15||n<1e-3) return null;
+    // How far along each forearm the other palm sits. Under 1 it is holding the forearm, not the hand.
+    const past=Math.min(mine.clone().sub(mate.k).dot(v),theirs.clone().sub(e).dot(w)+31)/31;
+    const on=(1-T.MathUtils.smoothstep(n,11.5,15))*T.MathUtils.smoothstep(past,.93,1);
+    if(!on) return null;
+    d.divideScalar(n);
+    const flat=x=>x.clone().addScaledVector(d,-x.dot(d)),axis=flat(w),far=flat(v);
+    if(axis.lengthSq()<.02||far.lengthSq()<.02) return null;
+    axis.normalize();far.normalize();
+    // Bring the two sets of fingers to a little more than a right angle, sharing the turn.
+    const angle=Math.atan2(d.dot(axis.clone().cross(far)),axis.dot(far)),want=(angle<0?-1:1)*1.75;
+    axis.applyAxisAngle(d,T.MathUtils.clamp((angle-want)/2,-.9,.9));
+    const at=mine.lerp(theirs,.5).addScaledVector(d,-2.2).addScaledVector(axis,-PALM);
+    return {on,at,q:new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(axis.clone().cross(d),axis,d))};
+  }
+  function hand(L,a,k,e,w,other,lock){
     const end=e.clone().addScaledVector(w,3);
     const v=other.v;
     let gap=Infinity,contact;
@@ -204,14 +226,20 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     const normal=across.clone().cross(axis);
     L.e.position.copy(e);
     L.e.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(across,axis,normal));
+    const on=lock?lock.on:0;
+    if(on)L.e.quaternion.slerp(lock.q,on);
     L.fingers.forEach(({root,tip,len})=>{
-      root.rotation.x=.18*(1-post)+curl*.91;
-      const angle=.25*(1-post)+curl*1.07;
+      root.rotation.x=(.18*(1-post)+curl*.91)*(1-on)+1.02*on;
+      const angle=(.25*(1-post)+curl*1.07)*(1-on)+1.2*on;
       tip.rotation.x=angle;
       tip.position.set(0,len+Math.cos(angle)*len*.46,Math.sin(angle)*len*.46);
     });
   }
-  const setLimb=(L,a,k,e,other,pole)=>{const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
+  const setLimb=(L,a,k,e,other,pole,mate)=>{
+    // Locked hands meet in the middle, and each forearm follows its hand.
+    const lock=mate&&!L.leg?clasp(e,e.clone().sub(k).normalize(),mate):null;
+    if(lock)e=e.clone().lerp(lock.at,lock.on);
+    const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
     L.t.position.copy(a);lay(L.u,a,k);lay(L.l,k,e);L.u.position.copy(a);L.l.position.copy(k);L.j.position.copy(k);const w=e.clone().sub(k).normalize();lay(L.c,e.clone().addScaledVector(w,-4),e);
     if(L.leg){const toe=p.clone().addScaledVector(w,-p.dot(w)).normalize();if(L.hook){const d=L.hook.clone();d.addScaledVector(w,-d.dot(w)).normalize();toe.lerp(d,L.hk).normalize()}const low=Math.min(1,Math.max(-1,(4.3-e.y)/11));
       if(toe.y<low) toe.setY(0).setLength(Math.sqrt(1-low*low)).setY(low);
@@ -221,7 +249,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       const height=e.y+toe.y*14;
       L.toes.rotation.x=(1-T.MathUtils.smoothstep(height,1.6,6))*.35*(toe.clone().cross(width).y>0?-1:1);
       L.e.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(width,toe.clone().cross(width),toe));
-    }else hand(L,a,k,e,w,other)};
+    }else hand(L,a,k,e,w,other,lock)};
   function clearMat(q,leg,height){
       // Keep the end of a rotated sole or hand above the mat, including
       // samples between stops. Only adjust its pitch, never its root.
@@ -239,7 +267,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     if(p.spine) bend.copy(p.spine); else bend.identity();
     b.flex(bend);
     const upperRight=V(1,0,0).applyQuaternion(bend).applyQuaternion(q);
-    [1,-1].forEach((k,i)=>{setLimb(b.R[i],p.v[9+i],p.v[1+i],p.v[5+i],other,u=>upperRight.clone().cross(u).negate().addScaledVector(upperRight,k*.55).add(V(0,-.25,0)));
+    [1,-1].forEach((k,i)=>{setLimb(b.R[i],p.v[9+i],p.v[1+i],p.v[5+i],other,u=>upperRight.clone().cross(u).negate().addScaledVector(upperRight,k*.55).add(V(0,-.25,0)),{e:p.v[6-i],k:p.v[2-i]});
       setLimb(b.R[2+i],at(k*8.5,0,0),p.v[3+i],p.v[7+i],other,u=>rt.clone().cross(u).addScaledVector(rt,k*sp))});
     b.R.forEach((L,i)=>{
       const q=L.e.quaternion;

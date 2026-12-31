@@ -173,7 +173,7 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 2 | pH | Turn the head | Where the head looks, the body can turn. Make it look away from you.
 2 ! Hugging the head without shoulder pressure.
 3 | Rf-pLu | Block the far side | Go under the far arm so they can't pull it back in to frame.
-3 | Lh-Rh | Connect if you need to | Clasp your hands to rest and hold tight, then open them when you're ready to attack.
+3 | Lh-Rh | Gable grip behind the shoulder | Lock your hands palm to palm behind the far shoulder, thumbs in with the fingers. Squeeze your elbows in, and open the grip only when you attack.
 3 ! Leaving both of their arms inside against your neck.
 4 | Rs-pW | Knee to the hip | A knee tight to the hip stops the shrimp. Or sprawl your legs back if they bridge.
 4 | Rk-Lk | Live on your toes | Toes in the mat push your chest down into them.

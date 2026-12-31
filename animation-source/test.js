@@ -184,3 +184,18 @@ test('hip bump: your hand stays on the back of their upper arm from the sit-up t
     assert.ok(a.E[0].distanceTo(rig.seat(b,{part:'Ru',u:hit.t},'E'))<13,'hand on the triceps side at frame '+k);
   }
 });
+test('side control: the hands are locked behind the far shoulder',()=>{
+  for(const [id,steps] of [['sccross',[2]],['b16',[2,3]]]){
+    const m=w.POSES[id],F=decode(m);
+    for(const s of steps){
+      const [a,b]=F[m.i[s]].map(p=>sample(p,p,0));
+      const gap=rig.near(rig.pick(a,'Rh')[0],rig.pick(a,'Lh')[0]);
+      assert.ok(gap.v.length()-gap.R<4,id+' step '+(s+1)+': hands apart');
+      // Behind the shoulder in their own frame: past the back of the chest, up near the shoulders.
+      for(const e of [0,1]){
+        const v=a.E[e].clone().sub(b.h).applyQuaternion(b.q.clone().invert());
+        assert.ok(v.y>38&&v.y<62&&v.z>4&&v.x<-10,id+' step '+(s+1)+': hand '+e+' at '+v.toArray().map(Math.round));
+      }
+    }
+  }
+});

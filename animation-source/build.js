@@ -1,4 +1,5 @@
 const T=require('three'),fs=require('fs');
+const OUT=process.env.POSES_OUT||__dirname+'/../poses.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0);
 const A={},K={},AT={},WARM={},PIN={};for(const f of fs.readdirSync(__dirname+'/moves').sort()){const id=f.replace('.js',''),m=require('./moves/'+f);A[id]=m.steps.map(s=>s.depth?[s.pose,s.depth]:[s.pose]);AT[id]=m.steps.map(s=>s.approach??s.grips??'');K[id]=m.glow;WARM[id]=m.warm;PIN[id]=m.pin}
 const D=Math.PI/180;
@@ -74,11 +75,12 @@ const pen=S=>{let w=0,who='';for(const x of caps(S[0]))for(const y of caps(S[1])
 const CAP=1.6,to=(v,t,k)=>{const d=t.clone().sub(v).multiplyScalar(k),n=d.length();v.addScaledVector(d,n>CAP?CAP/n:1)};
 const LI={Rh:['E',0],Lh:['E',1],Re:['J',0],Le:['J',1],Rk:['E',2],Lk:['E',3],Rn:['J',2],Ln:['J',3]};
 const patt=s=>!s?[]:s.trim().split(/\s+(?=(?:P:)?[RL][heknu][>~<=])/).map(t=>{const p=t.startsWith('P:'),m=t.replace('P:','').match(/^(\w\w)([>~<=])(\w+)(?:\(([^)]*)\)|(\.\d+)(b?))$/);if(!m)throw 'att '+t;const me=p?1:0,own=m[2]==='<'||m[2]==='=';return {me,L:LI[m[1]],on:own?me:1-me,part:m[3],loc:m[4]&&V(...m[4].split(',').map(Number)),u:m[5]&&+m[5],back:!!m[6]}});
-// The back of an upper arm or thigh at u: the triceps or hamstring side, away from the way the joint
-// folds. A straight limb has no fold, so there it is the back of the body.
-const behind=(o,c,u)=>{const ax=c.z.clone().sub(c.a).normalize(),f=o.E[c.i].clone().sub(o.J[c.i]).normalize(),flat=v=>v.addScaledVector(ax,-v.dot(ax)),bend=ax.angleTo(f)*180/Math.PI,k=Math.min(1,Math.max(0,(bend-15)/30)),q=o.q.clone();if(c.i<2&&o.spine)q.multiply(o.spine);
-  const back=flat(V(0,0,c.i<2?1:-1).applyQuaternion(q)).normalize(),fold=flat(f);if(fold.lengthSq()>1e-6)fold.normalize();return back.multiplyScalar(1-k).addScaledVector(fold,-k).normalize()};
-const seat=(o,t,k)=>{const c=caps(o).find(c=>c.n===t.part),R=c.r1+(c.r2-c.r1)*t.u+(k==='E'?5.2:5.6);return c.a.clone().lerp(c.z,t.u).addScaledVector(behind(o,c,t.u),R)};
+// The back of an upper arm or thigh at u: the triceps or hamstring. A bent elbow folds away from the
+// triceps and a bent knee folds toward the hamstring. A straight limb has no fold, so carry the back
+// of the body along the swing that raised it: an arm held out in front has its triceps underneath.
+const behind=(o,c)=>{const ax=c.z.clone().sub(c.a).normalize(),f=o.E[c.i].clone().sub(o.J[c.i]).normalize(),flat=v=>v.addScaledVector(ax,-v.dot(ax)),bend=ax.angleTo(f)*180/Math.PI,k=Math.min(1,Math.max(0,(bend-15)/30)),q=o.q.clone();if(c.i<2&&o.spine)q.multiply(o.spine);
+  const swing=new T.Quaternion().setFromUnitVectors(V(0,-1,0),ax.clone().applyQuaternion(q.clone().invert())),back=flat(V(0,0,1).applyQuaternion(swing).applyQuaternion(q)).normalize(),fold=flat(f);if(fold.lengthSq()>1e-6)fold.normalize();return back.multiplyScalar(1-k).addScaledVector(fold,c.i<2?-k:k).normalize()};
+const seat=(o,t,k)=>{const c=caps(o).find(c=>c.n===t.part),R=c.r1+(c.r2-c.r1)*t.u+(k==='E'?5.2:5.6);return c.a.clone().lerp(c.z,t.u).addScaledVector(behind(o,c),R)};
 const attach=(S,list)=>{for(const [t,w] of list){const b=S[t.me],o=S[t.on],[k,i]=t.L,v=b[k][i];if(t.loc){const g=localPoint(o,t.loc.clone()),d=g.sub(v).multiplyScalar(.3*w),n=d.length();if(n>2.2)d.multiplyScalar(2.2/n);v.add(d);if(n>.2){tmove(b,v,d,.03);tmove(o,v,d.clone().negate(),.03)}}
   else{const c=caps(o).find(c=>c.n===t.part),p=c.a.clone().lerp(c.z,t.u),R=c.r1+(c.r2-c.r1)*t.u+(k==='E'?5.2:5.6),d=v.clone().sub(p),n=d.length()||1,g=t.back?seat(o,t,k).sub(v).multiplyScalar(.3*w):d.multiplyScalar((R-n)/n*.3*w),m=g.length();if(m>2.2)g.multiplyScalar(2.2/m);v.addScaledVector(g,.75);shove(c,t.u,p,g.clone().multiplyScalar(-.25))}}};
 let HELD=[new Set(),new Set()];
@@ -149,10 +151,10 @@ for(const [id,clip] of Object.entries(out)){
   const failures=violations(audit(id,clip,10));
   if(failures.length && process.argv.includes('--review')){
     console.warn('Review diagnostics',...failures);
-    if(!failures.some(f=>/ (overlap|swept|jump|self|floor|floorLock) /.test(f))) continue;
+    if(process.env.POSES_OUT||!failures.some(f=>/ (overlap|swept|jump|self|floor|floorLock) /.test(f))) continue;
   }
   if(failures.length) throw Error(failures.join('\n'));
 }
-const w={};new Function('window',fs.readFileSync(__dirname+'/../poses.js','utf8'))(w);const merged={...w.POSES,...out};
-fs.writeFileSync(__dirname+'/../poses.js','// Baked 3D poses: solved frames for each move, plus the contacts to light up at each step.\nwindow.POSES={\n'+Object.entries(merged).map(([k,v])=>k+':'+JSON.stringify(v)).join(',\n')+'\n};\n');
+const w={};new Function('window',fs.readFileSync(OUT,'utf8'))(w);const merged={...w.POSES,...out};
+fs.writeFileSync(OUT,'// Baked 3D poses: solved frames for each move, plus the contacts to light up at each step.\nwindow.POSES={\n'+Object.entries(merged).map(([k,v])=>k+':'+JSON.stringify(v)).join(',\n')+'\n};\n');
 }
