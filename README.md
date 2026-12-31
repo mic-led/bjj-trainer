@@ -1,6 +1,6 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, an illustrated move tree, a free flow mode and 3D animations of 20 moves.
+A one-page BJJ study app: flashcards, a position ladder, a move tree with one flow chart per position, a free flow mode and 3D animations of 20 moves.
 
 ## Files
 
