@@ -1,6 +1,6 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, a move tree with one flow chart per position, a free flow mode and 3D animations of 20 moves.
+A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 20 moves.
 
 ## Files
 
@@ -8,7 +8,8 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree with one fl
 - `player.js`: the 3D player that draws and controls the animations.
 - `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
 - `study.js`: the detailed notes for study mode, two details and one common mistake per step. The format is at the top of the file.
-- `setups.js`: 42 ties, grips, guards and versions of positions (Russian tie, De La Riva, S-mount and so on), how each position works, and step details for moves that aren't in 3D yet.
+- `moves.js`: 94 moves without 3D (b87 to b180): steps, details, mistakes, why they work and what to do when they're countered. They join the drills, tree, flow and study pages by themselves. The format is at the top of the file.
+- `setups.js`: 66 ties, grips, guards and versions of positions. A new one also needs its id in `FAMILY`, `ONTOP` or `STUCK` in `index.html` to show on the tree (ties are added by themselves). It covers how each position works (Russian tie, De La Riva, S-mount and so on), and step details for moves that aren't in 3D yet.
 - `forces.js`: how each move works. Leverage, timing and the force arrows for each step of the 3D moves, and a short reason for the rest. The arrows use the same body part codes as `study.js`.
 - `openers.js`: small adjustments that make a stable partner react, what each reaction opens, and arrows for the 3D view. Closed guard so far.
 - `sides.js`: the eight types of side control with advantages, disadvantages and switches. The poses are stills in `animation-source/moves/sc*.js`. `node links.js sides` rebuilds only the motion between them, and `node links.js b9` only the motion into and out of one move.

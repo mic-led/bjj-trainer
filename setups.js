@@ -21,6 +21,7 @@ open | b23 | Single leg | Their weight is on the near leg. Drop the wrist hand t
 open | b28 | Arm drag to the back | Pull the arm past your hip and step behind them. | Their arm is straight and pulled forward
 open | b27 | Snap down | When they bend over to fight it, pull them the rest of the way. | They bend over to fight it
 open | - | Outside trip | Put your foot behind their near heel and drive your shoulder through theirs. | They stand up tall | side-top
+open | b88 | Fireman's carry | Pull the arm over your neck and drop under it. | They square their feet to pull away
 go | underhook | They pull the wrist free. Swim your top arm under and stay on that side.
 go | standback | The arm goes past you and their back is open.
 @collar | stand | Collar tie | One hand cups the back of their head, with your forearm along their collarbone.
@@ -38,6 +39,8 @@ they | They get the same tie on you | Take the inside with your other hand and l
 open | b27 | Snap down | Pull as they step or push toward you. | They push or step into you
 open | b23 | Single leg | Push the head one way and take the leg on the other side. | Their head goes to one side
 open | b26 | Double leg | Pull down, and change levels when they pop their head up. | They pull their head up
+open | b87 | Ankle pick | Pull the head over the front foot and take the heel. | Their front foot is flat and heavy
+open | b89 | Duck under | Pop the elbow up and put your head through. | Their elbow lifts
 go | underhook | Their elbow lifts to fight your tie.
 go | russian | They reach up to pull your hand off. Take that arm.
 go | head | Their head drops below your chest.
@@ -55,6 +58,8 @@ they | They back away | Follow and take the near leg
 open | b30 | Body lock | Bring your hands together behind their back and step in. | Their hips are close to yours
 open | b23 | Single leg | Drop from the shoulder to the near knee. | They back away
 open | - | Step behind | Throw their elbow up and walk around to the back. | Their elbow is up high | back-top
+open | b99 | Knee tap | Walk them back and block the far knee. | They step back from you
+open | b91 | Inside trip | Hook the near leg and drive through. | Their feet are wide
 go | doubleunder | Their other arm is loose.
 go | overunder | They get an underhook of their own.
 go | standback | They lean away and you can step behind.
@@ -70,6 +75,7 @@ they | They pull their underhook deeper | Tighten your overhook and turn the hip
 they | They drop to a single leg | Sprawl and use the overhook as a whizzer
 open | b30 | Body lock | Swim the overhook under, and lock your hands. | You win the second underhook
 open | - | Inside trip | Hook their far heel from the inside and drive your chest through them. | Their feet are wide | guard-top
+open | b92 | Hip throw | Turn your hips under on the underhook side. | They push into you
 go | doubleunder | Their arm relaxes and you can swim your overhook under.
 go | whizzer | They drop to your leg and leave the arm in.
 @doubleunder | stand | Double underhooks | Both of your arms are under theirs, with your hands locked behind their back.
@@ -85,6 +91,7 @@ they | They wrap over both of your arms | Turn the corner to the side, not strai
 open | b30 | Body lock takedown | Step beside a leg and drive across it. | Their hips come to yours
 go | overunder | They swim one arm back inside.
 go | standback | They turn away to break your lock.
+go | bodylock | You lock your hands low behind their back.
 @whizzer | stand | Whizzer | A tight overhook over their underhook, used to stop a takedown and turn them away.
 why | Your arm over the top turns their shoulder down. That points their hips away from you and takes the drive out of a shot.
 how | Wrap over their arm above the elbow / Clamp your elbow to your ribs / Turn your hip into them / Put your other hand on their head or far arm
@@ -97,6 +104,7 @@ they | They keep driving | Sprawl and get your legs back
 they | They pull the arm out | Go to the front headlock
 open | b24 | Sprawl | Kick your legs back while the overhook holds them down. | They keep driving for your legs
 open | b32 | Go-behind | Push the head down and circle to the far side. | Their head drops
+open | b90 | Outside reap | Turn the corner and reap the near leg. | They stand up out of the shot
 go | overunder | You get an underhook on the other side.
 go | head | Their arm slips out and their head is down.
 @wrist | stand | Wrist control | You hold one or both wrists before any other tie is made.
@@ -128,6 +136,9 @@ they | They grab the same grips | Break one of theirs before you attack
 open | b29 | Guard pull | Foot on the hip, sit close and pull them down with you. | You want to play from the bottom
 open | b27 | Snap down | Pull the collar to the mat as you step back. | They step toward you
 open | b23 | Single leg | Lift the collar hand to raise them, and then drop. | They stand up straight
+open | b94 | Foot sweep | Move them sideways and sweep as the foot lands. | They step sideways
+open | b95 | Circle throw | Foot on the belly and sit under them. | They push hard into you
+open | b98 | Collar drag | Step aside and pull the collar down. | Their weight is on their toes
 go | russian | They straighten the sleeve arm.
 go | head | Your snap brings their head down.
 go | colsleeveg | You sit to guard and keep the same grips.
@@ -141,9 +152,10 @@ bad | Kneeling with your weight back. They drive into you or stand up.
 feel | They have to push hard with both hands just to look up.
 they | They pull your hand off the chin | Go behind while their hands are busy
 they | They shoot the other leg | Sprawl and flatten them
-open | b32 | Go-behind | Block the near arm and circle that way.
-open | b31 | Guillotine | Slide the chin hand under the neck.
-open | b33 | D'Arce choke | Send your arm under the near armpit and past the neck.
+open | b32 | Go-behind | Block the near arm and circle that way. | They stay on their knees
+open | b31 | Guillotine | Slide the chin hand under the neck. | Their chin lifts
+open | b33 | D'Arce choke | Send your arm under the near armpit and past the neck. | Their near arm is caught beside the head
+open | b100 | Anaconda | Go neck first, then out by the armpit. | They reach an arm forward
 go | highelbow | They lift their chin and your wrist fits under it.
 go | turtseat | They cover up and stop fighting for your legs.
 @highelbow | head | High elbow guillotine | A guillotine where your choking elbow points up beside their shoulder.
@@ -156,7 +168,8 @@ bad | Falling back before the grip is set. You lose the choke and end up on the 
 feel | Their neck is tight before you squeeze.
 they | They jump to the other side | Hold the head and come up on top
 they | They hand fight the choking wrist | Pinch your elbow in and close your guard
-open | b31 | Front headlock guillotine | Finish standing, kneeling or in guard.
+open | b31 | Front headlock guillotine | Finish standing, kneeling or in guard. | They try to pull their head out
+open | b101 | Finish it from your side | Elbow over the shoulder, chest on the head. | They try to stand up
 go | chinstrap | They win the hand fight and the neck is gone.
 go | guard-bot | You sit back and close your legs around them.
 @postureg | guard-top | Kneeling posture | Your base inside their closed guard: one hand on the chest or belt line and the other at the hip, back straight.
@@ -169,10 +182,11 @@ bad | Putting a hand on the mat beside them. That's a kimura or a hip bump.
 feel | They have to sit up to reach your collar.
 they | They pull your head down | Hands to the hips, bring your knees under you, and rise again
 they | They open and climb | Stand up or slide a knee to the middle
-open | b34 | Kneeling guard break | Knee behind the tailbone, sit back.
-open | b12 | Standing guard break | Pin a wrist and stand on that side.
+open | b34 | Kneeling guard break | Knee behind the tailbone, sit back. | Their ankles are loose
+open | b12 | Standing guard break | Pin a wrist and stand on that side. | Their guard is locked tight
 go | headq | The guard opens and one of their legs is between yours.
 go | open-top | You stand up and step back.
+go | combat | You open the guard and stay on your knees.
 @headq | open-top | Headquarters | You're standing low, with one of their legs between yours and your knee pinning it.
 why | It's a rest stop for passing. One of their legs is trapped, and you can go to either side.
 how | Step one foot between their legs / Sit your weight back slightly over their shin / Pin that shin with your knee and calf / Hold the other knee or ankle with your hand
@@ -183,9 +197,10 @@ bad | Standing tall. They get under you, and it's easy to sweep.
 feel | You can stay there and breathe, and they're working to move.
 they | They push you back with the free leg | Leg drag it across
 they | They lift the hook | Drop into the knee slice
-open | b13 | Knee slice | Slide the inside knee across the thigh.
-open | b39 | Leg drag | Pull the free leg across your body.
-open | b14 | Toreando | Back out and throw both legs to one side.
+open | b13 | Knee slice | Slide the inside knee across the thigh. | Their bottom leg is flat
+open | b39 | Leg drag | Pull the free leg across your body. | Their free leg points across you
+open | b14 | Toreando | Back out and throw both legs to one side. | They put both feet up
+open | b108 | Long step pass | Step around the back when the front is blocked. | They frame on your knee slice
 go | legdrag | Their free leg crosses in front of you.
 go | overunderpass | They keep both knees bent and close to you.
 go | crosshalf | They catch your leg in half guard.
@@ -199,8 +214,8 @@ bad | Holding the leg with your hands only. They pull the knee back in front.
 feel | Their belly button points away from you.
 they | They turn to face you | Drive your shoulder in and flatten them
 they | They turn away | Follow to the back
-open | b39 | Leg drag pass | Settle your chest and slide up.
-open | b45 | Back take | Seatbelt first when they turn away.
+open | b39 | Leg drag pass | Settle your chest and slide up. | Their hips are turned away
+open | b45 | Back take | Seatbelt first when they turn away. | They turn to their knees
 go | crosschest | They turn back toward you and you flatten them.
 go | seatbeltb | They keep turning away.
 @overunderpass | open-top | Over-under pass | One arm goes under a leg and the other goes over the other leg, with your shoulder on their hip.
@@ -213,8 +228,9 @@ bad | Reaching with your chest high. They get their hips free.
 feel | They're holding your head and can't shrimp.
 they | They push your head down | Circle to the side they're pushing toward
 they | They lift the under leg | Go to double unders and stack
-open | b36 | Stack pass | Bring the second arm under when they lift.
-open | b37 | Body lock pass | Lock around the waist if they sit up.
+open | b36 | Stack pass | Bring the second arm under when they lift. | The leg on your shoulder is light
+open | b37 | Body lock pass | Lock around the waist if they sit up. | They sit up into you
+open | b106 | Finish the pass | Walk toward the leg on your shoulder. | Their hips are pinned under your chest
 go | crosschest | You get past the leg.
 go | crosshalf | They trap your leg on the way.
 @crosshalf | half-top | Crossface and underhook | From top half guard, one arm turns their head away and the other is under the far arm.
@@ -227,10 +243,13 @@ bad | Pulling on your trapped foot before they're flat.
 feel | Both of their shoulders touch the mat, and they look away from you.
 they | They get a knee shield in | Stop and smash the knees together
 they | They dig for the underhook | Whizzer it and lean them flat again
-open | b15 | Crossface pass | Free the knee, then the foot.
-open | b41 | Knee shield smash | Use it if their top knee is in the way.
+open | b15 | Crossface pass | Free the knee, then the foot. | They are flat under you
+open | b41 | Knee shield smash | Use it if their top knee is in the way. | They bring a knee shield in
+open | b115 | Hip switch pass | Turn your hips and peel the leg off. | They won't let go of your foot
+open | b117 | D'Arce | Shoot under the arm and past the neck. | They turn in for the underhook
 go | crosschest | Your foot comes free.
 go | lowmount | Your knee slides through to the far side first.
+go | tqmount | Your knee gets through and only the foot is stuck.
 @hipblock | side-top | Hip block side control | One arm is under the head, and your other forearm is on the mat against their near hip.
 why | Getting guard back starts with the near knee. Your forearm is in the only place that knee can go.
 how | Start in crossface side control / Pull your far arm back / Put the forearm on the mat, tight to the near hip / Bring your knees up close behind it
@@ -363,8 +382,8 @@ bad | Staying here to attack. The submissions are higher up.
 feel | They bridge and nothing lifts.
 they | They cross-frame on your hips | Walk your knees up past the elbows
 they | They catch your leg | Unhook and slide the knee back up
-open | b55 | Ezekiel | It works with your chest low and no space.
-open | b19 | Mount hold | Ride out the bridges and then climb.
+open | b55 | Ezekiel | It works with your chest low and no space. | They hug you tight
+open | b19 | Mount hold | Ride out the bridges and then climb. | They bridge
 go | highmount | Their elbows come away from their ribs.
 go | half-top | They get a knee inside.
 @highmount | mount-top | High mount | Your knees are up in their armpits and your weight is on their chest.
@@ -377,12 +396,15 @@ bad | Climbing while they're bridging. Wait until they land.
 feel | Their elbows are up by their ears.
 they | They bridge hard | Post out in front and stay high
 they | They turn to the side | Go to technical mount
-open | b20 | Armbar | When a hand comes up to push.
-open | b51 | Cross collar choke | One hand deep, then the other.
-open | b53 | Arm triangle | When an arm goes across the face.
+open | b20 | Armbar | When a hand comes up to push. | A hand comes up to push you
+open | b51 | Cross collar choke | One hand deep, then the other. | Their collar is open
+open | b53 | Arm triangle | When an arm goes across the face. | An arm crosses their face
+open | b129 | S-mount armbar | Turn onto the shoulder first. | Their elbows are glued in
+open | b130 | Mounted triangle | Lift the head and slide your shin under. | One arm is up and one is down
 go | smount | You have an arm hugged tight.
 go | techmount | They turn onto their side.
 go | lowmount | They bridge hard and you need your base back.
+go | giftwrap | They turn away with an arm by their neck.
 @smount | mount-top | S-mount | From high mount, one knee is by their head and the other shin curves across under the armpit.
 why | You sit right on the shoulder, so the armbar has almost no distance left to travel.
 how | Hug the arm you want / Slide one knee up beside their head / Turn the other foot in under the far armpit / Sit your weight onto the chest and shoulder
@@ -393,7 +415,8 @@ bad | Sitting back too early. You lose the top position and the arm.
 feel | The arm is stuck even with your hands off it.
 they | They lock their hands | Use a mounted triangle or break the grip with your legs
 they | They turn toward the leg | Follow and take the back
-open | b20 | Armbar | Swing the leg over the face and sit.
+open | b20 | Armbar | Swing the leg over the face and sit. | You have an arm hugged to your chest
+open | b129 | S-mount armbar | Leg over the face, then lie back. | Your hips are next to the shoulder
 go | highmount | The arm gets away.
 go | seatbeltb | They turn away from you.
 @techmount | mount-top | Technical mount | They're on their side. One of your knees is behind their head and the other foot is planted by their belly.
@@ -406,8 +429,9 @@ bad | Sitting up tall. They turn back or stand up.
 feel | They're curled on one side and you're resting on them.
 they | They roll flat again | Drop back to high mount
 they | They push up to their knees | Go to the back with your hooks
-open | b54 | Take the back | Sit back and pull them with you.
-open | b56 | Bow and arrow | Feed the collar while they hide their neck.
+open | b54 | Take the back | Sit back and pull them with you. | They keep turning away
+open | b56 | Bow and arrow | Feed the collar while they hide their neck. | The collar is open on the top side
+open | b134 | Kimura | Lock the top arm. | They hide their neck with both hands
 go | seatbeltb | They keep turning away.
 go | highmount | They roll flat again.
 @seatbeltb | back-top | Seatbelt and hooks | One arm over the shoulder, one under the armpit, hands clasped, with both feet hooked inside the thighs.
@@ -420,9 +444,10 @@ bad | Leaning back with space between you. They slide their shoulders to the mat
 feel | When they move, you move without thinking about it.
 they | They grab your choking hand | Trap that arm with your leg or switch attacks
 they | They scoot to one side | Hook the hip and pull them back
-open | b21 | Rear naked choke | Win the hand fight and slide under the chin.
-open | b56 | Bow and arrow | When they tuck the chin and wear a gi.
-open | b57 | Armbar | When the elbow comes up.
+open | b21 | Rear naked choke | Win the hand fight and slide under the chin. | Their chin is up
+open | b56 | Bow and arrow | When they tuck the chin and wear a gi. | They tuck their chin
+open | b57 | Armbar | When the elbow comes up. | An elbow comes up high
+open | b136 | Sliding collar choke | Feed the collar with your bottom hand. | They block the rear naked choke
 go | bodytri | They keep clearing your hooks.
 go | techmount | They get onto one side and you lose the bottom hook.
 go | lowmount | They turn all the way in to face you.
@@ -436,7 +461,8 @@ bad | Locking it with your bottom leg under their weight. It gets crushed.
 feel | They stop fighting the hands to work on your legs.
 they | They turn into the lock | Open it and go to mount
 they | They push down on your foot | Attack the neck, because their hands just left it
-open | b21 | Rear naked choke | Their hands are busy with your legs.
+open | b21 | Rear naked choke | Their hands are busy with your legs. | They hold your legs
+open | b137 | Short choke | Finish with one arm. | They hold your second hand
 go | seatbeltb | They start to undo your foot.
 go | lowmount | They turn into you.
 @standback | back-top | Standing back control | You're behind them, both of you standing, with your hands locked around the waist.
@@ -449,7 +475,7 @@ bad | Standing directly behind with straight legs. They sit through or reach a f
 feel | They're bent forward and hand fighting.
 they | They peel your hands | Drag them down as they do it
 they | They bend for your foot | Pull back and sit them down
-open | b58 | Mat return | Block a leg and turn them over it.
+open | b58 | Mat return | Block a leg and turn them over it. | They stand still or lean back
 go | turtseat | You drag them down and they land on their knees.
 go | seatbeltb | They sit down and your hooks go in.
 @turtseat | turt-top | Seatbelt on turtle | They're on their knees and elbows. Your chest is on their back, with your hands clasped in a seatbelt.
@@ -462,11 +488,13 @@ bad | Riding high over their head. You slide off the front.
 feel | They carry you and get tired.
 they | They roll | Hold the seatbelt and roll with them
 they | They stand up | Go to standing back control
-open | b59 | Back take | One hook, then roll them onto it.
-open | b61 | Turtle breakdown | Trap the arm and drive across.
+open | b59 | Back take | One hook, then roll them onto it. | There is space at their hip
+open | b61 | Turtle breakdown | Trap the arm and drive across. | They are shut tight
+open | b142 | Chair sit | Tip them over your shin. | There is no space for hooks
 go | seatbeltb | Both of your hooks go in.
 go | crucifix | Their near arm reaches out.
 go | standback | They stand up.
+go | truck | You get one of their legs between yours.
 @crucifix | turt-top | Crucifix | From turtle, your legs trap one of their arms and your arms control the other.
 why | Both of their hands are gone, so they can't defend the neck at all.
 how | Get to the side of the turtle / Hook the near arm with your leg above the elbow / Lock your other leg over it / Control the far arm and roll to your side
@@ -477,8 +505,9 @@ bad | Rolling before the arm is trapped.
 feel | They have one hand to do everything.
 they | They pull the arm free | Go back to the seatbelt
 they | They roll with you | Keep the legs tight and finish from there
-open | b60 | Clock choke | The collar is open while you control the arm.
-open | b21 | Rear naked choke | One arm is enough, because nothing blocks it.
+open | b60 | Clock choke | The collar is open while you control the arm. | Their collar is open
+open | b21 | Rear naked choke | One arm is enough, because nothing blocks it. | Both of their arms are trapped
+open | b139 | Get to the crucifix | Hook the near arm with your leg. | Their near elbow comes off the knee
 go | turtseat | They free the arm and stay on their knees.
 go | seatbeltb | They free the arm and fall to their side.
 @overhookg | guard-bot | Overhook guard | In closed guard, your arm wraps over one of theirs and holds it to your chest.
@@ -494,8 +523,10 @@ they | They push into you | Hip out and climb
 open | b10 | Triangle | The other arm goes to their belly. | Their other hand is on your belly or hips
 open | b65 | Omoplata | Your leg goes over the trapped shoulder. | That arm tucks beside your thigh
 open | b67 | Back take | Pull the arm across and climb. | The arm crosses your body
+open | b145 | Arm triangle | Hug the arm and the neck together. | They drive the arm past your head
 go | highguard | They stay bent over and your hips can climb.
 go | open-bot | They stand and pull the arm out.
+go | rubber | You bring your overhook side knee up high.
 @highguard | guard-bot | High guard | Your legs are locked up around their shoulders, not their waist.
 why | The higher your legs, the less they can posture. Your hips are also closer to the arms.
 how | Break their posture forward / Lift your hips and walk your legs up the back / Lock above the shoulder blades / Hold one arm or the head
@@ -509,6 +540,7 @@ they | They tuck their elbows in | Go to the collar or the omoplata
 open | b11 | Armbar | Pivot around the elbow you caught. | An elbow crosses your centerline
 open | b10 | Triangle | One leg over the shoulder, one arm in. | One of their arms is in and one is out
 open | b64 | Cross collar choke | Their posture is already broken. | Their collar is open
+open | b143 | Omoplata sweep | Sit up and tip them over the shoulder. | They posture out of the omoplata
 go | overhookg | They drop their weight and you catch an arm.
 go | slx | They stand up and your legs slide down.
 @colsleeveg | open-bot | Collar sleeve guard | You hold a collar and the opposite sleeve, with a foot on the hip on the sleeve side.
@@ -524,6 +556,7 @@ they | They kneel | Pull them in, or go to closed guard
 open | b73 | Collar drag | Move your hips, then pull. | They lean over you
 open | b69 | Tripod sweep | One foot on the hip, one hook behind the knee. | They stand up
 open | b10 | Triangle | Pull the sleeve across and shoot the leg. | The sleeve arm comes across you
+open | b160 | Omoplata | Swing your leg around the straight arm. | They push your leg down
 go | spider | You catch the second sleeve.
 go | lasso | Your leg can swing around the sleeve arm.
 go | dlr | They step one leg forward.
@@ -539,6 +572,7 @@ they | They pin a foot down and circle | Take the foot off and put it on the hip
 they | They stand and step back | Hook a leg or go to a tripod
 open | b10 | Triangle | Drop one foot and shoot over the shoulder. | One elbow bends and comes in
 open | b69 | Tripod sweep | Move your feet to the hip and knee when they stand. | They stand up
+open | b155 | Triangle | Stretch one arm and shoot the other leg over. | One arm bends inside your legs
 go | lasso | They step in and your leg fits around the arm.
 go | colsleeveg | They break one grip and you catch the collar.
 @lasso | open-bot | Lasso guard | Your leg goes around the outside of their arm and your foot hooks under the shoulder, with the sleeve held tight.
@@ -553,6 +587,7 @@ they | They drive forward and stack | Push the hip and turn to the lasso side
 they | They circle away | Follow, or use the other sleeve
 open | b65 | Omoplata | Their shoulder is already turning. | Their shoulder turns down
 open | b70 | Sickle sweep | When their weight goes to the far leg. | Their weight goes to the far leg
+open | b154 | Lasso sweep | Sweep them over the trapped arm. | They stand up
 go | spider | They back up and stretch the arm.
 go | dlr | Their front leg steps close to you.
 @dlr | open-bot | De La Riva guard | Your outside leg wraps behind their front leg, with your foot hooked on the thigh and your hand on the ankle.
@@ -567,9 +602,12 @@ they | They point the knee in and drive | Switch to reverse De La Riva or half g
 they | They step back | Come up to a single leg
 open | b69 | Tripod sweep | Push the hip and pull the ankle. | They stand tall on straight legs
 open | b72 | Single-leg X | Go under when they step in. | Your hips slide under theirs
+open | b149 | De La Riva sweep | Hold the heel and push the far hip. | They stand tall
+open | b150 | Berimbolo | Roll under and come out behind. | They lean over you
 go | rdlr | They turn the knee in to slice through.
 go | slx | They step in close.
 go | xguard | You get your hips right under them.
+go | situp | You sit up and hug the leg.
 @rdlr | open-bot | Reverse De La Riva | Your inside leg hooks their front leg from the inside, while the other foot blocks the hip or knee.
 why | It catches a knee slice early. The hook holds the leg they want to slide through.
 how | Hook inside the front leg, foot behind the thigh / Hold the ankle / Frame your top knee or foot against the hip / Grip the far sleeve or collar
@@ -582,9 +620,11 @@ they | They backstep | Turn with them and face them again
 they | They crossface | Frame and go to knee shield
 open | b7 | Knee shield | Bring the top knee across. | They push the knee forward
 open | b75 | Back take | Get the underhook and come up behind. | You win the underhook
+open | b158 | Roll under to the back | Lift and turn under their hips. | They start to slice the knee
 go | dlr | They pull the knee back out.
 go | kshield | The knee gets past your hook.
 go | deephalf | They pressure forward and you can slip under.
+go | kguard | You get your arm under their knee.
 @butterfly | open-bot | Butterfly guard | You sit up close to them, with both feet hooked inside their thighs.
 why | Your hooks lift their hips. When you're sitting close and low, you're under their weight.
 how | Sit up with your head under their chin / Both feet inside their thighs / Get one underhook / Control the other arm at the elbow or wrist
@@ -598,9 +638,11 @@ they | They lock your waist | Break the lock or go to half guard
 open | b71 | Butterfly sweep | Fall to the trapped side and lift. | Their weight is on you and one arm is trapped
 open | b72 | Single-leg X | Slide under when they stand. | They stand up
 open | b28 | Arm drag | It works sitting down too. Pull the arm and go behind. | They reach with a straight arm
+open | b153 | Arm drag | Pull the arm across and climb on. | They reach for your collar
 go | slx | They stand up on one side.
 go | xguard | They stand with their feet wide.
 go | kshield | They push you back and get a knee through.
+go | shinshin | They put one foot up between your legs.
 @slx | open-bot | Single-leg X | Both of your legs wrap one of theirs: one foot on the hip and the other hooked behind the thigh, with their foot in your armpit.
 why | Your hips are under them and one leg is locked. They're standing on you, and you decide when they fall.
 how | Get your hips close under them / Outside foot on their hip / Inside leg hooks behind the thigh, knees pinched / Hug the ankle with your arm
@@ -613,8 +655,10 @@ they | They sit their weight back | Push the hip and sit them down
 they | They turn their knee in | Follow up to a single leg
 open | b72 | Sweep | Pull the ankle and push the hip. | Their weight sits back
 open | b38 | Ankle lock | The foot is already in your armpit. | Their foot is tight in your armpit
+open | b157 | Finish the ankle lock | Tip them and arch your back. | They stay standing
 go | xguard | Their free foot steps forward.
 go | butterfly | They drop back to their knees.
+go | fifty | You each have the other person's leg tied up.
 @xguard | open-bot | X-guard | You're under a standing partner, with your feet crossed around one leg and the other leg on your shoulder.
 why | You're right under their center. Stretching your legs splits theirs apart.
 how | Get under from butterfly or single-leg X / Put one leg over your shoulder / Hook your feet at the hip and behind the knee of the other / Stretch your legs away
@@ -626,6 +670,7 @@ feel | They grab your head or the mat to stay up.
 they | They put a hand on the mat | Sweep to that side or come up on the leg
 they | They pull the shoulder leg out | Go back to single-leg X
 open | - | X-guard sweep | Stretch them, bring the shoulder leg down and stand up with it. | Their legs are stretched apart | open-top
+open | b151 | X-guard sweep | Stretch them out and stand up. | Their weight is over you
 go | slx | They pull their leg off your shoulder.
 go | butterfly | They drop to their knees.
 @kshield | half-bot | Knee shield | In half guard, your top knee goes across their belly or chest and your bottom leg holds theirs. Also called Z-guard.
@@ -641,9 +686,11 @@ they | They back away | Come up on the leg
 open | b78 | Back to full guard | Shrimp and pull the bottom knee through. | They push your knee down
 open | b77 | Kimura | Catch the arm that reaches over you. | They reach over you
 open | b6 | Underhook sweep | Win the underhook when they lean back. | You win the underhook
+open | b166 | Armbar | Hug the arm and swing a leg over. | They push the shield with a straight arm
 go | underhalf | They lean back and your arm fits under theirs.
 go | rdlr | They stand up.
 go | guard-bot | Your bottom knee comes through.
+go | quarter | They pull their leg most of the way out.
 @underhalf | half-bot | Underhook half guard | From half guard, you have the underhook and you're on your side with your head on their chest.
 why | They can't flatten you or crossface you well, and their back is around the corner.
 how | Frame to make space / Swim your top arm under theirs / Reach for the far hip or belt / Get up on your bottom elbow
@@ -657,8 +704,10 @@ they | They crossface | Return to knee shield
 open | b6 | Come up and sweep | Drive to your knees toward them. | They lean into you
 open | b76 | Old school | Grab the far foot and drive. | Their far foot is close
 open | b75 | Back take | Duck under and climb. | Their weight is far forward
+open | b161 | Dogfight knee tap | Come up and block the far knee. | They sprawl on your underhook
 go | deephalf | They lean over the top of you.
 go | kshield | They win the crossface.
+go | halfbutterfly | Your top foot gets inside their thigh.
 @deephalf | half-bot | Deep half guard | You're completely under them, holding one leg with your arms and legs and your head by their hip.
 why | They can't press on your chest because it's under them. Their base is one leg wide.
 how | From half guard, scoot under their hips / Hug the thigh of the leg you hold / Rest your head on their other thigh / Lift their weight with your legs
@@ -671,6 +720,8 @@ they | They lean back | Come up behind and finish on top
 they | They step over | Follow the leg and take the back
 open | - | Waiter sweep | Lift the far leg from below and come up on top. | Their weight is right over you | open-top
 open | b75 | Back take | Come out behind when they lean forward. | They lean forward
+open | b162 | Waiter sweep | Carry the far foot and come out behind. | They sit up tall
+open | b163 | Homer sweep | Hold the leg and run in a circle. | They lean back
 go | underhalf | They lean back off you.
 go | xguard | They stand up.
 @lockdown | half-bot | Lockdown | Your legs figure-four around their trapped leg and stretch it.
@@ -684,8 +735,314 @@ feel | They can't bring their knee toward your belly.
 they | They crossface and wait | Frame, get to your side and release it
 they | They hide the leg | Go to knee shield before they pass
 open | b6 | Underhook sweep | Release and drive to your knees. | Their leg is stretched and they tip
+open | b164 | Electric chair | Get under the far leg and roll up. | You have the underhook
 go | underhalf | The stretch makes room for your arm.
 go | kshield | They start to free the leg.
+@bodylock | stand | Front body lock | Your arms are locked around their waist from the front, chest to chest.
+why | With your hips glued to theirs, they can't create the space a sprawl or a throw needs. You move, and they get moved.
+how | Get double underhooks, or an over-under / Step in until your hips touch theirs / Lock your hands low, near the belt / Put your ear on their chest and squeeze
+key | Low hands | Locked at the belt line you control the hips. Up at the ribs, they lean back and turn out.
+key | Hips in | Your hips go under theirs. If they're back, you're just hugging.
+key | Head tight | Your ear on the chest stops the guillotine and helps bend them backward.
+key | Pick a side | Step your hips to one side before you trip or lift.
+bad | Squeezing hard and standing still. Your arms get tired and they get their hands inside.
+feel | They're bent back a little and up on their heels.
+they | They push your head down | Circle to that side and go behind
+they | They put a frame on your hips | Take a step around the frame and lock lower
+they | They throw an overhook and turn | Stay chest to chest and trip the leg they turn on
+open | b30 | Body lock takedown | Step outside a leg and drive your chest over it. | Their hips are flat to yours
+open | b91 | Inside trip | Hook the near leg and walk forward. | They widen their feet to stay up
+open | b90 | Outside reap | Turn the corner and reap behind the leg. | They sit back on one heel
+go | doubleunder | They pull your hands apart but your arms are still under.
+go | standback | They turn away from you.
+@legup | stand | Single leg in hand | You have one of their legs up off the mat and you're both still standing.
+why | They have one foot to stand on and you have two. Everything they do is hopping.
+how | Pull the leg up tight to your chest / Pinch the foot between your knees or under your arm / Head up, against their chest or ribs / Take small steps to make them hop
+key | Leg glued to your chest | A gap lets them push the foot down to the mat.
+key | Head inside and up | Your forehead on their chest keeps them from grabbing your neck.
+key | Hands locked | Gable or S-grip behind the knee until you change the finish.
+key | Always moving | Standing still lets them find their balance.
+bad | Bending over the leg with your head down. They sprawl on your neck.
+feel | They hop and grab your shoulders to stay up.
+they | They push your head to the outside | Go with it and finish high like a double
+they | They kick the foot free between your legs | Drop to the far leg
+they | They grab a whizzer | Circle away from that arm and pull the leg down
+open | b23 | Single leg finish | Turn like a door and pull them to the hole behind. | They hop with their hips square to you
+open | b26 | Double leg | Drop the level and take the second leg. | They hop close to you
+open | b94 | Foot sweep | Kick the standing foot as it lands. | They hop sideways
+go | bodylock | You can climb from the leg to the waist.
+go | standback | They turn away to pull the leg out.
+@combat | guard-top | Combat base | One knee is up and the other is down inside their open guard.
+why | The knee that's up blocks their legs from closing, and the knee that's down keeps you from getting swept backward. You can stand or slide from here.
+how | Open the guard and stay low / Put one foot flat with the knee up in the middle / Sit your hips toward your back heel / Keep your elbows inside your knees
+key | Knee up in the center | It stops the guard from closing again.
+key | Heel close | Your front heel stays near your backside so they can't hook it.
+key | Back straight | Head over hips, like in closed guard.
+key | Own a grip | Pants at the knee or both sleeves. No grip means they start first.
+bad | Leaning forward over your front knee. They pull you down into a triangle.
+feel | You could stand up right now without using your hands.
+they | They hook De La Riva on the front leg | Turn that knee out and push the hook down
+they | They put both feet on your hips | Take an ankle grip and stand up
+they | They sit up to you | Push the shoulder back and slide the knee through
+open | b13 | Knee slice | Point your front knee across the thigh and go. | One of their legs drops flat
+open | b14 | Toreando | Stand up with both knees in your hands. | Both feet come off your hips
+open | b108 | Long step pass | Start the slice, then step around the back. | They frame against your knee slice
+go | headq | You get one of their legs between yours.
+go | postureg | They close their guard again.
+@smashhalf | half-top | Smash half guard | They're on their side with a knee shield, and your hip is stacked on top of both knees.
+why | Folded knees can't push or hook. They have to turn before they can start any attack.
+how | Hold the shin of their top leg / Lower your hip over both of their knees / Crossface or underhook the head / Put your weight on your toes, chest low
+key | Hip on the knees | Your hip does the pinning. Your hands are for the head.
+key | Head control | Without it they turn to face you and get the shield back.
+key | Trapped foot stays calm | Free it last, after they're flat.
+bad | Trying to push the shield straight down with your chest.
+feel | Their knees are stuck together and pointing at the mat.
+they | They get the underhook | Overhook it and flatten them
+they | They turn away | Go to the back
+they | They pull the top knee out | Slice your knee through the gap
+open | b41 | Knee shield smash | Walk around behind the stacked knees. | Their knees fold together
+open | b117 | D'Arce | Shoot your arm under theirs and past the neck. | They reach for the underhook
+open | b43 | Take the back | Follow the turn with a seatbelt. | They turn away from the pressure
+go | crosshalf | They end up flat on their back.
+go | tqmount | Your knee gets through but the foot is still caught.
+@tqmount | half-top | Three-quarter mount | Your knee is already through on their belly side, and only your foot is still trapped.
+why | You have the weight of mount and they have a leg lock on one ankle. All you need is the foot.
+how | Get the crossface and underhook / Lift your hips and slide the knee to the mat / Keep your chest heavy on theirs / Turn your trapped heel toward your backside
+key | Chest first | If you lift up to free the foot, they get to their side.
+key | Knee high | Slide the knee up toward the armpit, not down at the hip.
+key | Free foot pushes | Use your other foot to push their top knee down.
+bad | Yanking the foot and losing the crossface.
+feel | They're flat and only squeezing your ankle.
+they | They turn into you | Go back to the crossface and wait
+they | They get a knee in | Drop your hips and smash it again
+they | They hug your body | Post your head and lift your hips
+open | b116 | Tripod to mount | Hips up, knee through, foot last. | The lock is only on your ankle
+open | b118 | Arm triangle | Duck under the arm and lock it. | They push at your face
+go | crosshalf | They pull your knee back into half guard.
+go | lowmount | Your foot comes out.
+@giftwrap | mount-top | Gift wrap | You're mounted, and you hold one of their wrists from behind their own head.
+why | One of your hands controls their arm and their head together. Your other hand is free and they have only one hand left to stop it.
+how | Push their wrist across their neck / Reach under their head and take that wrist / Pull it tight so they tip onto their side / Slide your knee up behind their back
+key | Wrist, not sleeve | Hold the wrist close to their ear.
+key | Knee behind the back | It keeps them on their side.
+key | Stay heavy | Your weight is on their ribs, not back on your heels.
+bad | Holding the wrist with nothing planned until they roll flat.
+feel | They look away from you and their free arm doesn't know what to block.
+they | They bridge into you | Post your free hand and settle
+they | They pull the wrist free | Go to the arm triangle on that arm
+open | b131 | Sit to the back | Pull them with you and add the hooks. | They're tipped onto their side
+open | b20 | Armbar | Step over the face on the free arm. | Their free arm reaches to push you
+open | b134 | Kimura | Lock it on the top arm. | They hide the free hand by their hip
+go | techmount | You want both hands free.
+go | seatbeltb | They turn away far enough for your second hook.
+@truck | back-top | Truck | You're beside and behind them, with one of their legs laced between your legs.
+why | Their hips are tied to yours by one leg, so they can't turn to face you. The back, the leg and the neck are all close.
+how | From turtle, put your near foot in front of their near thigh / Lock your legs around that leg / Hold the far arm or the far hip / Roll over your shoulder and bring them with you
+key | Lock the leg | A figure four or tight knees. A loose leg just steps out.
+key | Hold the far side | An arm around the far hip or arm keeps their back on you.
+key | Stay at an angle | Your chest is at their side, not flat behind them.
+bad | Rolling before the leg is locked. They end up on top.
+feel | They can move their hands but their hips are stuck.
+they | They push your lock off | Go to regular hooks with that foot
+they | They sit up and turn | Ride the turn to the seatbelt
+open | b21 | Climb to the back and choke | Let the leg go and take the seatbelt. | They fight the leg with both hands
+open | b138 | Back triangle | Bring your top leg over the shoulder. | Their arm reaches back for you
+go | seatbeltb | You climb up to the shoulders.
+go | turtseat | They get back to their knees.
+@fifty | open-bot | 50/50 guard | You each have a leg wrapped around one of the other's, in the same position.
+why | It's even. The one who starts first and holds the better grips wins it.
+how | Outside leg wraps over their thigh / Lock your legs in a triangle / Turn your knee in toward theirs / Hold the sleeve and the free foot
+key | Hide your heel | Turn your foot so your heel points down or is behind their leg.
+key | Win the far sleeve | A hand they can't post is how you come up on top.
+key | Stay tight | Loose legs give them the ankle lock.
+bad | Lying back and stalling. They stand up first.
+feel | Both of you are stuck, and you hold one of their hands.
+they | They stand up | Pull the sleeve and sit them back down
+they | They dig for your heel | Hide it and stand up or unlock
+open | b157 | Ankle lock | Trap the foot and lean back. | Their foot sits under your armpit
+open | - | Come up on top | Hold the far sleeve, sit up and drive over the leg. | They lie back to attack your foot | open-top
+go | slx | They pull their knee partway out.
+go | butterfly | You both unlock.
+@kguard | open-bot | K-guard | You're on your side with one leg wrapped behind their thigh and your arm scooped under the same knee.
+why | You're already under them at an angle. They have to square up, and every way they do it opens another leg or the back.
+how | Hook under their near knee with your arm / Swing that side's foot across their hip or thigh / Put your other foot on their other hip / Turn your hips toward the leg you hold
+key | Arm deep under the knee | It pulls you under and keeps them close.
+key | Far foot works | It pushes or pulls to choose which way they fall.
+key | Angle | Your head points out to the side, not straight back.
+bad | Staying square on your back while holding the leg.
+feel | They lean on you with their hands to keep from tipping.
+they | They sprawl back | Follow and come up on a single leg
+they | They crossface you | Swing back to closed guard or shin-to-shin
+open | b11 | Armbar | Your leg goes over the face as they post on you. | They post a straight arm on you
+open | b10 | Triangle | Bring the free leg up over the shoulder. | One arm reaches inside your legs
+open | b151 | Drop into X-guard | Go under and cross your feet. | They stand up tall
+go | slx | The leg slides down to your armpit.
+go | xguard | They step over you.
+@rubber | guard-bot | High overhook guard | Your leg is up behind their shoulders and you hold your own shin or foot with an arm over their arm.
+why | Your leg holds their posture down so your arms don't have to. They can't sit up without lifting your whole leg.
+how | Break their posture all the way down / Overhook an arm / Bring that side's knee up high behind the shoulder / Hold your own shin from outside
+key | Hold the shin | Not the toes. Your knee will thank you.
+key | Hips turned | Turn to the overhook side to make room for the leg.
+key | Other foot busy | On the hip, so you can move your hips.
+bad | Forcing the leg up. If your knee hurts, use the regular overhook guard.
+feel | Their ear is on your chest and they can't lift it.
+they | They tuck the elbow in | Slide to the omoplata side
+they | They circle their head out | Follow with the triangle
+open | b10 | Triangle | Push the free arm in and switch legs. | Their other arm comes inside
+open | b65 | Omoplata | Turn and swing the high leg over. | They hide their head on the far side
+open | b144 | Loop choke | Feed the collar and turn. | Their head is low with the collar loose
+go | overhookg | Your leg gets tired or slips down.
+go | highguard | They pull the overhooked arm out.
+@situp | open-bot | Sit-up guard | You're sitting up with your shoulder on their leg, hugging it with your foot hooked behind.
+why | You're close and upright, so it feels like you're already half way through a takedown.
+how | Sit up to the leg that's closest / Hug behind the knee, shoulder tight to the thigh / Hook your outside foot behind their heel / Put your free hand on the mat behind you or on their sleeve
+key | Head on the inside | Against their hip, looking up.
+key | Shoulder on the leg | No space means no knee slice.
+key | Ready to stand | One hand posted so you can come up right away.
+bad | Sitting up and holding on with a rounded back. They push your head down.
+feel | They hold your collar or head to keep you from standing.
+they | They push your head | Pull the arm past you and take the back
+they | They step back | Stand up with the leg
+open | b159 | Shin-to-shin sweep | Swap your hook to the front of the shin. | Their weight is on the leg you hug
+open | b152 | Stand up | Use the technical stand-up with the leg. | They back away
+open | - | Tip them back | Pull the ankle and drive your shoulder through the knee. | They stand straight over the hugged leg | open-top
+go | dlr | They push you onto your back.
+go | shinshin | They step the other foot between your legs.
+@shinshin | open-bot | Shin-to-shin guard | You're sitting with your shin against the inside of theirs and that leg hugged to your chest.
+why | Your shin blocks the knee slice and lifts at the same time.
+how | Sit up close / Put your shin across the front of theirs / Hug the leg behind the knee / Take the sleeve on that side
+key | Foot flexed | It hooks around their leg.
+key | Chest on the knee | Lean in so they carry you.
+key | Sleeve grip | It takes away the post when you lift.
+bad | Reaching for it from flat on your back.
+feel | Their knee can't come forward.
+they | They kneel down | Go to butterfly guard
+they | They circle around | Turn with them and put your other foot on the hip
+open | b159 | Shin-to-shin sweep | Rock back and lift. | They lean over you
+open | b72 | Single-leg X | Slide your hips under and trade hooks. | They step their hips back
+go | slx | You get under the leg.
+go | situp | Your shin slips to the outside.
+@halfbutterfly | half-bot | Butterfly half guard | You hold one of their legs in half guard, and your other foot is a butterfly hook under the thigh.
+why | The hook lifts while the half guard keeps one of their feet from stepping.
+how | Get on your side with the trapped leg held low / Slide your top foot inside the other thigh / Get the underhook or hug the head and arm / Keep your head under their chin
+key | Knee out wide | It keeps the hook alive when they lean in.
+key | Hold the arm | On the side you'll tip them to.
+key | Lift, then move | Lift to make them light, then change the angle.
+bad | Lying flat with the hook. There's no lift.
+feel | They feel light on that side.
+they | They back out | Follow up to shin-to-shin
+they | They flatten your knee | Switch to deep half guard
+open | b148 | Hook sweep | Lift and pull the trapped arm. | They lean over your chest
+open | b161 | Come up to the dogfight | Kick with the hook and get to your knees. | They pull away from the hook
+go | butterfly | They free the trapped leg.
+go | deephalf | They stay tall over you.
+@quarter | half-bot | Quarter guard | You only have their foot or ankle between your legs.
+why | It isn't strong, but it stops mount and side control long enough for you to rebuild.
+how | Lock your legs around the ankle / Turn to your side / Frame on the neck and hip / Bring your top knee up to the shield
+key | Side, not back | Flat on your back you'll lose the foot in seconds.
+key | Frame first | Then fix your legs.
+key | Trap the heel | Turn your bottom foot out so the heel gets stuck.
+bad | Squeezing the ankle and waiting.
+feel | They have to stop and work on their foot.
+they | They pull the foot out | Shrimp right away and bring a knee in
+they | They crossface you | Get an underhook or a hand under the chin
+open | b7 | Knee shield | Bring the knee up between you. | They lift their chest to free the foot
+open | b172 | Take more of the leg | Drag it deeper with your heel. | They slide back to pull it out
+go | kshield | You get your knee between you.
+go | underhalf | You win the arm on the inside.
+@underkob | side-bot | Under knee on belly | Their shin is across your belly, and their other foot is posted wide.
+why | It hurts so that you'll push, and pushing gives them your arms. Your elbows and hips have to do the work.
+how | Keep your elbows on your ribs / Turn toward their knee / Put your near forearm under the shin / Breathe out and shrimp away
+key | No straight arms | Pushing the knee with a long arm is an armbar.
+key | Turn in | On your side there's less belly for the knee to sit on.
+key | Move when they switch | The weight comes off when they change sides.
+bad | Bridging straight up under the knee. It drops back harder.
+feel | The knee slides toward your hip when you turn.
+they | They grab your collar and knee | Strip the collar grip first
+they | They spin to the other side | Get your knees in while they're in the air
+open | b79 | Knee on belly escape | Push the knee toward their feet and shrimp. | Their weight is on the shin
+open | - | Turn in to a single leg | Hook the posted leg and come up. | Their posted foot is close to you | open-top
+go | side-bot | They drop back to chest pressure.
+go | open-bot | You get your knees in front of them.
+@underns | side-bot | Under north-south | They're lying on your chest, head to head, facing your feet.
+why | Their weight is right on your chest, but there's nobody guarding your hips or legs.
+how | Elbows in, forearms on their hips / Walk your body to one side / Turn onto that shoulder / Bring your knees through
+key | Hide your elbows | An open elbow is a kimura.
+key | Chin down | The north-south choke comes from the side of the neck.
+key | Angle before you turn | Straight under them, you carry it all.
+bad | Hugging their back. It pulls their weight onto you.
+feel | One of your shoulders comes off the mat.
+they | They circle with you | Keep turning until a knee gets in
+they | They wrap your neck | Two hands on the arm and turn to that side
+open | b170 | North-south escape | Get your angle, turn and swing your knees in. | Their weight goes to one side
+go | turt-bot | You make it to your knees.
+go | side-bot | They come back around to the side.
+@underkesa | side-bot | Under scarf hold | They sit at your side, hugging your head with one arm and your arm with the other.
+why | They lean on your ribs and stretch your arm. Getting that elbow back is most of the escape.
+how | Turn your trapped shoulder in / Pull the elbow back to the mat / Move your hips close to their back / Pick a bridge or a turn
+key | Elbow to the mat | Their armlocks end when it touches.
+key | Hips close | You can't roll them if your legs are far away.
+key | Look at them | Turning your face in makes it easier to breathe.
+bad | Pushing their face with a straight arm.
+feel | Your elbow is behind their back.
+they | They straighten your arm over their leg | Bend it and turn the thumb down
+they | They drop their head to the mat | Bridge toward the head
+open | b171 | Scarf hold escape | Get the elbow out and climb on the back. | They lean forward to hold you
+open | - | Bridge and roll | Lock your arms around their waist and go over your shoulder. | They lean back on you | side-top
+go | side-bot | They switch their hips back.
+@underhead | turt-bot | Caught in a front headlock | You're on your knees with their chest on the back of your head and an arm around your neck.
+why | Their weight is on your neck, so you can't lift your head. You have to clear the arm first.
+how | Two hands on the choking arm / Get your head up toward their armpit / Bring one foot up under you / Circle toward the arm you're holding
+key | Hands on the arm | Before anything else.
+key | Hips under you | Bent over, your neck holds them up.
+key | Never stay | Every second is a choke or their go-behind.
+bad | Grabbing their legs with your head down. It gives them the guillotine.
+feel | You can look forward instead of at the mat.
+they | They spin behind you | Sit through and face them
+they | They pull you into a guillotine | Get your body to the side away from the choke
+open | b180 | Peek out | Clear the elbow and come around behind. | They lean forward on your head
+open | b86 | Single leg | Head up and take the near leg. | Their feet come close
+go | turt-bot | They go behind you.
+@underhigh | mount-bot | Under high mount | Their knees are up in your armpits and your elbows are off the mat.
+why | Bridging does little because they sit on your chest and not your hips. You have to get lower or bring them lower.
+how | Hands protect your collar and neck / Push under one knee with the heel of your hand / Bridge and walk your shoulders down / Get one elbow back inside
+key | Neck first | They're close to every choke.
+key | Slide down | Out the bottom, not over the top.
+key | One elbow at a time | Even one makes them carry weight again.
+bad | Pushing up on their chest. That's the armbar.
+feel | Their weight goes back to your belly.
+they | They go to S-mount | Hide the elbow under your body and turn in
+they | They turn you onto your side | Guard your neck and get a knee inside
+open | b174 | High mount escape | Bring them back to a normal mount. | They sit up to attack
+open | b81 | Armbar escape | Lock your hands and come up. | They throw a leg over your face
+go | mount-bot | You get both elbows back inside.
+@underbody | back-bot | Body triangle on you | They have your back with their legs locked around your waist.
+why | The lock tires you, but the arm is what ends it. Work in that order.
+how | Two hands on the choking arm / Find which side their foot is locked on / Lean onto that side / Slide your hips down and turn into it
+key | Short breaths | Don't let the lock crush every breath out of you.
+key | Lean on the lock | It hurts their foot and gives you room.
+key | Shoulders down | Your back off their chest is what frees you.
+bad | Fighting the feet with both hands.
+feel | Their lock loosens or they switch sides.
+they | They switch the lock | Lean to the new side
+they | They stretch you out | Curl up and bring your knees in
+open | b175 | Body triangle escape | Turn into the locked side. | You're lying on their locked foot
+open | b176 | Late choke escape | Peel the hand off the back of your head. | The arm is already under your chin
+go | back-bot | They open the lock and go back to hooks.
+@flatback | back-bot | Flattened with hooks in | You're face down with their hooks in and their weight on your back.
+why | It's the worst spot in this list. Your hips are pinned, so you can't roll, and your neck is right there.
+how | Hands tight around your neck / Turn one hip toward the mat / Bring that knee up to your elbow / Get back to your side
+key | Neck before hips | You can't escape if you're being choked.
+key | One hip at a time | Lift one side to clear one hook.
+key | Don't push up | Doing a push-up opens your neck.
+bad | Reaching back to grab their hands or feet.
+feel | One knee is up beside you and you can breathe.
+they | They flatten you again | Do the same side again with your elbow to your knee
+they | They reach under your chin | Two hands on that wrist
+open | - | Turn to your side | Bring one knee up and slide that hip under. | Their weight shifts to choke you | back-bot
+open | b83 | Single hook escape | Clear the hook on the side you lifted. | One hook comes loose
+go | back-bot | You make it to your side.
+go | turt-bot | Both hooks come out.
 `);
 // how each position works: goal, where the weight goes, what they want, what to do first, common mistake
 window.POSINFO=Object.fromEntries(`

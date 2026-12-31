@@ -67,8 +67,8 @@ summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid v
 <section id="positions" class="band" hidden><div class="in"><h2>Where are you?</h2><p>Pick a position, then a tie, grip or move to take apart.</p><div id="resume"></div><input id="sfind" type="search" aria-label="Find a move, tie or grip" placeholder="Find a move, tie or grip"><div id="ladder"></div></div></section>
 
 <style>
-#grove{--floor:light-dark(#eceef2,#121419);--pos:light-dark(#14161a,#eef2fa);--post:light-dark(#fff,#14161a);--they:light-dark(#fff,#22262f);--edge:light-dark(#a3abba,#5c6577);--you:light-dark(#cde6bd,#274d2c);--fin:light-dark(#ffc9ce,#6a2530);--known:light-dark(#1d5bd1,#6fa2ff);--knownt:light-dark(#fff,#0b1220);--wire:light-dark(#6b7280,#8c98b0);--lane:light-dark(#dfe3ea,#1f242e);
-position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:480px;overflow:hidden;background:var(--floor)}
+#tree{--floor:light-dark(#eceef2,#121419);--pos:light-dark(#14161a,#eef2fa);--post:light-dark(#fff,#14161a);--they:light-dark(#fff,#22262f);--edge:light-dark(#a3abba,#5c6577);--you:light-dark(#cde6bd,#274d2c);--fin:light-dark(#ffc9ce,#6a2530);--known:light-dark(#1d5bd1,#6fa2ff);--knownt:light-dark(#fff,#0b1220);--wire:light-dark(#6b7280,#8c98b0);--lane:light-dark(#dfe3ea,#1f242e)}
+#grove{position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:480px;overflow:hidden;background:var(--floor)}
 #art{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #art text{font-family:Archivo,system-ui,sans-serif;fill:var(--ink);font-size:21px;font-weight:500;text-anchor:middle}#art .you text,#art .land text{font-weight:700}
 .they rect{fill:var(--they);stroke:var(--edge);stroke-width:2;stroke-dasharray:7 5}.you rect{fill:var(--you)}.you.fin rect{fill:var(--fin)}.land rect{fill:var(--pos)}#art .land text{fill:var(--post)}.on>.main rect{fill:var(--known)}#art .on>.main text{fill:var(--knownt)}.play circle{fill:var(--link);stroke:var(--floor);stroke-width:3}.play path{fill:var(--bg)}
@@ -77,11 +77,26 @@ position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-heigh
 .lane rect{fill:var(--lane)}#art .lane text{font-size:118px;font-weight:800}
 .wire{fill:none;stroke:var(--wire);stroke-width:3}.wire.main{stroke-width:9}
 #art .limb,#art .mv{transition:opacity .25s}#art.held .limb:not(.sel){opacity:.25}#art.hunt .mv:not(.hit){opacity:.13}#art .mv.sel>.main rect,#art .mv.hit>.main rect{stroke:var(--ink);stroke-width:5}
-.sap{fill:none;stroke:var(--link);stroke-width:8;stroke-linejoin:round;stroke-dasharray:16 12;animation:sap .9s linear infinite}.sap.thin{stroke-width:5;opacity:.75}.sap.roll{stroke:var(--red);stroke-width:14}@keyframes sap{to{stroke-dashoffset:-28}}
+.sap{fill:none;stroke:var(--link);stroke-width:8;stroke-linejoin:round;stroke-dasharray:16 12;animation:sap .9s linear infinite}.sap.thin{stroke-width:5;opacity:.75}@keyframes sap{to{stroke-dashoffset:-28}}
 .jump{display:flex;flex-wrap:wrap;gap:6px}.jump button{padding:8px 12px;font-size:15px}.ring{fill:none;stroke:var(--link);stroke-width:7}.flash{animation:flash 1.6s ease-out both}@keyframes flash{to{opacity:0}}
 #key{position:absolute;left:0;right:0;bottom:0;display:flex;gap:5px;margin:0;padding:8px 10px;list-style:none;font-size:13px;font-weight:600;line-height:1.2;background:var(--bg);border-top:1px solid var(--line);pointer-events:none}#key .d{--k:var(--they);outline:1.5px dashed var(--edge);outline-offset:-1.5px}#key li{padding:6px 7px;border-radius:6px;white-space:nowrap;background:var(--k);color:var(--t,var(--ink))}#grove:has(#sheet:not([hidden])) #key{display:none}
 .gtop{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;max-width:520px}.gtop input{box-shadow:0 2px 10px rgba(10,20,50,.12)}.gtop button{flex:none}
 .gz{position:absolute;right:12px;bottom:58px;display:grid;gap:6px}@media(pointer:coarse){.gz [data-z=in],.gz [data-z=out]{display:none}}#grove:has(#sheet:not([hidden])) .gz{display:none}.gz button{width:46px;padding:0;font-size:20px}.gz [data-z=fit]{font-size:14px}
+#guide{background:var(--floor);min-height:calc(100dvh - 52px);padding-top:14px}#guide h3{margin:22px 0 10px}
+.cb{display:block;width:100%;min-height:0;border:0;border-radius:8px;padding:9px 8px;font-size:15px;line-height:1.25;font-weight:700;text-align:center;overflow-wrap:break-word;background:var(--you);color:var(--ink)}.cb small{display:block;font-size:13px;font-weight:500;margin-top:2px}
+.cb.they{background:var(--they);border:2px dashed var(--edge);border-radius:12px;font-weight:500}.cb.fin{background:var(--fin)}.cb.land{background:var(--pos);color:var(--post)}.cb.known{background:var(--known);color:var(--knownt)}button.cb{min-height:46px}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;position:relative}.ar,.dn{position:relative;display:block;background:var(--wire)}.ar{height:3px;margin-right:7px}.dn{width:3px;height:20px;margin:0 auto 7px}.ar::after,.dn::after{content:'';position:absolute;border:6px solid transparent}.ar::after{left:100%;top:-4.5px;border-left:9px solid var(--wire);border-right:0}.dn::after{top:100%;left:-4.5px;border-top:9px solid var(--wire);border-bottom:0}
+.map{padding-top:14px}.map>.cb{width:62%;margin:auto;padding:12px}.mfork{width:50%;height:26px;margin:auto;border:3px solid var(--wire);border-bottom:0;margin-top:20px;position:relative}.mfork::before{content:'';position:absolute;left:50%;top:-23px;height:20px;border-left:3px solid var(--wire);transform:translateX(-50%)}
+.mcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.mcol{display:grid;gap:9px;background:linear-gradient(var(--wire),var(--wire)) center/3px 100% no-repeat}.mcol p{justify-self:center;margin:3px 0 0;padding:2px 10px;background:var(--lane);border-radius:8px;font-weight:700;font-size:15px}
+#crumbs{display:flex;gap:4px;overflow-x:auto;margin:10px calc(-1*max(5vw,16px)) 0;padding:0 max(5vw,16px);scrollbar-width:none}#crumbs button{flex:none;min-height:40px;padding:6px 10px;font-size:14px;background:none;border-color:var(--edge)}#crumbs [aria-current]{background:var(--lane);border-color:transparent}
+.hub{margin-top:12px}.hub>.cb{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;font-weight:400}.hub>.cb>div:last-child{flex:1}.hub h2{font-size:23px}.hub p{margin:5px 0 0;font-size:15px;line-height:1.35}.hub .anim{flex:none;width:104px}.hub .stage{aspect-ratio:1}.hub .gl span{display:none}.hub .stage button{color:var(--ink);padding:6px 8px;font-size:14px}.acts{display:flex;gap:8px;margin-top:8px}.acts button{flex:1;padding:8px}
+.grps{padding-top:2px;background:linear-gradient(var(--wire),var(--wire)) center top/3px 30px no-repeat}.grp{margin-top:14px;position:relative}.grp+.grp::before{content:'';position:absolute;left:50%;top:-14px;height:14px;border-left:3px solid var(--wire);transform:translateX(-50%)}
+.grp>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border-radius:10px;background:var(--you);font-size:18px;cursor:pointer;list-style:none}.grp.sub>summary{background:var(--fin)}.grp.pos>summary{background:var(--pos);color:var(--post)}.grp>summary b{flex:1;font-weight:800;line-height:1.2}.grp>summary span{font-weight:600;font-size:16px}
+.grp>summary::after,.mvd>summary::before{content:'';width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}.grp[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.gin{margin-left:9px;padding:12px 0 2px 13px;border-left:3px solid var(--wire)}.gin .fl{margin-bottom:12px}.gin>.fl::before,.mvd>summary::before,.gin>div>.fl::before{content:'';position:absolute;left:-13px;top:50%;width:13px;height:3px;border:0;background:var(--wire);transform:none}
+.mvd>summary{cursor:pointer;list-style:none}.mvd[open]{margin-bottom:22px}.mbody .fl{margin:0}.mbody .fl+.fl{margin-top:12px}.mbody{padding-top:1px}.under{margin:0 0 14px calc(50% + 14px);padding-top:0}.mbody>.anim{margin:0 0 14px}.mbody .cnt{font-weight:700;margin:16px 0 8px}.mvd>summary .cb.you::after{content:'';display:block;width:7px;height:7px;margin:5px auto 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.6}.mvd[open]>summary .cb.you::after{display:none}
+.mbody .anim>.ctl~*{display:none}.grp[open]+.grp::before{left:9px;transform:none}.grp[open]+.grp{margin-top:0;padding-top:14px}.grp[open]+.grp::before{top:0}#tree{scroll-margin-top:52px}
+.more{width:100%;margin-bottom:12px;background:none;border-color:var(--edge)}.kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
 #hint{position:absolute;left:0;right:0;top:70px;text-align:left;font-size:15px;font-weight:600;color:var(--ink);pointer-events:none;padding:0 16px;transition:opacity .4s}#hint.off{opacity:0}
 #sheet{position:absolute;left:0;right:0;bottom:0;max-height:64%;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(10,20,50,.2);padding:16px 16px 22px;animation:sheet .28s ease-out}@keyframes sheet{from{transform:translateY(40px);opacity:0}}
 #sheet .x{position:sticky;top:0;float:right;z-index:3;width:44px;min-height:44px;padding:0;font-size:22px;line-height:1;margin:-4px -4px 4px 8px}#sheet h2{font-size:24px}#sheet .stage{margin:12px 0 0;aspect-ratio:1.5}#sheet h3{margin:22px 0 10px}
@@ -102,13 +117,13 @@ position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-heigh
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 <section id="tree" hidden>
-<div id="grove"><svg id="art" role="img" aria-label="Flow charts of every move, one for each position, standing tie and guard. The position sits in the middle and branches out into what they do, your move, and the position it leads to. Use List for a text version."></svg>
-<div class="gtop"><input id="find" type="search" aria-label="Find a move" placeholder="Find a move"><button data-list="1">List</button></div>
+<div id="guide" class="band"><div class="in"><input id="tfind" type="search" aria-label="Find a move or position" placeholder="Find a move or position"><div id="crumbs" hidden></div><div id="tv"></div></div></div>
+<div id="grove" hidden><svg id="art" role="img" aria-label="Flow charts of every move, one for each position, standing tie and guard. The position sits in the middle and branches out into what they do, your move, and the position it leads to. Go back to positions for a text version."></svg>
+<div class="gtop"><input id="find" type="search" aria-label="Find a move" placeholder="Find a move"><button data-all="0">Back</button></div>
 <div class="gz"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Show all positions">All</button></div>
 <ul id="key" aria-label="Colors in the chart"><li style="--k:var(--pos);--t:var(--post)">Position</li><li class="d">They do</li><li style="--k:var(--you)">You do</li><li style="--k:var(--fin)">Submission</li><li style="--k:var(--known);--t:var(--knownt)">Locked in</li></ul>
 <div id="hint" class="off"></div>
 <div id="sheet" hidden></div></div>
-<div id="tlist" class="band" hidden><div class="in"><button data-list="0">Back to the charts</button><div id="branches"></div></div></div>
 </section>
 
 <style>
@@ -158,6 +173,7 @@ position:relative;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-heigh
 <script src="study.js"></script>
 <script src="forces.js"></script>
 <script src="setups.js"></script>
+<script src="moves.js"></script>
 <script src="openers.js"></script>
 <script src="sides.js"></script>
 <script src="grips.js"></script>
@@ -233,7 +249,7 @@ const C=[
 ['b50','kob','They lie flat and cover up under knee on belly. How do you mount?',['Keep your shin heavy across the belly','Block their hips with your hand','Slide your knee down to the mat on the far side','Pull your foot tight to their hip','Settle your hips low in mount'],'Slide the knee, don\'t swing the leg over.'],
 ['b51','mount-top','Their elbows are tight but the neck is open in mount. What do you attack?',['Slide one hand deep in the collar, palm up','Reach over and grip the other side of the collar','Lower your head toward the mat','Bring your elbows back toward your ribs','Turn your wrists and squeeze slowly'],'The first hand decides it. Get it behind the neck.'],
 ['b52','mount-top','Their hand is near the mat beside their head in mount. What submission is this?',['Pin the wrist to the mat, elbow by their head','Slide your other arm under their upper arm','Grab your own wrist','Drag their elbow down toward their ribs','Lift the elbow slowly, wrist stays on the mat'],'Paint the mat with the back of their hand.'],
-['b53','mount-top','Their arm ends up across their own face in mount. What choke is there?',['Push the arm across and pin it with your head','Wrap your arm around their neck','Lock your hands, your head tight against their arm','Slide off to the side the arm points to','Hips low, squeeze and lean in'],'Close the space beside their neck with your shoulder.'],
+['b53','mount-top','Their arm ends up across their own face in mount. What choke is there?',['Push the arm across and pin it with your head','Wrap your arm around their neck','Lock your hands, your head tight against their arm','Slide off on the side of the trapped arm','Hips low, squeeze and lean in'],'Close the space beside their neck with your shoulder.'],
 ['b54','mount-top','They turn onto their side under mount. How do you follow?',['Slide one knee up behind their head','Keep your other foot tight against their belly','Get your seatbelt, hands clasped','Sit back and pull them with you','Put your second hook in'],'Stay on your toes and ride high as they turn.'],
 ['b55','mount-top','They hug you tight in mount. What choke works without space?',['Slide one arm behind their head','Put four fingers of that hand inside your other sleeve','Bring your other hand across their throat','Straighten the wrist and point the hand down','Lean your weight in and squeeze'],'Hide the setup with your head next to theirs.'],
 ['b56','back-top','They tuck their chin and hide from the rear naked choke. What works with the gi?',['Feed the far collar to your choking hand, deep','Grab their pants at the knee with your other hand','Lean to your choking side and angle your hips out','Put your leg over their shoulder','Pull the collar and stretch them out slowly'],'Cut the angle first. Straight behind them it won\'t tighten.'],
@@ -550,11 +566,13 @@ They get one hook in > Hand fight and clear it before the second > turt-bot
 - The second hook goes in > Switch to the back escape > back-bot
 `;
 const G={};{let p,m;for(const l of TREE.trim().split('\n')){if(l[0]==='@'){G[p=l.slice(1)]=[];continue}const c=l[0]==='-',a=(c?l.slice(2):l).split(' > ');if(c)m.re.push(a);else G[p].push(m={w:a[0],m:a[1],to:a[2],c:a[3],re:[]})}}
+// the text-only moves in moves.js join the drills, the tree, free flow and the study pages here
+for(const v of window.MOVES||[]){C.push({id:v.id,p:v.p,q:`${v.w}. Walk through it: ${v.n}.`,s:v.s,t:v.t});NAME[v.id]=v.n;G[v.p].push({w:v.w,m:v.n,to:v.to,c:v.id,re:v.re});(window.MORE||={})[v.id]=v.d;(window.WHY||={})[v.id]=v.why}
 // 3D still for each position: move, step, and 1 if you and your partner trade places
 const POSE={'back-top':'b22:0:0','mount-top':'b19:0:0',kob:'kob:2:0','side-top':'sccross:2:0','turt-top':'b24:4:0','half-top':'b15:0:0',head:'b24:3:0','open-top':'b14:0:0','guard-top':'b12:0:0',stand:'b23:0:0','guard-bot':'b11:0:0','open-bot':'b14:0:1','half-bot':'b15:0:1','turt-bot':'b24:4:1','side-bot':'b16:0:1','mount-bot':'b2:0:0','back-bot':'b1:0:0'};
 // counters that already have their own card
-const ALSO={'Switch to the armbar':'b11','Switch to the triangle':'b10','Go straight to the elbow-knee escape':'b3','Switch to the back escape':'b1','Sit up into the hip bump':'b9','Flatten them and pass half guard':'b15','Drop back to chest pressure':'b16','Go straight back the other way':'b14','Switch to the guard kimura':'b62','Switch to the guard guillotine':'b63','Switch to the omoplata':'b65','Switch to the sickle sweep':'b70','Switch to the bow and arrow':'b56','Switch to the kimura':'b46','Switch to a double leg':'b26','Switch to a single leg':'b23','Shrimp and close your guard':'b78','Spin behind':'b32','Attack that arm with the americana':'b52','Follow into a single leg':'b23'};
-const tn=k=>k==='tap'?'Submission':TN[k]?.[0]||window.SETUPS[k].n,low=k=>/^(Russian|De La|Reverse De|North|S-|X-)/.test(tn(k))?tn(k):tn(k)[0].toLowerCase()+tn(k).slice(1),chip=k=>`<span class="to${k==='tap'?' tap':''}">${k==='tap'?'Submission':'\u2192 '+tn(k)}</span>`,tipOf=k=>TIP[k]||pos(k)[3];
+const ALSO={'Switch to the armbar':'b11','Switch to the triangle':'b10','Go straight to the elbow-knee escape':'b3','Switch to the back escape':'b1','Sit up into the hip bump':'b9','Flatten them and pass half guard':'b15','Drop back to chest pressure':'b16','Go straight back the other way':'b14','Switch to the guard kimura':'b62','Switch to the guard guillotine':'b63','Switch to the omoplata':'b65','Switch to the sickle sweep':'b70','Switch to the bow and arrow':'b56','Switch to the kimura':'b46','Switch to a double leg':'b26','Switch to a single leg':'b23','Shrimp and close your guard':'b78','Spin behind':'b32','Attack that arm with the americana':'b52','Follow into a single leg':'b23','Switch to the baseball bat choke':'b49','Switch to the mounted triangle':'b130','Switch to a mounted triangle':'b130','Switch to the cross collar choke':'b64','Switch to the front headlock guillotine':'b31','Switch to the outside reap':'b90','Reap the leg behind you as an outside reap':'b90','Turn in for the hip throw':'b92','Switch to the waiter sweep':'b162','Go the other way with the Homer sweep':'b163','Switch to the single-leg X on it':'b72','Go to the arm triangle on that arm':'b53','Go to the armbar on the same arm':'b48','Take the far-side armbar':'b48','Go to the seatbelt escape':'b1','Go back to the americana':'b18','Isolate that arm for the americana':'b18','Take the straight ankle lock':'b38','Roll under for the berimbolo':'b150','Attack it with an armbar':'b11','Take the kimura on it':'b62','Sit up into the single leg on that side':'b23','Go straight into the single leg':'b23','Follow with a double leg':'b26','Shoot the double leg':'b26','Stop there and hit a double leg':'b26','Follow into an inside trip':'b91','Keep going the same way with an inside trip':'b91','Pull them down with the snap':'b27','Snap them down again':'b27','Follow into the butterfly sweep':'b71','Follow up into the hip bump':'b9','Use the space for the elbow-knee escape':'b3','Trap that hand and go to the crucifix':'b139','Put a leg over the shoulder for the bow and arrow':'b56','Finish the crossface pass':'b15','Drop into the knee slice':'b13','Go through as a knee slice':'b13','Knee slice over the bottom leg':'b13','Drop one leg and slice through':'b13','Go to technical mount':'b54','Climb to high mount, then armbar':'b20','Take the armbar on it':'b20','Use the grip to hip bump':'b9','Come up on the underhook for the dogfight':'b161','Sit through to guard':'b85','Hold the sleeves and use the armbar':'b11','Switch to a triangle':'b10','Hook the near leg with De La Riva':'b149','Lock your hands for the body lock':'b30','Stay tight and go to the body lock':'b30','Keep your head tight and switch to a body lock':'b30','Shoot the near leg':'b23','Take the single leg as they circle':'b23','Let go and spin behind':'b32','Slide the collar choke in':'b136','Give it up and switch to the armbar':'b57','Go back to flattening them':'b15'};
+const tn=k=>k==='tap'?'Submission':TN[k]?.[0]||window.SETUPS[k].n,low=k=>/^(Russian|De La|Reverse De|North|S-|X-|K-)/.test(tn(k))?tn(k):tn(k)[0].toLowerCase()+tn(k).slice(1),chip=k=>`<span class="to${k==='tap'?' tap':''}">${k==='tap'?'Submission':'\u2192 '+tn(k)}</span>`,tipOf=k=>TIP[k]||pos(k)[3];
 const cardOf=id=>id&&C.find(c=>c.id===id);
 const pickBtn=(w,m,to,at,c,cls='')=>`<button class="pick ${cls}" ${at}><span class="if">${w}</span><b>${m}</b>${to?chip(to):''}${c&&A[c.id]?'<span class="go3">Watch</span>':''}</button>`;
 const stillBox=(id)=>`<div class="anim" data-still="${id}"><div class="stage"></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div></div>`;
@@ -565,13 +583,14 @@ const callIt=b=>NAME[b.c]||b.m;
 
 // ---- the tree: one flow chart per position. The position is in the middle and its moves branch up, down, left and right:
 // they do > you do > the next position, with their counters carrying on from your move
-const TIES=Object.keys(window.SETUPS||{}).filter(i=>SETUPS[i].p==='stand'),GUARDS=['overhookg','highguard','kshield','underhalf','deephalf','lockdown','colsleeveg','spider','lasso','dlr','rdlr','butterfly','slx','xguard'].filter(i=>window.SETUPS?.[i]),SIDEC=Object.keys(window.SIDES||{}).filter(i=>window.SETUPS?.[i]),CHARTS=[...TIES,...GUARDS,...SIDEC],TG={},fromOf=k=>SETUPS[k].p==='stand'?'Tie from standing':'From '+low(SETUPS[k].p),onChart=k=>TN[k]||CHARTS.includes(k)?k:SETUPS[k].p,chartOf=k=>G[k]||TG[k];
+// columns on the tree, left to right: the guard families, then the rest
+const have=l=>l.map(c=>c.filter(k=>TN[k]||window.SETUPS?.[k]));
+const FAMILY=have([['guard-bot','overhookg','rubber','highguard'],['open-bot','colsleeveg','spider','lasso','shinshin','situp'],['dlr','rdlr','kguard','butterfly','slx','xguard','fifty'],['half-bot','kshield','underhalf','halfbutterfly','deephalf','lockdown','quarter']]);
+const ONTOP=have([['guard-top','postureg','combat','open-top','headq','legdrag','overunderpass','half-top','crosshalf','smashhalf','tqmount'],['side-top','crosschest','sprawl','hipblock','kuzure','kesa','revkesa','northsouth','kob','head','chinstrap','highelbow'],['mount-top','lowmount','highmount','smount','techmount','giftwrap','back-top','seatbeltb','bodytri','standback','truck','turt-top','turtseat','crucifix']]),STUCK=have([['side-bot','underkob','underns','underkesa','mount-bot','underhigh','back-bot','underbody','flatback','turt-bot','underhead']]);
+const TIES=Object.keys(window.SETUPS||{}).filter(i=>SETUPS[i].p==='stand'),SIDEC=Object.keys(window.SIDES||{}).filter(i=>window.SETUPS?.[i]),CHARTS=[...TIES,...[...FAMILY,...ONTOP,...STUCK].flat().filter(k=>!TN[k])],TG={},fromOf=k=>SETUPS[k].p==='stand'?'Tie from standing':'From '+low(SETUPS[k].p),onChart=k=>TN[k]||CHARTS.includes(k)?k:SETUPS[k].p,chartOf=k=>G[k]||TG[k];
 for(const k of CHARTS)TG[k]=[...SETUPS[k].open.map(([c,n,,w,to])=>{const at=whereIs(c);return {w,m:n,to:to||G[at[0]][at[1]].to,c:c==='-'?null:c,re:[]}}),...SETUPS[k].go.map(([to,w])=>({w:w.split('. ')[0].replace(/\.$/,''),m:'Switch to '+low(to),to:onChart(to),sw:to,re:[]}))];
 const TR={hub:{},leaf:{},cam:{x:0,y:0,z:.1},sel:null,z0:.1};
 const UPPER=['back-top','mount-top','kob','side-top','turt-top','half-top','head','open-top','guard-top','stand'],LOWER=['guard-bot','open-bot','half-bot','turt-bot','side-bot','mount-bot','back-bot'];
-// columns on the tree, left to right: the guard families, then the rest
-const FAMILY=[['guard-bot','overhookg','highguard'],['open-bot','colsleeveg','spider','lasso'],['dlr','rdlr','butterfly','slx','xguard'],['half-bot','kshield','underhalf','deephalf','lockdown']];
-const ONTOP=[['guard-top','open-top','half-top','head'],['side-top','crosschest','sprawl','hipblock','kuzure','kesa','revkesa','northsouth'],['kob','mount-top','back-top','turt-top']],STUCK=[['side-bot','mount-bot','back-bot','turt-bot']];
 // box width, the two columns on each side of the middle, and the height of the position box
 const BW=164,IN=31,OUT=IN+BW+32,HALF=OUT+BW,HH=84,HW=340;
 const pen=document.createElement('canvas').getContext('2d');
@@ -597,7 +616,7 @@ const island=k=>{const Q=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([s,d])=>({s,d,y:HH/2
   const up=Math.max(HH/2,Q[0].y-46,Q[1].y-46),dn=Math.max(HH/2,Q[2].y-46,Q[3].y-46);
   return {up,dn,draw:(cx,cy)=>{const cs=chartOf(k).map(b=>cardOf(b.c)).filter(Boolean),n=cs.filter(solid).length,L=wrapT(tn(k),HALF*2-70,'800 112px'),lh=L.length*114+56;
     TR.hub[k]={x0:cx-HALF,x1:cx+HALF,y0:cy-up,y1:cy+dn,cx,cy};
-    return `<g class="limb" data-k="${k}"><rect x="${cx-HALF}" y="${cy-up}" width="${HALF*2}" height="${up+dn}" fill="transparent"/>${wire(`M${cx} ${cy-Math.max(Q[0].last,Q[1].last)}V${cy+Math.max(Q[2].last,Q[3].last)}`)}${Q.map(q=>q.in.map(([b,y])=>b.put(cx,cy+q.d*y,q.s,q.d)).join('')).join('')}<g class="head" data-p="${k}"><rect x="${cx-HW/2}" y="${cy-HH/2}" width="${HW}" height="${HH}" rx="8"/><text x="${cx}" y="${cy+2}">${tn(k)}</text><text class="n" x="${cx}" y="${cy+28}">${TG[k]?fromOf(k):`${n} of ${cs.length} locked in`}</text></g><g class="far0" transform="translate(${cx} ${cy})"><g><rect x="${-HALF}" y="${-lh/2}" width="${HALF*2}" height="${lh}" rx="26"/>${L.map((l,i)=>`<text y="${-lh/2+118+i*114}">${l}</text>`).join('')}</g></g></g>`}}};
+    return `<g class="limb" data-k="${k}"><rect x="${cx-HALF}" y="${cy-up}" width="${HALF*2}" height="${up+dn}" fill="transparent"/>${wire(`M${cx} ${cy-Math.max(Q[0].last,Q[1].last)}V${cy+Math.max(Q[2].last,Q[3].last)}`)}${Q.map(q=>q.in.map(([b,y])=>b.put(cx,cy+q.d*y,q.s,q.d)).join('')).join('')}<g class="head" data-p="${k}"><rect x="${cx-HW/2}" y="${cy-HH/2}" width="${HW}" height="${HH}" rx="8"/><text x="${cx}" y="${cy+2}"${(()=>{pen.font='800 32px Archivo, system-ui, sans-serif';const w=pen.measureText(tn(k)).width;return w>HW-32?` style="font-size:${(32*(HW-32)/w).toFixed(1)}px"`:''})()}>${tn(k)}</text><text class="n" x="${cx}" y="${cy+28}">${TG[k]?fromOf(k):`${n} of ${cs.length} locked in`}</text></g><g class="far0" transform="translate(${cx} ${cy})"><g><rect x="${-HALF}" y="${-lh/2}" width="${HALF*2}" height="${lh}" rx="26"/>${L.map((l,i)=>`<text y="${-lh/2+118+i*114}">${l}</text>`).join('')}</g></g></g>`}}};
 const plant=()=>{const GAP=130,MID=190,W1=HALF*2,X=[0,W1+GAP,2*W1+GAP+MID,3*W1+2*GAP+MID],W=X[3]+W1,cx=W/2,st=island('stand');let art=st.draw(cx,st.up),f=st.up+st.dn+70,H=0,wires='';
   // the ties: a row of four charts, twice, all hanging off the line down from standing
   art+=`<g class="lane"><rect x="${cx-770}" y="${f}" width="1540" height="180" rx="30"/><text x="${cx}" y="${f+130}">Pick a tie</text></g>`;f+=270;
@@ -613,7 +632,7 @@ const plant=()=>{const GAP=130,MID=190,W1=HALF*2,X=[0,W1+GAP,2*W1+GAP+MID,3*W1+2
   H=Math.max(cols(ONTOP,0,fork+310),cols(STUCK,3,fork+310))-110+130;
   TR.W=W;TR.H=H-130;return wires+art};
 const paint=()=>{$('art').innerHTML=`<g id="world">${plant()}<g id="saps"></g></g>`};
-document.fonts?.load('700 21px Archivo').then(()=>{if(view==='tree'&&!TR.list){paint();mark();aim()}}).catch(()=>{});
+document.fonts?.load('700 21px Archivo').then(()=>{if(view==='tree'&&TR.all){paint();mark();aim()}}).catch(()=>{});
 const aim=()=>{const {x,y,z}=TR.cam;$('world')?.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${z.toFixed(4)})`);const a=$('art');a.classList.toggle('far',z<.36);a.classList.toggle('tiny',z<.2);a.style.setProperty('--s',Math.min(1,Math.pow(TR.z0/z,.6)).toFixed(3))};
 let easeId=0;
 const swoop=(to,now)=>{cancelAnimationFrame(easeId);if(now||calm.matches){TR.cam=to;return aim()}const a={...TR.cam},t0=performance.now(),run=t=>{const u=Math.min(1,(t-t0)/520),e=1-Math.pow(1-u,3),z=a.z*Math.pow(to.z/a.z,e),k=Math.abs(to.z-a.z)<1e-4?e:(z-a.z)/(to.z-a.z);
@@ -624,15 +643,13 @@ const frame=(x0,y0,x1,y1,now,cap=1.1)=>{const {w,h}=room(),pad=14,top=66,z=Math.
 const fitAll=now=>{const {w,h}=room();TR.z0=Math.min((w-24)/TR.W,Math.max(.11,2.2*(h-140)/TR.H));swoop({z:TR.z0,x:(w-TR.W*TR.z0)/2,y:70},now)};
 // right-angle route from a point to a position's box
 const flowTo=(x,y,s,k,cls)=>{const o=TR.hub[k],g=x+s*34;return `<path class="sap ${cls}" d="M${x} ${y}H${g}V${o.cy}H${o.cx+(g<o.cx?-HW/2:HW/2)}"/>`};
-const fromHub=(k,to,cls)=>{const o=TR.hub[k],s=TR.hub[to].cx<o.cx?-1:1;return flowTo(s<0?o.x0:o.x1,o.cy,s,to,cls)};
 const ringOn=(k,c='')=>{const o=TR.hub[k];return `<rect class="ring ${c}" x="${o.cx-HW/2-10}" y="${o.cy-HH/2-10}" width="${HW+20}" height="${HH+20}" rx="16"/>`};
 const mark=()=>{const t=TR.sel,a=$('art');a.classList.toggle('held',!!t);a.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));let h='';
   if(t){const on=new Set([t.k]);if(t.i!=null){const b=chartOf(t.k)[t.i],L=TR.leaf[t.k+':'+t.i];a.querySelector(`[data-m="${t.k}:${t.i}"]`)?.classList.add('sel');if(b.to!=='tap'){on.add(b.to);if(b.to!==t.k)h+=flowTo(L.rx,L.ry,L.s,b.to,'')+ringOn(b.to)}b.re.forEach(x=>{if(x[2]!=='tap'&&x[2]!==t.k){on.add(x[2]);h+=flowTo(L.rx,L.ry,L.s,x[2],'thin')}})}
     else new Set(chartOf(t.k).map(b=>b.to).filter(x=>x!=='tap'&&x!==t.k)).forEach(x=>on.add(x));
     on.forEach(k=>a.querySelector(`.limb[data-k="${k}"]`)?.classList.add('sel'))}
-  if(TR.roll?.length>1)for(let i=1;i<TR.roll.length;i++)if(TR.roll[i]!==TR.roll[i-1])h+=fromHub(TR.roll[i-1],TR.roll[i],'roll');
   $('saps').innerHTML=h;$('hint').hidden=!!t;if(t)$('hint').classList.add('off')};
-const closeSheet=()=>{TR.sel=null;TR.roll=null;$('sheet').hidden=true;$('sheet').innerHTML='';mark()};
+const closeSheet=()=>{TR.sel=null;$('sheet').hidden=true;$('sheet').innerHTML='';mark()};
 // one position's chart fills the width, with the position in the middle
 const lookAt=(k,now)=>{const o=TR.hub[k],{w,h}=room(),top=70,foot=$('sheet').hidden?52:0,H=h-top-foot,z=Math.min(.95,(w-16)/(HALF*2),Math.max(.6,H/(o.y1-o.y0)));
   // small screens can't hold the whole chart, so lean toward the side with more branches
@@ -640,19 +657,58 @@ const lookAt=(k,now)=>{const o=TR.hub[k],{w,h}=room(),top=70,foot=$('sheet').hid
 const dive=k=>{if(!$('sheet').hidden)closeSheet();lookAt(k);$('saps').innerHTML=ringOn(k,'flash')};
 const plainStill=k=>`<div class="anim" data-still="${POSE[k]}"><div class="stage"></div></div>`;
 const showSheet=h=>{const sh=$('sheet');sh.hidden=false;sh.style.animation='none';sh.innerHTML=`<button class="x" data-shut aria-label="Close">\u00d7</button>`+h;sh.scrollTop=0;const b=sh.querySelector('.anim');if(b)openAnim(b)};
-const openPos=(k,now,snap)=>{TR.sel={k};if(TG[k]){showSheet(`<p class="soft" style="margin:0">${fromOf(k)}</p><h2>${tn(k)}</h2><p>${SETS[k].is}</p><button class="go" data-study="${k}" style="width:100%;margin-top:8px">Study this ${TIES.includes(k)?'tie':SIDEC.includes(k)?'type':'guard'}</button>${SIDEC.includes(k)?`<button data-fft="${k}" style="width:100%;margin-top:8px">Flow from here</button>`:''}<p class="soft">Close this to read the chart. Tap a solid box to jump to that chart.</p>`);mark();return lookAt(k,now)}
-  const n=G[k].length;showSheet(`<div class="peek">${plainStill(k)}<div><h2>${tn(k)}</h2><p>${tipOf(k)}</p></div></div><div class="two"><button class="go" data-ff="${k}">Flow from here</button><button data-f="${k}">Drill it</button></div><button data-study="${k}" style="width:100%;margin-top:8px">Study this position</button>${OPEN[k]?`<button data-study="open:${k}" style="width:100%;margin-top:8px">Break the stalemate</button>`:''}${(()=>{const l=CHARTS.filter(i=>SETUPS[i].p===k);return l.length?`<h3>${k==='stand'?'Ties':k==='side-top'?'Types':'Guards'} with their own chart</h3><div class="jump">${l.map(i=>`<button data-chart="${i}">${SETUPS[i].n}</button>`).join('')}</div>`:''})()}${TR.roll?.length>1?'<p class="soft">The red line is the roll you just did.</p>':`<p class="soft">${n} moves from here. Close this to read the chart.</p>`}`);if(snap)world()?.adopt(snap);mark();lookAt(k,now)};
-const openMove=(k,i,now)=>{const b=chartOf(k)[i];if(b.sw){return dive(b.to)}TR.roll=null;TR.sel={k,i};const ff=TG[k]?(b.c?whereIs(b.c).join(':'):null):k+':'+i,c=cardOf(b.c),an=c&&A[c.id];
+const openPos=(k,now)=>{TR.sel={k};if(TG[k]){showSheet(`<p class="soft" style="margin:0">${fromOf(k)}</p><h2>${tn(k)}</h2><p>${SETS[k].is}</p><button class="go" data-study="${k}" style="width:100%;margin-top:8px">Study this ${TIES.includes(k)?'tie':SIDEC.includes(k)?'type':FAMILY.flat().includes(k)?'guard':'position'}</button>${SIDEC.includes(k)?`<button data-fft="${k}" style="width:100%;margin-top:8px">Flow from here</button>`:''}<p class="soft">Close this to read the chart. Tap a solid box to jump to that chart.</p>`);mark();return lookAt(k,now)}
+  const n=G[k].length;showSheet(`<div class="peek">${plainStill(k)}<div><h2>${tn(k)}</h2><p>${tipOf(k)}</p></div></div><div class="two"><button class="go" data-ff="${k}">Flow from here</button><button data-f="${k}">Drill it</button></div><button data-study="${k}" style="width:100%;margin-top:8px">Study this position</button>${OPEN[k]?`<button data-study="open:${k}" style="width:100%;margin-top:8px">Break the stalemate</button>`:''}${(()=>{const l=CHARTS.filter(i=>SETUPS[i].p===k);return l.length?`<h3>${k==='stand'?'Ties':k==='side-top'?'Types':FAMILY.flat().includes(k)?'Guards':'Versions'} with their own chart</h3><div class="jump">${l.map(i=>`<button data-chart="${i}">${SETUPS[i].n}</button>`).join('')}</div>`:''})()}<p class="soft">${n} moves from here. Close this to read the chart.</p>`);mark();lookAt(k,now)};
+const openMove=(k,i,now)=>{const b=chartOf(k)[i];if(b.sw){return dive(b.to)}TR.sel={k,i};const ff=TG[k]?(b.c?whereIs(b.c).join(':'):null):k+':'+i,c=cardOf(b.c),an=c&&A[c.id];
   showSheet(`<p class="soft" style="margin:0">${tn(k)}. ${b.w}.</p><h2>${callIt(b)}</h2>${chip(b.to)}`+(an?anim(c.id).replace('class="anim"','class="anim" data-once'):plainStill(b.to==='tap'?(TN[k]?k:SETS[k].p):b.to)+`<p class="soft">Not animated yet. This is where it ${b.to==='tap'?'starts':'leaves you'}.</p>`)+
     (c?studyBtn(c.id,'margin-top:14px','go'):'')+`<div class="two" style="margin-top:8px">${ff?`<button data-ff="${ff}">Play in free flow</button>`:''}${b.to==='tap'||b.to===k?`<button data-look="${k}">Back to ${low(k)}</button>`:`<button data-look="${b.to}">Follow to ${low(b.to)}</button>`}</div>`+
     (c?`<ol>${c.s.map(x=>`<li>${E(x)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}`:'')+
     (b.re.length?`<h3>If they counter</h3>`+b.re.map(x=>{const w=ALSO[x[1]]&&whereIs(ALSO[x[1]]);return pickBtn(x[0],x[1],x[2],w?`data-open="${w.join(':')}"`:x[2]==='tap'?'disabled':`data-look="${x[2]}"`,cardOf(ALSO[x[1]]))}).join(''):''));mark();
   const L=TR.leaf[k+':'+i];frame(L.x0,L.y0-14,L.x1,L.y1+14,now,.95)};
-const list=()=>{const q=$('find').value.trim().toLowerCase();let h='';for(const k of ['stand',...TIES,...LOWER.flatMap(k=>[k,...GUARDS.filter(i=>SETUPS[i].p===k)]),...UPPER.filter(k=>k!=='stand').flatMap(k=>[k,...SIDEC.filter(i=>SETUPS[i].p===k)])]){const m=chartOf(k).map((b,i)=>[b,i]).filter(([b])=>hit(b,q));if(m.length)h+=`<h3 style="margin:26px 0 10px">${tn(k)}</h3>`+m.map(([b,i])=>pickBtn(b.w,callIt(b),b.to,`data-open="${k}:${i}"`,cardOf(b.c))).join('')}
-  $('branches').innerHTML=h||'<p>No match. Try a shorter word, like \u201cback\u201d or \u201cchoke\u201d.</p>'};
 const hit=(b,q)=>!q||[b.w,b.m,callIt(b),b.to==='tap'?'submission':'',...b.re.map(x=>x[0]+' '+x[1])].join(' ').toLowerCase().includes(q);
 const hunt=()=>{const q=$('find').value.trim().toLowerCase(),a=$('art');a.classList.toggle('hunt',!!q);if(!$('sheet').hidden)closeSheet();let x0=1e9,y0=1e9,x1=0,y1=0,n=0;a.querySelectorAll('.mv').forEach(e=>{const [k,i]=e.dataset.m.split(':'),on=!!q&&hit(chartOf(k)[+i],q);e.classList.toggle('hit',on);if(on){const L=TR.leaf[e.dataset.m];n++;x0=Math.min(x0,L.x0);x1=Math.max(x1,L.x1);y0=Math.min(y0,L.y0-30);y1=Math.max(y1,L.y1+30)}});
   $('hint').hidden=false;$('hint').classList.toggle('off',!q);$('hint').textContent=!q?'':n?n+(n===1?' match':' matches'):'No match. Try a shorter word, like \u201cback\u201d.';if(n)frame(x0,y0,x1,y1,false,1);else if(!q)fitAll()};
+// ---- the tree, one position at a time. It opens on a map of the main positions. Open one and its moves are sorted into
+// closed groups. Counters stay inside the move they belong to, and tapping where a move lands takes you there
+const TV={k:null,trail:[]},OVER=['guard-top','open-top','half-top','side-top','kob','mount-top'],REAR=['back-top','turt-top'],GDS=['guard-bot','open-bot','half-bot'],CORE=5;
+const KINDS=['Open the guard and defend','Takedowns','Passes','Sweeps','Get back to guard','Come up on top','Hold or move on','Submissions','Take the back','Get behind them','Set it up','Keep or change guard','Get to a safer spot','Defend and set up'];
+const kindOf=(k,b)=>{const p=TN[k]?k:SETUPS[k].p,t=b.to,over=OVER.includes(t);if(t==='tap')return 'Submissions';
+  if(p==='stand')return over?'Takedowns':REAR.includes(t)?'Get behind them':'Defend and set up';
+  if(GDS.includes(p))return over?'Sweeps':REAR.includes(t)?'Take the back':'Keep or change guard';
+  if(/-bot$/.test(p))return over||REAR.includes(t)?'Come up on top':GDS.includes(t)?'Get back to guard':'Get to a safer spot';
+  if(t==='back-top'&&p!=='back-top')return 'Take the back';
+  if(/^(guard|open|half)/.test(p))return ['side-top','kob','mount-top'].includes(t)?'Passes':p==='guard-top'?'Open the guard and defend':'Set it up';
+  return 'Hold or move on'};
+const kidsOf=k=>G[k]?CHARTS.filter(i=>SETUPS[i].p===k):[],kidName=k=>({stand:'Ties',head:'Types of grip','guard-top':'Ways to set up','open-top':'Passing positions','half-top':'Passing positions','turt-top':'Ways to hold them','open-bot':'Types of open guard','half-bot':'Types of half guard'})[k]||(/-bot$/.test(k)&&k!=='guard-bot'?'Harder spots':'Types of '+low(k));
+const landBtn=(to,from,small)=>to==='tap'?'<span class="cb fin">Submission</span>':`<button class="cb land" data-tk="${to}"${from!=null?` data-from="${from}"`:''}>${small?`<small>${small}</small>`:''}${tn(to)}</button>`;
+const mvRow=(k,b,i)=>b.sw?`<div class="fl"><span class="cb they">${b.w}</span><i class="ar"></i>${landBtn(b.sw)}</div>`:(c=>`<details class="mvd" data-mi="${i}"><summary class="fl"><span class="cb they">${b.w}</span><i class="ar"></i><span class="cb you${b.to==='tap'?' fin':''}${c&&solid(c)?' known':''}">${E(callIt(b))}${c&&A[c.id]?'<small>In 3D</small>':''}</span></summary><div class="mbody"></div></details>`)(cardOf(b.c));
+// what a move hides until you open it
+const mvBody=(k,i)=>{const b=chartOf(k)[i],c=cardOf(b.c),at=b.c&&whereIs(b.c),re=b.re.length||!at?b.re:G[at[0]][at[1]].re,ff=at?at.join(':'):G[k]?k+':'+i:null;
+  return (b.to==='tap'?'':`<div class="under"><i class="dn"></i>${b.to===k?'<span class="cb land">You stay here</span>':landBtn(b.to,i,'You land in')}</div>`)+`${c&&A[c.id]?anim(c.id).replace('class="anim"','class="anim" data-once'):''}`+
+    (re.length?`<p class="cnt">If they counter</p>`+re.map(([w,a,to])=>{const s=ALSO[a]&&whereIs(ALSO[a]);return `<div class="fl"><span class="cb they">${w}</span><i class="ar"></i>${s?`<button class="cb you${to==='tap'?' fin':''}" data-tk="${s[0]}" data-ti="${s[1]}" data-from="${i}">${a}<small>See this move</small></button>`:`<span class="cb you${to==='tap'?' fin':''}">${a}</span>`}</div>${to==='tap'||to===k?'':`<div class="under"><i class="dn"></i>${landBtn(to,i)}</div>`}`}).join(''):'')+
+    (c||ff?`<div class="two">${c?`<button class="go" data-study="${c.id}">Study this move</button>`:''}${ff?`<button data-ff="${ff}">Play in flow</button>`:''}</div>`:'')};
+const group=(t,cls,n,h,open)=>`<details class="grp ${cls}"${open?' open':''}><summary><b>${t}</b><span>${n}</span></summary><div class="gin">${h}</div></details>`;
+const capped=l=>l.length>CORE+1?l.slice(0,CORE).join('')+`<button class="more" data-more>Show ${l.length-CORE} more</button><div hidden>${l.slice(CORE).join('')}</div>`:l.join('');
+const mapView=()=>{const bx=k=>{const n=G[k].length,on=G[k].filter(b=>cardOf(b.c)&&solid(cardOf(b.c))).length;return `<button class="cb land" data-tk="${k}">${tn(k)}<small>${on?`${on} of ${n} locked in`:n+' moves'}</small></button>`},
+  col=l=>`<div class="mcol">${l.map(([t,...ks])=>`<p>${t}</p>${ks.map(bx).join('')}`).join('')}</div>`;
+  return `<div class="map">${bx('stand')}<div class="mfork"></div><div class="mcols">${col([['Passing','guard-top','open-top','half-top'],['On top','side-top','kob','mount-top','back-top'],['Front and turtle','head','turt-top']])}${col([['Your guards','guard-bot','open-bot','half-bot'],['Stuck','side-bot','mount-bot','back-bot','turt-bot']])}</div></div><button data-all="1" style="width:100%;margin-top:18px">See the whole tree</button>`};
+const posView=k=>{const main=!!G[k],ch=chartOf(k).map((b,i)=>[b,i]),kids=kidsOf(k),by={},side=SIDEC.includes(k);
+  for(const [b,i] of ch)if(!b.sw)(by[main?kindOf(k,b):'Moves']??=[]).push(mvRow(k,b,i));const sw=ch.filter(([b])=>b.sw).map(([b,i])=>mvRow(k,b,i)),ks=main?KINDS.filter(t=>by[t]):['Moves'].filter(t=>by[t]);
+  return `<div class="hub"><div class="cb land">${main?`<div class="anim" data-still="${POSE[k]}"><div class="stage"><button data-load>Show</button></div></div>`:''}<div><h2>${tn(k)}</h2><p>${main?tipOf(k):SETUPS[k].is}</p></div></div>
+    <div class="acts"><button data-study="${k}">Study</button>${main?`<button data-ff="${k}">Flow</button><button data-f="${k}">Drill</button>`:side?`<button data-fft="${k}">Flow</button>`:''}</div></div>
+    <div class="grps">${ks.map(t=>group(t,t==='Submissions'?'sub':'',by[t].length,capped(by[t]),!main)).join('')}${kids.length?group(kidName(k),'pos',kids.length,`<div class="kids">${kids.map(i=>`<button class="cb land" data-tk="${i}">${SETUPS[i].n}</button>`).join('')}</div>`):''}${sw.length?group('Switch to','pos',sw.length,sw.join('')):''}${OPEN[k]?`<button data-study="open:${k}" style="margin-top:14px;width:100%">Break the stalemate</button>`:''}</div>`};
+const foundView=q=>{const ps=[...Object.keys(TN),...CHARTS].filter(k=>tn(k).toLowerCase().includes(q)),ms=Object.keys(G).flatMap(k=>G[k].map((b,i)=>[k,i,b])).filter(([,,b])=>hit(b,q)).sort((a,b)=>callIt(b[2]).toLowerCase().includes(q)-callIt(a[2]).toLowerCase().includes(q));
+  return (ps.length?`<h3>Positions</h3><div class="kids">${ps.map(k=>`<button class="cb land" data-tk="${k}">${tn(k)}</button>`).join('')}</div>`:'')+(ms.length?`<h3>Moves</h3><div class="rows">${ms.slice(0,30).map(([k,i,b])=>`<button class="row" data-tk="${k}" data-ti="${i}"><span>${E(callIt(b))}<small>${tn(k)}. ${b.w}.</small></span></button>`).join('')}</div>${ms.length>30?`<p class="soft">${ms.length-30} more. Add another word to narrow it down.</p>`:''}`:'')||'<p>No match. Try a shorter word, like \u201cback\u201d or \u201cchoke\u201d.</p>'};
+const guide=snap=>{const q=$('tfind').value.trim().toLowerCase(),k=TV.k,here=TV.trail[TV.trail.length-1],v=$('tv');
+  $('crumbs').hidden=!k||!!q;$('crumbs').innerHTML=k?`<button data-crumb="-1">All positions</button>`+TV.trail.map((t,n)=>`<button data-crumb="${n}"${t===here?' aria-current="true"':''}>${tn(t.k)}</button>`).join(''):'';
+  v.innerHTML=q?foundView(q):k?posView(k):mapView();$('crumbs').scrollLeft=1e4;if(q||!k)return;
+  const pic=v.querySelector('.hub .anim');if(pic){openAnim(pic);if(snap)world()?.adopt(snap)}
+  const m=here.i!=null&&v.querySelector(`[data-mi="${here.i}"]`);if(m){for(let e=m.parentElement;e!==v;e=e.parentElement){if(e.hidden){e.hidden=false;e.previousElementSibling.hidden=true}if(e.tagName==='DETAILS')e.open=true}m.open=true;fill(m);m.scrollIntoView({block:'center',behavior:'instant'})}};
+const fill=m=>{const b=m.querySelector('.mbody');if(b.firstChild)return;b.innerHTML=mvBody(TV.k,+m.dataset.mi);const a=b.querySelector('.anim');if(a)openAnim(a)};
+$('tv').addEventListener('toggle',e=>{if(e.target.open&&e.target.matches('.mvd'))fill(e.target)},true);
+// go to a position. i opens one of its moves, from is the move that brought you here
+const step=(k,i=null,from=null)=>{const T=TV.trail;if(from!=null&&T.length)T[T.length-1].i=from;const n=T.findIndex(t=>t.k===k);if(n>=0)T.length=n;T.push({k,i});TV.k=k;$('tfind').value=''};
+const fresh=(k,i)=>{TV.trail=[];if(!G[k])step(SETUPS[k].p);step(k,i)};
 // ---- study: the small details of one move
 const sd={stack:[],id:null,i:0,f:null,from:'positions',at:[],pins:[],layer:'d'},DEEP=window.STUDY||{},FORCE=window.FORCES||{},WHY=window.WHY||{},SETS=window.SETUPS||{},PINFO=window.POSINFO||{},MORE=window.MORE||{},POSTURE=window.POSTURE||{},OPEN=window.OPENERS||{},TYPES=window.SIDES||{},GRIPS=window.GRIPS||{},GUSE=window.GRIPUSE||{};
 const openOf=id=>id?.startsWith?.('open:')?OPEN[id.slice(5)]:null,titleOf=id=>id==='types'?'Types of side control':id==='grips'?'Hand grips':openOf(id)?'Break the stalemate':NAME[id]||SETS[id]?.n||TN[id]?.[0],pickName=(k,n=2)=>(({stand:'tie',head:'grip','open-bot':'guard','guard-bot':'version','side-top':'version'})[k]||'version')+(n===1?'':'s');
@@ -738,7 +794,7 @@ const studyClick=d=>{if(d.g)sd.g=d.g;if(d.grip&&d.grip!==sd.g){sd.g=d.grip;gripC
   if('xr' in d){sd.xr=!sd.xr;$('study').querySelector('[data-xr]').setAttribute('aria-pressed',sd.xr);sd.w?.fade(sd.xr)}
   if('sloop' in d){sd.loop=!sd.loop;$('study').querySelector('[data-sloop]').setAttribute('aria-pressed',sd.loop);sd.loop?loopStep():sd.w?.seek(sd.at[sd.i],500)}
   if('back2' in d)backStudy()};
-const tree=()=>{const asList=!!TR.list;$('grove').hidden=asList;$('tlist').hidden=!asList;if(asList)return list();paint();mark();const {h}=room();if(TR.seenH!==h||!TR.sel){TR.seenH=h;if(!TR.sel)fitAll(true)}aim();const b=$('sheet').querySelector('.anim');if(b)openAnim(b)};
+const tree=snap=>{$('grove').hidden=!TR.all;$('guide').hidden=!!TR.all;if(!TR.all)return guide(snap);paint();mark();const {h}=room();if(TR.seenH!==h||!TR.sel){TR.seenH=h;if(!TR.sel)fitAll(true)}aim();const b=$('sheet').querySelector('.anim');if(b)openAnim(b)};
 {const a=$('art'),P=new Map();let moved=0,down=null;
   // keep part of the chart in the middle of the screen
   const hold=()=>{const c=TR.cam,{w,h}=room(),m=(v,s,l)=>Math.min(s/2,Math.max(s/2-l*c.z,v));c.x=m(c.x,w,TR.W);c.y=m(c.y,h,TR.H)};
@@ -748,22 +804,26 @@ const tree=()=>{const asList=!!TR.list;$('grove').hidden=asList;$('tlist').hidde
   a.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=xy(e);if(P.size===1){moved+=Math.abs(n.x-o.x)+Math.abs(n.y-o.y);if(moved>7){$('hint').classList.add('off');TR.cam.x+=n.x-o.x;TR.cam.y+=n.y-o.y;hold();aim()}}
     else{const q=[...P].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(o.x-q.x,o.y-q.y)||1,d1=Math.hypot(n.x-q.x,n.y-q.y);TR.cam.x+=(n.x-o.x)/2;TR.cam.y+=(n.y-o.y)/2;zoomAt((n.x+q.x)/2,(n.y+q.y)/2,d1/d0)}P.set(e.pointerId,n)});
   const up=e=>{if(!P.delete(e.pointerId)||P.size||e.type!=='pointerup'||moved>7)return;const on=s=>down?.closest?.(s),m=on('[data-m]'),l=on('.limb'),far=a.classList.contains('far'),find=a.classList.contains('hunt');
-    if(far&&!find)l?dive(l.dataset.k):TR.sel&&closeSheet();else if(on('[data-to]')&&!far)dive(on('[data-to]').dataset.to);else if(m){const [k,i]=m.dataset.m.split(':');openMove(k,+i)}else if(on('[data-p]')){TR.roll=null;openPos(l.dataset.k)}else if(TR.sel)closeSheet()};
+    if(far&&!find)l?dive(l.dataset.k):TR.sel&&closeSheet();else if(on('[data-to]')&&!far)dive(on('[data-to]').dataset.to);else if(m){const [k,i]=m.dataset.m.split(':');openMove(k,+i)}else if(on('[data-p]')){openPos(l.dataset.k)}else if(TR.sel)closeSheet()};
   a.addEventListener('pointerup',up);a.addEventListener('pointercancel',up);
   a.addEventListener('wheel',e=>{e.preventDefault();const p=xy(e);if(e.ctrlKey||!e.shiftKey)zoomAt(p.x,p.y,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
   TR.zoom=f=>{const {w,h}=room();zoomAt(w/2,h/2,f)};
-  addEventListener('resize',()=>{if(view==='tree'&&!TR.list){if(TR.sel)TR.sel.i!=null?openMove(TR.sel.k,TR.sel.i,true):lookAt(TR.sel.k,true);else fitAll(true)}})}
+  addEventListener('resize',()=>{if(view==='tree'&&TR.all){if(TR.sel)TR.sel.i!=null?openMove(TR.sel.k,TR.sel.i,true):lookAt(TR.sel.k,true);else fitAll(true)}})}
 const treeClick=d=>{if(d.z)d.z==='fit'?(closeSheet(),fitAll()):TR.zoom(d.z==='in'?1.5:1/1.5);
   if('shut' in d){closeSheet();}
-  if(d.list!=null){TR.list=d.list==='1';closeSheet();tree()}
-  if(d.chart){TR.list=false;glide(()=>{go('tree');dive(d.chart)})}
-  if(d.look){TR.roll=null;openPos(d.look)}
-  if(d.open){const [k,i]=d.open.split(':'),was=TR.list;TR.list=false;if(was){tree();$('art').classList.remove('hunt')}openMove(k,+i,was)}
-  if(d.leads){const w=whereIs(d.leads);if(w){TR.list=false;glide(()=>{go('tree');openMove(w[0],w[1],true)})}}
+  if(d.all){TR.all=d.all==='1';TR.sel=null;$('sheet').hidden=true;$('find').value='';$('art').classList.remove('hunt');tree();toTop()}
+  if(d.tk){const i=d.ti!=null?+d.ti:null,f=d.from!=null?+d.from:null;glide(()=>{step(d.tk,i,f);if(i==null)toTop();guide()})}
+  if(d.crumb!=null)glide(()=>{const n=+d.crumb;TV.trail.length=n+1;TV.k=TV.trail[n]?.k||null;toTop();guide()});
+  if(d.chart){if(TR.all&&view==='tree')dive(d.chart);else glide(()=>{fresh(d.chart);TR.all=false;go('tree')})}
+  if(d.look)openPos(d.look);
+  if(d.open){const [k,i]=d.open.split(':');openMove(k,+i)}
+  if(d.leads){const w=whereIs(d.leads);if(w)glide(()=>{fresh(w[0],w[1]);TR.all=false;go('tree')})}
   // into free flow from the exact pose on screen
   if(d.ff){const [k,i]=d.ff.split(':'),s=world()?.snap();glide(()=>{fr.k=k;fr.v=null;fr.past=[];fr.pv=[];fr.snap=s;setAuto(false);go('flow');if(i!=null){const m=exits(k)[+i];later(()=>play(m),600)}})}
   if(d.fft){const s=world()?.snap();glide(()=>{fr.k=homeOf(d.fft);fr.v=d.fft==='kob'?null:d.fft;fr.past=[];fr.pv=[];fr.snap=s;setAuto(false);go('flow')})}
-  if('totree' in d){const s=W3?.snap();const roll=[...fr.past,fr.k].slice(-7);TR.list=false;$('find').value='';glide(()=>{go('tree');$('art').classList.remove('hunt');const t=fr.k==='side-top'&&fr.v&&TG[fr.v]?fr.v:null;TR.roll=t?null:roll;openPos(t||fr.k,true,s)})}};
+  // the roll you just did becomes the trail
+  if('totree' in d){const s=W3?.snap();glide(()=>{const t=fr.k==='side-top'&&fr.v&&TG[fr.v]?fr.v:null;TV.trail=[];[...fr.past,fr.k,...(t?[t]:[])].forEach(k=>step(k));TR.all=false;go('tree',s)})}};
+const toTop=()=>{const y=document.querySelector('header').offsetHeight;if(scrollY>y)scrollTo(0,y)};
 
 // ---- free flow: one scene that never cuts, moving from position to position
 const fr={pick:null,y:null,k:'guard-bot',v:null,past:[],pv:[],auto:false,slow:false,route:[],now:null,timer:0};
@@ -806,16 +866,17 @@ const freeClick=d=>{if(d.ty&&!fr.now){clearTimeout(fr.timer);const l=typeMoves(s
   if(d.fr==='slow'){fr.slow=!fr.slow;document.querySelector('[data-fr=slow]').setAttribute('aria-pressed',fr.slow);W3?.rate(fr.slow?.6:1)}
   if(d.fr==='back'&&!fr.now&&fr.past.length){setAuto(false);fr.route=[];const k=fr.past.pop(),v=fr.pv.pop(),t=k==='kob'?'kob':k==='side-top'?v||'crosschest':null;play({name:'Back to '+(k==='side-top'&&v?TYPES[v].n.toLowerCase():low(k)),w:'',to:k,type:t},1)}
   if(d.go!=null&&!fr.now){clearTimeout(fr.timer);fr.route=[];if(d.go==='reset')play({name:'Slap hands, start again',w:'',to:'stand'});else if(d.go==='stay')play({name:'Back to '+low(fr.k),w:'',to:fr.k},1);else play(exits(fr.k)[+d.go])}};
-const show=v=>{if(view==='flow'&&v!=='flow'){clearTimeout(fr.timer);if(fr.auto)setAuto(false);const s=W3?.snap();fr.snap=s?.flowing?s:null}
+const show=(v,snap)=>{if(view==='flow'&&v!=='flow'){clearTimeout(fr.timer);if(fr.auto)setAuto(false);const s=W3?.snap();fr.snap=s?.flowing?s:null}
   view=['drill','positions','tree','flow','study'].includes(v)?v:'positions';for(const s of ['drill','positions','tree','flow','study'])$(s).hidden=s!==view;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===(view==='study'?'positions':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  if(view==='positions')ladder();if(view==='tree')tree();if(view==='study')study();if(view==='flow'){free(fr.snap);fr.snap=null}};
-const go=v=>{if(location.hash!=='#'+v)location.hash=v;show(v);const y=document.querySelector('header').offsetHeight;if(scrollY>y||v==='tree'||v==='flow'||v==='study')scrollTo(0,y)};
+  if(view==='positions')ladder();if(view==='tree')tree(snap);if(view==='study')study();if(view==='flow'){free(fr.snap);fr.snap=null}};
+const go=(v,snap)=>{if(location.hash!=='#'+v)location.hash=v;const y=document.querySelector('header').offsetHeight,up=()=>{if(scrollY>y||v==='tree'||v==='flow'||v==='study')scrollTo(0,y)};if(v==='tree'){$('tree').hidden=false;up()}show(v,snap);if(v!=='tree')up()};
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.v)go(d.v);const an=b.closest('.anim');if(an?.id==='sbox'){}else if(b.closest('#free')){if('fade' in d){const on=b.getAttribute('aria-pressed')!=='true';W3?.fade(on);b.setAttribute('aria-pressed',on)}}else if(an){const w=openAnim(an);if(w){if(d.p!=null)w.play(+d.p);if(d.cam)w.cam(d.cam);if('fade' in d)w.fade(b.getAttribute('aria-pressed')!=='true')}}
   if(d.r!=null)rate(+d.r);
   freeClick(d);
+  if('more' in d){b.nextElementSibling.hidden=false;b.hidden=true}
   treeClick(d);studyClick(d);
   if(d.a==='show'){shown=true;card()}
   if(d.a==='ahead'){ahead=true;next()}
@@ -824,14 +885,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 $('focus').addEventListener('change',()=>{ahead=!!$('focus').value;next()});
 $('sfind').addEventListener('input',()=>ladder());
-$('find').addEventListener('input',()=>TR.list?list():hunt());
+$('find').addEventListener('input',()=>hunt());
+$('tfind').addEventListener('input',()=>guide());
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==view)show(h)});
 
 $('focus').innerHTML=opts('<option value="">What\u2019s due, all positions</option>');
 const F=['focus'];let held={};
 const open=()=>{if(ready)return;ready=true;head();if(held.cur&&deck().some(c=>c.id===held.cur)){cur=held.cur;shown=!!held.shown;ahead=!!held.ahead;card()}else next();show(view)};
-const snap=()=>({cur,shown,ahead,fk:fr.k,sid:sd.id,si:sd.i,sfrom:sd.from,f:F.map(i=>$(i).value)});
-const start=d=>{held=d||{};if(G[held.fk])fr.k=held.fk;if(NAME[held.sid]||held.sid==='types'||held.sid==='grips'||openOf(held.sid)||SETS[held.sid]||PINFO[held.sid]){sd.id=held.sid;sd.i=held.si||0;sd.from=held.sfrom||'positions'}held.f?.forEach((v,i)=>{$(F[i]).value=v});show(location.hash.slice(1));sync()};
+const snap=()=>({tr:TV.trail,cur,shown,ahead,fk:fr.k,sid:sd.id,si:sd.i,sfrom:sd.from,f:F.map(i=>$(i).value)});
+const start=d=>{held=d||{};if(held.tr?.length&&held.tr.every(t=>chartOf(t.k))){TV.trail=held.tr;TV.k=held.tr[held.tr.length-1].k}if(G[held.fk])fr.k=held.fk;if(NAME[held.sid]||held.sid==='types'||held.sid==='grips'||openOf(held.sid)||SETS[held.sid]||PINFO[held.sid]){sd.id=held.sid;sd.i=held.si||0;sd.from=held.sfrom||'positions'}held.f?.forEach((v,i)=>{$(F[i]).value=v});show(location.hash.slice(1));sync()};
 const sync=async()=>{
   const timer=setTimeout(()=>{open();say('Saved progress has not loaded yet. Ratings are kept on this device.')},10000);
   try{
