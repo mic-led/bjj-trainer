@@ -18,9 +18,9 @@ const A=window.POSES||{};
 const STOP={b9:3,b16:3,b22:3,b24:3};
 const SVIEW={b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3]};
 // starting camera (turn, height) for moves that are blocked from the usual side
-const VIEW={b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
+const VIEW={b10:[2.38,.5],b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const anim=id=>A[id]?`<div class="anim" data-anim="${id}"><div class="stage"><button data-load>Show in 3D</button></div><div class="ctl"><button data-p="-1" aria-label="Previous step">Back</button><button data-p="0">Pause</button><button data-p="1" aria-label="Next step">Next</button></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div><p class="soft">Drag sideways to spin. Yellow lights up the contact that matters at each step.</p></div>`:'';
+const anim=id=>A[id]?`<div class="anim" data-anim="${id}"><div class="stage"><button data-load>Show in 3D</button></div><div class="ctl"><button data-p="-1" aria-label="Previous step">Back</button><button data-p="0">Pause</button><button data-p="1" aria-label="Next step">Next</button></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div>${A[id].pressure?'<button style="width:100%;margin-top:8px" data-force aria-pressed="false">Show pressure</button><p class="soft" data-key hidden>Estimated contact load · Cyan to orange shows increasing pressure. Arrows show force from blue on red.</p>':''}<p class="soft">Drag sideways to spin. Yellow lights up the contact that matters at each step.</p></div>`:'';
 
 let W=null; // one shared 3D stage, moved to whichever animation is open
 const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
@@ -66,7 +66,9 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const lay=(o,a,b)=>{const d=b.clone().sub(a),n=d.length()||1;o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,n,1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(n))};
   const setLimb=(L,a,k,e,s,pole)=>{const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
     L.t.position.copy(a);lay(L.u,a,k);lay(L.l,k,e);L.j.position.copy(k);const w=e.clone().sub(k).normalize();lay(L.c,e.clone().addScaledVector(w,-4),e);
-    if(L.leg){const toe=p.clone().addScaledVector(w,-p.dot(w)).normalize();if(L.hook){const d=L.hook.clone();d.addScaledVector(w,-d.dot(w)).normalize();toe.lerp(d,L.hk).normalize()}if(e.y<14&&toe.y<-.2){toe.y=-.05;toe.normalize()}L.e.position.copy(e).addScaledVector(toe,5);L.e.scale.set(4.6,4.4,10);L.e.quaternion.setFromUnitVectors(V(0,0,1),toe)}else L.e.position.copy(e).addScaledVector(w,3)};
+    if(L.leg){const toe=p.clone().addScaledVector(w,-p.dot(w)).normalize();if(L.hook){const d=L.hook.clone();d.addScaledVector(w,-d.dot(w)).normalize();toe.lerp(d,L.hk).normalize()}const low=Math.min(1,Math.max(-1,(4.3-e.y)/11));
+      if(toe.y<low) toe.setY(0).setLength(Math.sqrt(1-low*low)).setY(low);
+      L.e.position.copy(e).addScaledVector(toe,5);L.e.scale.set(4.6,4.4,10);L.e.quaternion.setFromUnitVectors(V(0,0,1),toe)}else L.e.position.copy(e).addScaledVector(w,3)};
   const place=(b,p)=>{const hk=p.s>2.5?Math.min(1,(p.s-1.4)/10):0,sp=p.s>2.5?1.4:p.s;b.R.forEach(L=>{L.hk=hk;L.hook=hk?V(0,-1,-.35).applyQuaternion(p.q):null});const q=p.q,h=p.v[0],rt=V(1,0,0).applyQuaternion(q),at=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(h);b.trunk.position.copy(h);b.trunk.quaternion.copy(q);
     const bend=b.upper.quaternion;
     if(p.spine) bend.copy(p.spine); else bend.identity();
@@ -84,8 +86,23 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     if(m.spine) F.forEach((pair,k)=>pair.forEach((p,j)=>{
       p.spine=new T.Quaternion().fromArray(m.spine,8*k+4*j).normalize();
     }));
+    if(m.pressure){
+      const data=new Int16Array(Uint8Array.from(atob(m.pressure),x=>x.charCodeAt(0)).buffer);
+      F.forEach(([p],k)=>p.loads=[0,1,2].map(j=>{
+        const offset=k*21+j*7;
+        return {pos:new T.Vector3().fromArray(data,offset).divideScalar(40),
+          dir:new T.Vector3().fromArray(data,offset+3).normalize(),load:data[offset+6]/1000};
+      }));
+    }
     return {F,at:m.i,c:m.c}})());
-  const mix=(a,b,e)=>({spine:a.spine?.clone().slerp(b.spine,e),v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
+  const mixLoad=(a,b,t)=>{
+    if(!a.load || !b.load || a.pos.distanceTo(b.pos)>26 || a.dir.dot(b.dir)<0){
+      const c=t<.5?a:b;
+      return {...c,load:c.load*Math.abs(2*t-1)};
+    }
+    return {pos:a.pos.clone().lerp(b.pos,t),dir:a.dir.clone().lerp(b.dir,t).normalize(),load:a.load+(b.load-a.load)*t};
+  };
+  const mix=(a,b,e)=>({loads:b.loads&&a.loads?.map((v,i)=>mixLoad(v,b.loads[i],e)),spine:a.spine?.clone().slerp(b.spine,e),v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
   // contact glow
   const dot=document.createElement('canvas');dot.width=dot.height=128;{const c=dot.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.22,'rgba(255,226,60,.95)');g.addColorStop(.5,'rgba(255,190,0,.38)');g.addColorStop(1,'rgba(255,180,0,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}
   const tex=new T.CanvasTexture(dot),halos=[0,1,2,3].map(()=>{const h=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,opacity:0,depthTest:false,depthWrite:false}));h.renderOrder=9;h.visible=false;sc.add(h);return h});
@@ -100,7 +117,46 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const wrap=document.createElement('div');wrap.className='gl';const cv=ren.domElement;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D animation of the steps below. Arrow keys turn it.');cv.tabIndex=0;
   const tags=['You','Partner'].map(t=>{const e=document.createElement('span');e.textContent=t;wrap.append(e);return e});wrap.prepend(cv);
   let az=.5,el=.36,box=null,S=[],li=[],cur=0,path=[],cons=[],mv=null,swap=false,once=false,shownPose=null,t0=0,run=true,dirty=true,cx=200,cy=42,cz=0,dist=430,goal=null;
-  const put=f=>{shownPose=f;place(you,f[swap?1:0]);place(them,f[swap?0:1]);dirty=true};
+  let forces=false;
+  const loadCanvas=document.createElement('canvas');
+  loadCanvas.width=loadCanvas.height=96;
+  const ctx=loadCanvas.getContext('2d'),gradient=ctx.createRadialGradient(48,48,0,48,48,48);
+  gradient.addColorStop(0,'white');
+  gradient.addColorStop(.36,'rgba(255,255,255,.84)');
+  gradient.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,96,96);
+  const pressureMap=new T.CanvasTexture(loadCanvas);
+  const zones=[0,1,2].map(()=>{
+    const marker=new T.Sprite(new T.SpriteMaterial({map:pressureMap,transparent:true,depthTest:false,depthWrite:false}));
+    const arrow=new T.ArrowHelper(UP,V(0,0,0),20,0xffffff);
+    for(const m of [arrow.line,arrow.cone]){
+      m.material.depthTest=false;m.material.depthWrite=false;m.material.transparent=true;m.renderOrder=13;
+    }
+    marker.renderOrder=12;
+    marker.visible=arrow.visible=false;
+    sc.add(marker,arrow);
+    return {marker,arrow};
+  });
+  const showLoads=()=>{
+    zones.forEach(({marker,arrow},i)=>{
+      const c=shownPose?.[0].loads?.[i];
+      marker.visible=arrow.visible=!!(forces&&c&&c.load>.025);
+      if(!marker.visible)return;
+      const size=21+27*c.load;
+      const color=new T.Color(0x00edff).lerp(new T.Color(0xff5100),c.load);
+      marker.material.color.copy(color);
+      marker.material.opacity=.9;
+      marker.scale.set(size,size,1);
+      marker.position.copy(c.pos);
+      arrow.position.copy(c.pos);
+      arrow.setDirection(c.dir);
+      arrow.setLength(size,10,8);
+      arrow.setColor(color);
+    });
+    dirty=true;
+  };
+  const put=f=>{shownPose=f;showLoads();place(you,f[swap?1:0]);place(them,f[swap?0:1]);dirty=true};
   const fin=()=>once&&STOP[box.dataset.anim]!=null?STOP[box.dataset.anim]:S.length-1;
   const btn=()=>box.querySelector('[data-p="0"]');
   const mark=()=>{[...li].forEach((e,j)=>e.classList.toggle('on',j===cur));const p=btn();if(p)p.textContent=run?'Pause':'Play'};
@@ -186,9 +242,22 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     open(b){if(box===b)return;ST.on=false;ST.foc=null;dim();FL.on=false;FL.q=[];FL.seg=null;cz=0;ground.position.set(0,0,0);ground.scale.set(1,1,1);sun.position.set(120,320,200);sun.target.position.set(200,0,0);lines.forEach((l,i)=>{l.scale.z=1;l.position.set(85+i*120,.1,0)});box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
       box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol')?.children||[];
       const still=b.dataset.still?.split(':');swap=still?.[2]==='1';once='once' in b.dataset;mv=load(still?still[0]:b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);if(still){S=[S[+still[1]]||S[S.length-1]];cons=[[]]}
-      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
+      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);
+      const control=box.querySelector('[data-force]');
+      if(control)control.onclick=()=>this.force(!forces);
+      this.force(false);this.fade(false);mark();flash()},
     play(d){if(d){run=false;stepTo(cur+d)}else{run=!run;if(run&&once&&cur>=fin())stepTo(0);t0=performance.now()-(run?1100:0);mark()}},
     cam(v){const a=v==='top'?[0,1.5]:[0,.12];az=Math.atan2(Math.sin(az),Math.cos(az));goal=a;if(calm.matches){[az,el]=a;goal=null;dirty=true}},
+    force(on){
+      const button=box.querySelector('[data-force]');
+      forces=!!button&&on;
+      if(button){
+        button.setAttribute('aria-pressed',forces);
+        button.textContent=forces?'Hide pressure':'Show pressure';
+        box.querySelector('[data-key]').hidden=!forces;
+      }
+      showLoads();
+    },
     fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]')?.setAttribute('aria-pressed',on);dirty=true}}};
 const openAnim=b=>{const w=world();if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
 const mountAll=()=>{const b=document.querySelector('#card .anim');if(b)openAnim(b)};

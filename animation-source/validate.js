@@ -3,6 +3,8 @@ const fs=require('fs');
 const rig=require('./build');
 const {flexion,plantPoint,groundHeight}=require('./refine');
 const {V,T,anchor,localPoint,caps,near,pen,pick,best,LEN,SELF,selfOK}=rig;
+const {crossings}=require('./sweep');
+const {socket}=require('./dynamics');
 const {Vector3,Quaternion}=T;
 function decode(m){
   const bytes=Buffer.from(m.d,'base64');
@@ -11,6 +13,7 @@ function decode(m){
   const count=data.length/76;
   if(m.i.length<2 || m.i.length!==m.c.length || m.i[0]!==0 || m.i.at(-1)!==count-1 ||
      m.i.some((n,i)=>!Number.isInteger(n)||i&&n<=m.i[i-1]) ||
+     m.pressure!=null && Buffer.from(m.pressure,'base64').length!==42*count ||
      m.spine && m.spine.length!==8*count) throw Error('Invalid timeline');
   function rotation(array,offset){
     const q=new Quaternion().fromArray(array,offset);
@@ -48,7 +51,7 @@ function audit(id,m,subdivisions=4){
   const keys=source.steps.filter(s=>!s.pose.startsWith('~'));
   // Legacy sources have no explicit plants. Only infer an ankle hold if
   // every authored target in the interval stays at the same mat point.
-  if(!source.rig){
+  if(!source.rig?.plants){
     const goals=[];
     let depth;
     for(const s of source.steps){
@@ -79,11 +82,24 @@ function audit(id,m,subdivisions=4){
     const span=source.steps.slice(source.steps.indexOf(keys[i])+1,source.steps.indexOf(key)+1);
     return grips[i].filter(g=>span.every(s=>rig.patt(s.grips).some(h=>signature(g)===signature(h))));
   });
-  let frame=0,step=0;
+  let frame=0,step=0,previous;
   for(let n=0;n<=(F.length-1)*subdivisions;n++){
     frame=n/subdivisions;
     const k=Math.floor(frame),next=Math.min(k+1,F.length-1);
     const pair=F[k].map((a,j)=>sample(a,F[next][j],frame-k));
+    if(n%subdivisions===0){
+      const current=pair.map(caps);
+      if(previous) for(const event of crossings(rig,previous,current,.35)){
+        frame=k-1+event.t;
+        record('swept',event.depth,event.parts);
+      }
+      frame=k;
+      previous=current;
+    }
+    for(const [j,key,start,end] of source.rig?.floorLocks||[]){
+      if(frame>=m.i[start-1] && frame<=m.i[end-1])
+        record('floorLock',Math.abs(pick(pair[j],key)[0].a.y-groundHeight[key[1]]),j+key);
+    }
     const [depth,parts]=pen(pair);
     record('overlap',-depth,parts);
     while(frame>m.i[step+1]) step++;
@@ -136,6 +152,7 @@ function audit(id,m,subdivisions=4){
       body.J.forEach((v,h)=>{
         const x=anchor(body,h).sub(v),y=body.E[h].clone().sub(v);
         const part=j+['Ru','Lu','Rt','Lt'][h];
+        if(body.spine) record('swing',socket(rig,body,h),part);
         record('stretch',Math.max(Math.abs(x.length()-LEN[h]),Math.abs(y.length()-LEN[h])),part);
         record('overbend',180-x.angleTo(y)*180/Math.PI-flexion[h],part);
       });
@@ -150,13 +167,13 @@ function audit(id,m,subdivisions=4){
 }
 // Regression tolerances for the articulated rig, in model units, degrees
 // and units per second. Older clips can be inspected without rewriting them.
-const limits={overlap:.35,self:.8,contactGap:2.5,gripError:5,slide:1,lift:1,
+const limits={swept:.35,swing:1,floorLock:1,overlap:.35,self:.8,contactGap:2.5,gripError:5,slide:1,lift:1,
   floor:.5,stretch:.6,overbend:1,jump:7,speed:400,unsupported:2};
 function violations(result){
   return Object.entries(result.peaks).filter(([key,p])=>p.value>limits[key])
     .map(([key,p])=>result.id+' '+key+' '+p.value.toFixed(2)+' at frame '+p.frame+' '+p.part);
 }
-module.exports={audit,decode,sample,violations};
+module.exports={limits,audit,decode,sample,violations};
 if(require.main===module){
   const w={};
   new Function('window',fs.readFileSync(__dirname+'/../poses.js','utf8'))(w);

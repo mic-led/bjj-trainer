@@ -1,3 +1,4 @@
+const {socket,dynamics}=require('./dynamics');
 // Optional post-solve pass. Work on the retained frames so compression and
 // smoothing cannot undo a hold or a planted foot.
 const flexion = [155,155,160,160];
@@ -21,11 +22,16 @@ function limitHinges(rig,b,exact=false){
 }
 
 function plantPoint(b,key){
-  if(!/^[RL][hnk]$/.test(key)) throw Error('Unknown support '+key);
+  if(!/^[RL][henk]$/.test(key)) throw Error('Unknown support '+key);
   const side=key[0]==='R'?0:1;
+  if(key[1]==='e') return b.J[side];
   return key[1]==='n'?b.J[side+2]:b.E[side+(key[1]==='k'?2:0)];
 }
 const groundHeight={h:5.2,n:7.4,k:5.8};
+function pinHand(b,key){
+  const wrist=plantPoint(b,key),elbow=b.J[key[0]==="R"?0:1];
+  wrist.y=groundHeight.h-3*wrist.clone().sub(elbow).normalize().y;
+}
 // Approximate segment masses. Use gravity along the mat normal, then
 // shift weight toward the nearest support if the center is overhanging.
 function centerOfMass(rig,b){
@@ -87,10 +93,23 @@ function refine(rig,frames,stops,settings,contacts,steps){
       held[index]=held[index].filter(a=>via.some(b=>same(a,b)));
     }
   }
+  dynamics(rig,frames,stops,centerOfMass,settings.resistance);
+  // A short arc around an obstacle, expressed as a fractional stop number,
+  // half-width in stops and world displacement. Taper to zero at both ends.
+  frames.forEach((pair,k)=>{
+    let step=0;
+    while(k>stops[step+1]) step++;
+    const time=1+step+(k-stops[step])/(stops[step+1]-stops[step]);
+    for(const [who,key,at,width,x,y,z] of settings.arcs||[]){
+      const u=Math.abs(time-at)/width;
+      if(u>=1) continue;
+      const point=plantPoint(pair[who],key);
+      point.addScaledVector(rig.V(x,y,z),.5+.5*Math.cos(Math.PI*u));
+    }
+  });
   rig.reset();
   let step=0;
   frames.forEach((pair,k)=>{
-    remember(pair);
     while(k>stops[step+1]) step++;
     const aStop=stops[step],bStop=stops[step+1];
     const t=(k-stops[step])/(stops[step+1]-stops[step]);
@@ -99,6 +118,8 @@ function refine(rig,frames,stops,settings,contacts,steps){
       b.spine=bends[step][j].clone().slerp(bends[step+1][j],ease);
       settle(rig,b);
     });
+    const vertical=(settings.floorLocks||[]).filter(([j,key,start,end])=>k>=stops[start-1]&&k<=stops[end-1]);
+    remember(pair);
     const rotations=pair.map(b=>b.q.clone());
     const targets=[];
     for(const a of held[step]){
@@ -119,23 +140,25 @@ function refine(rig,frames,stops,settings,contacts,steps){
       locks.push([c,Math.max(0,1-(bStop-k)/4)]);
     const active=plants.map(p=>[p,Math.max(0,1-Math.max(0,p.from-k,k-p.to)/5)]);
     for(const [p,w] of active) p.goal=plantPoint(pair[p.who],p.key).clone().lerp(p.target,w);
-    for(let pass=0;pass<54;pass++){
-      for(const [c,w] of locks) if(w && pass<36) pull(pair,c,.4*w);
+    for(let pass=0;pass<(plants.length?54:3);pass++){
+      for(const [c,w] of locks) if(w && pass<(plants.length?36:2)) pull(pair,c,.4*w);
       for(const [p,w] of active) if(w && pass<42){
         const point=plantPoint(pair[p.who],p.key);
         point.lerp(p.goal,.55*w);
       }
-      if(pass<36) attach(pair,targets);
-      if(pass<12) pair.forEach(b=>limitHinges(rig,b));
+      if(pass<(plants.length?36:2)) attach(pair,plants.length?targets:targets.map(([g,w])=>[g,w*.18]));
+      if(pass<6) pair.forEach(b=>{for(let i=0;i<4;i++) socket(rig,b,i,.09)});
+      for(const [j,key] of vertical) pinHand(pair[j],key);
+      if(plants.length && pass<12) pair.forEach(b=>limitHinges(rig,b));
       pair.forEach((b,j)=>b.q.slerp(rotations[j],.08));
       lens(pair);
       hits(pair);
       floor(pair);
     }
-    pair.constraints={locks,active:active.filter(([,w])=>w===1)};
+    pair.constraints={targets,vertical,locks,active:active.filter(([,w])=>w===1)};
   });
 }
-module.exports={refine,smoothRig,flexion,plantPoint,groundHeight};
+module.exports={pinHand,refine,smoothRig,flexion,plantPoint,groundHeight};
 
 // Remove single-frame branch changes in the IK solution, keeping the authored
 // stop times. Resolve contacts after each smoothing sweep.
@@ -148,6 +171,7 @@ function smoothRig(rig,F,idx){
     })));
     rig.reset();
     F.forEach((pair,i)=>{
+      remember(pair);
       if(!stops.has(i)){
         pair.forEach((b,j)=>{
           const a=snapshot[i-1][j],c=snapshot[i+1][j];
@@ -155,18 +179,18 @@ function smoothRig(rig,F,idx){
           [b.h,...b.sh,...b.J,...b.E].forEach((p,k)=>p.lerp(a.points[k].lerp(c.points[k],.5),.5));
         });
         for(let pass=0;pass<10;pass++){
-          const {locks,active}=pair.constraints;
+          const {locks,active,vertical}=pair.constraints;
           if(pass<6){
             for(const [c,w] of locks) if(w===1) rig.pull(pair,c,.25);
             for(const [p] of active) plantPoint(pair[p.who],p.key).lerp(p.target,.45);
           }
+          for(const [j,key] of vertical) pinHand(pair[j],key);
           if(pass<7) lens(pair);
           else pair.forEach(b=>limitHinges(rig,b,true));
           hits(pair);
           floor(pair);
         }
       }
-      remember(pair);
     });
   }
 }
