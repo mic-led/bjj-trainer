@@ -698,7 +698,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>drag=null);
   cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(!k)return;e.preventDefault();az+=k[0];el=Math.max(.05,Math.min(1.5,el+k[1]));dirty=true});
   requestAnimationFrame(tick);
-  return W={
+  W={
     study(b,id){b.dataset.anim=id;if(box===b){box=null;b.querySelector('.stage').classList.remove('live')}this.open(b);ST.on=true;run=false;path=[];litOn=false;dim();ST.x=0;ST.go=ST.loop=ST.foc=ST.view=null;ST.pins=[];ST.draw=null;ST.wide=dist*1.04;ST.last=performance.now();return mv.at},
     turn(i){const v=TURN[box?.dataset.anim]?.[i];if(v&&ST.on)ST.view={a:v[0],e:v[1]}},
     pins(l){ST.pins=l;dirty=true},
@@ -732,10 +732,12 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     },
     // swap between the simple bodies and the one-piece ones
     real(on){if(!you.person)return false;for(const b of [you,them]){b.person.skin.visible=on;b.g.visible=!on}if(shownPose)put(shownPose);dirty=true;return on},
-    fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]')?.setAttribute('aria-pressed',on);dirty=true}}};
+    fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]')?.setAttribute('aria-pressed',on);dirty=true}};
+  // the real bodies come first, whichever screen opens the 3D
+  if(realBody())W.real(true);
+  return W};
 // The one-piece body is the main one. The simple bodies stay available, and the choice is remembered.
 const realBody=on=>{const k='bjj-simple';try{if(on==null)return localStorage.getItem(k)!=='1';localStorage.setItem(k,on?0:1)}catch{if(on==null)return true}return !!world()?.real(on)};
-let picked=false;
-const openAnim=b=>{const w=world();if(w&&!picked){picked=true;if(realBody())w.real(true)}if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
+const openAnim=b=>{const w=world();if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
 const mountAll=()=>{const b=document.querySelector('#card .anim');if(b)openAnim(b)};
 document.addEventListener('toggle',e=>{const b=e.target.open&&e.target.querySelector(':scope>.anim');if(b)openAnim(b)},true);
