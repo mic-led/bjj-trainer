@@ -107,12 +107,12 @@ for sd in 'RL':
     for a,ln in(('f1',31),('s1',44)):
         b=B[a+sd];q=(P-b['no'])@b['nB'][:,1]/ln;m=np.isin(dom,bi(a+sd,'hand'+sd,*(('f2'+sd,) if a=='f1' else ('foot'+sd,))));along[m]=q[m]
 x,y,z=P.T
-VX=lambda yy:np.interp(yy,[13,27,34,41,47,60],[-6.4,0,3,5.6,7,7]);vee=(z<1)&(abs(x)<VX(y)-.7)&(y>28)
+VX=lambda yy:np.interp(yy,[13,30,36,42,47,60],[-7,0,2.4,4.8,6.8,7]);vee=(z<1)&(abs(x)<VX(y)-.7)&(y>31)
 cloth=np.isin(D0,['hip','lum','chest','cl','uh','u1','u2','h1','h2','hh'])|(np.isin(D0,['eh','f1','f2'])&(along<.84))|(np.isin(D0,['kh','s1'])&(along<.84))
 neckr=np.hypot(x,(z-1)*.9);neckr=np.hypot(x,z-1);# the neckline is a tilted ring around the neck, seen from a point inside the chest
 NC=np.array([0,49,2.]);EL=lambda f:np.interp(f,[.2*np.pi,.33*np.pi,.5*np.pi,.75*np.pi,np.pi],[.25,.62,.86,.72,.66])
 dv=P-NC;fa=np.arctan2(abs(dv[:,0]),-dv[:,2]);ele=np.arctan2(dv[:,1],np.hypot(dv[:,0],dv[:,2]))
-cloth|=(D0=='neck');cloth&=~((ele>EL(fa))&(y>47))&~vee&~(D0=='head')
+cloth|=(D0=='neck');cloth&=~((ele>EL(fa)+.07)&(y>47))&~vee&~(D0=='head')
 Nn=normals(P,TB)
 def smooth(P,T,m,it,lam=.5,fix=None):
     E=np.unique(np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1),axis=0);P=P.copy()
@@ -138,10 +138,10 @@ def pname(v):
 def parts(T,kind,remap):
     for t in T:PT.setdefault((pname(t),kind),[]).append([remap[i] for i in t])
 PT={}
-near=smooth(np.repeat(cloth[:,None]*1.,3,1),TB,np.ones(N,bool),5,1.)[:,0]
-TS=np.array([t for t in TB if near[t].min()<.995 or not cloth[t].all()]);sv=np.unique(TS)
+near=smooth(np.repeat(cloth[:,None]*1.,3,1),TB,np.ones(N,bool),3,1.)[:,0]
+TS=np.array([t for t in TB if near[t].min()<.97 or not cloth[t].all()]);sv=np.unique(TS)
 # skin that sits under cloth is pulled in a touch
-P=np.where((near<.9)[:,None],P0,P);PS=P-Nn*(cloth*np.where(trunk,1.5,.3))[:,None]
+P=np.where((near<.9)[:,None],P0,P);PS=P-Nn*(cloth*np.where(trunk,2.4,.4))[:,None]
 s0=add(PS[sv],WT[sv]);rs=dict(zip(sv,range(s0,s0+len(sv))))
 hair=(D0=='head')&((y>74.5+np.clip(-z-3,0,20)*.75)|((z>2.5)&(y>67.5)))&~((abs(x)>7.2)&(z<3.6)&(y<76.5))
 TH=np.array([t for t in TB if hair[t].all()]);parts([t for t in TS if not hair[t].all()],'skin',rs)
@@ -206,13 +206,15 @@ lapel(1,.15);lapel(-1,.75)
 RS=[];WS=[]
 for a in np.linspace(0,2*np.pi,56,endpoint=False):
     d=np.array([np.sin(a),0,np.cos(a)]);r=0;row=[];wr=[]
-    for n,yy in enumerate((11,7,2,-4,-10,-15)):
+    for n,yy in enumerate((11,7.5,3.5,-1,-5.5,-10)):
         h=hit([0,yy,0],d);r=max(r*(1.0 if n<3 else 1.02),np.hypot(h[0][0],h[0][2])+(.8 if yy>0 else 1.9) if h else 0)
         side=np.zeros(len(B));k=np.clip((6-yy)/26,0,.6);mix=np.clip(d[0]*1.6,-1,1);side[B['hip']['i']]=1-k;side[B['hhR']['i']]+=k*(.5+.5*mix);side[B['hhL']['i']]+=k*(.5-.5*mix)
-        row.append(d*r+[0,yy,0]);wr.append(h[1]*.8+side*.2 if h else side)
+        row.append(d*r+[0,yy,0]);wr.append(h[1]*.6+side*.4 if h else side)
     RS.append(row);WS.append(wr)
 RS=np.array(RS);WS=np.array(WS)
-for _ in range(3):RS=(np.roll(RS,1,0)+2*RS+np.roll(RS,-1,0))/4;WS=(np.roll(WS,1,0)+2*WS+np.roll(WS,-1,0))/4
+for n in range(9):
+    if n<3:RS=(np.roll(RS,1,0)+2*RS+np.roll(RS,-1,0))/4
+    WS=(np.roll(WS,1,0)+2*WS+np.roll(WS,-1,0))/4
 RS=np.concatenate([RS,RS[:,-1:]*[.965,1,.965]],1);WS=np.concatenate([WS,WS[:,-1:]],1)
 ribbon(RS,WS,'W','gi',True)
 # eyes and brows
@@ -235,8 +237,10 @@ def blob(c,r,part,kind,w,rot=0):
 hw=np.zeros(len(B));hw[B['hip']['i']]=1;hh=hw*.6;hh[B['hhR']['i']]=.2;hh[B['hhL']['i']]=.2
 blob([0,11,front-.8],[3.1,2.5,1.5],'W','belt',hw)
 for k in(-1,1):blob([k*3.9,4.6,front-1.2],[1.75,6.6,.55],'W','belt',hh,k*.42)
-# ---- half joints: skin between two bones follows a bone turned half way, so bent joints keep their shape
+# ---- the front of the jacket belongs to the chest, so raising an arm doesn't pull it open
 PP=np.concatenate(out['p']);WW=np.concatenate(out['w'])
+arm=bi(*[b+sd for sd in 'RL' for b in('cl','uh','u1','u2')]);keep=np.clip((13.5-abs(PP[:,0]))/6,0,1)*np.clip((3-PP[:,2])/5,0,1)*((PP[:,1]>12)&(PP[:,1]<54));mv=WW[:,arm]*keep[:,None];WW[:,arm]-=mv;WW[:,B['chest']['i']]+=mv.sum(1)
+# ---- half joints: skin between two bones follows a bone turned half way, so bent joints keep their shape
 for sd in 'RL':
     for par,h,ch in((('cl','chest','lum','neck'),'uh',('u1','u2')),(('u1','u2'),'eh',('f1','f2')),(('hip','lum'),'hh',('h1','h2')),(('h1','h2'),'kh',('s1',))):
         g=lambda t:bi(*[(x if x in B else x+sd) for x in t]);pi,ci,hi=g(par),g(ch),B[h+sd]['i'];a,b=WW[:,pi].sum(1),WW[:,ci].sum(1);m=np.minimum(a,b);T=np.maximum(m,1e-9)

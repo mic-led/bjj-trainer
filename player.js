@@ -121,8 +121,10 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       const inChest=v=>v.clone().sub(waist).applyQuaternion(chest.clone().invert()).add(V(0,23,0));
       b.R.forEach(L=>{
         const s=L.side>0?'R':'L',root=L.t.position.clone(),mid=L.j.position.clone(),end=L.e.position.clone();
-        const u=mid.clone().sub(root).normalize(),l=end.clone().sub(mid).normalize(),hinge=u.clone().cross(l),bent=hinge.length();
+        const u=mid.clone().sub(root).normalize(),l=end.clone().sub(mid).normalize(),hinge=u.clone().cross(l);let bent=hinge.length();
         if(!L.leg){
+          // the hand sits where its grip says, and the elbow gives a little to follow it
+          const hold=p.grip?.[L.side>0?0:1];if(hold){const n=L.side>0?0:1,d=hold.e.clone().sub(p.v[5+n]);end.copy(hold.e);mid.copy(p.v[1+n]).addScaledVector(d,.45);u.copy(mid).sub(root).normalize();l.copy(end).sub(mid).normalize();hinge.copy(u).cross(l);bent=hinge.length()}
           const c=rest['cl'+s],from=rest['uh'+s].o.clone().sub(c.o).normalize(),to=inChest(root).sub(c.o).normalize();
           set('cl'+s,c.o.clone().sub(V(0,23,0)).applyQuaternion(chest).add(waist),chest.clone().multiply(Q().setFromUnitVectors(from,to)));
           // Swing the arm out from the chest with no twist, then find how far the elbow has turned from there.
@@ -130,14 +132,14 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
           const swing=chest.clone().multiply(Q().setFromUnitVectors(start,local)).multiply(rest['u2'+s].q),sx=X.clone().applyQuaternion(swing);
           const n=flat(hinge.clone().normalize().lerp(sx,1-T.MathUtils.smoothstep(bent,.06,.3)),u).normalize(),twist=angle(sx,n,u);
           set('u2'+s,root,frame(n,u));set('u1'+s,root,turned(swing,u,twist*.55));set('uh'+s,root,joined('cl'+s,'u1'+s,'uh'+s));
-          const nl=flat(n,l).normalize(),low=frame(nl,l),hq=L.e.quaternion.clone(),r=rest['f1'+s],rx=X.clone().applyQuaternion(r.q),ry=Y.clone().applyQuaternion(r.q);
+          const nl=flat(n,l).normalize(),low=frame(nl,l),hq=hold?hold.q:L.e.quaternion.clone(),r=rest['f1'+s],rx=X.clone().applyQuaternion(r.q),ry=Y.clone().applyQuaternion(r.q);
           const rested=angle(rx,flat(X.clone().applyQuaternion(rest['hand'+s].q),ry).normalize(),ry);
           let roll=angle(nl,flat(X.clone().applyQuaternion(hq),l).normalize(),l)-rested;roll=Math.atan2(Math.sin(roll),Math.cos(roll));
           set('f1'+s,mid,turned(low,l,roll*.3));set('f2'+s,mid,turned(low,l,roll*.85));set('eh'+s,mid,joined('u2'+s,'f1'+s,'eh'+s));
+          const [c1,c2,c3,th]=hold?hold.c:[.3,.4,.25,.2];
           set('hand'+s,end.clone().addScaledVector(l,-1.5),hq);
-          const f=L.fingers[0],k1=f.root.rotation.x,k2=f.tip.rotation.x,curl=T.MathUtils.clamp((k1-.18)/.9,0,1);
-          follow('hand'+s,'g1'+s,spin(X,k1-.1));follow('g1'+s,'g2'+s,spin(X,k2*.85-.1));follow('g2'+s,'g3'+s,spin(X,k2*.55));
-          follow('hand'+s,'t1'+s,spin(Y,-L.side*.55*curl).multiply(spin(X,.25*curl)));follow('t1'+s,'t2'+s,spin(X,.35*curl));
+          follow('hand'+s,'g1'+s,spin(X,c1));follow('g1'+s,'g2'+s,spin(X,c2));follow('g2'+s,'g3'+s,spin(X,c3));
+          follow('hand'+s,'t1'+s,spin(Y,-L.side*th));follow('t1'+s,'t2'+s,spin(X,.3*th));
         }else{
           const toe=V(0,0,1).applyQuaternion(L.e.quaternion),axis=u.clone().add(l).normalize();
           const front=u.clone().sub(l).normalize().lerp(flat(toe,axis).normalize(),1-T.MathUtils.smoothstep(bent,.1,.6)).normalize();
@@ -493,7 +495,77 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
         }));
       }
     }
+    grips(F,m);
     return {F,at:m.i,c:m.c}})());
+  // How each hand holds on, for the one-piece bodies: turn the palm to the nearest surface within reach, on either
+  // person, then close the fingers and thumb until they touch it. Smoothed over time so nothing pops.
+  const near=(P,a,b,ra,rb)=>{const d=b.clone().sub(a),t=T.MathUtils.clamp(P.clone().sub(a).dot(d)/(d.lengthSq()||1),0,1),c=a.clone().addScaledVector(d,t);return {gap:P.distanceTo(c)-(ra+(rb-ra)*t),c}};
+  function shapes(p){
+    const q=p.q,at=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(p.v[0]),chest=q.clone().multiply(p.spine||new T.Quaternion()),waist=at(0,23,0),up=(x,y,z)=>V(x,y,z).applyQuaternion(chest).add(waist);
+    // each one is a tapered tube: two ends, two radii, and the body part it stands for
+    const o={arm:[],leg:[],body:[]};
+    [1,-1].forEach((k,i)=>{const s=i?'L':'R',e=p.v[5+i],w=e.clone().sub(p.v[1+i]).normalize();
+      o.arm.push([[p.v[9+i],p.v[1+i],6.6,5.2,s+'u'],[p.v[1+i],e,5.4,3.5,s+'f'],[e,e.clone().addScaledVector(w,6),2.4,2.4,s+'h']]);
+      const toe=V(0,0,13).applyQuaternion(p.ends[2+i]).add(p.v[7+i]);o.leg.push([at(k*8.5,0,0),p.v[3+i],9.4,7.4,s+'t'],[p.v[3+i],p.v[7+i],7.2,4.6,s+'s'],[p.v[7+i],toe,3.8,2.6,s+'k']);
+      o.body.push([at(k*5.5,2,0),at(k*5.5,20,0),10.5,10,'W'],[up(k*7,4,0),up(k*7,18,0),10.5,10,'C']);});
+    o.head=[[up(0,30,1),up(0,40,1),6,6,'N'],[up(0,47,.5),up(0,53,.5),9.3,9.3,'H']];return o}
+  function grips(all,m){
+    const D=window.PERSON;if(!D)return;
+    // every other frame is enough, the ones between are blended
+    const F=all.filter((_,f)=>f%2===0||f===all.length-1);
+    // the contacts marked on a move say what a hand is there for, so near those steps it prefers that body part
+    const wants=(f,j,hand)=>{const o={};(m.c||[]).forEach((list,k)=>{const w=1-Math.abs(f-m.i[k])/18;if(w>0)for(const c of list||[]){const own=c.o?0:1;
+      if(j===0&&c.a===hand)o[own+c.b]=Math.max(o[own+c.b]||0,w);if(j===own&&c.b===hand)o['0'+c.a]=Math.max(o['0'+c.a]||0,w)}});return o};
+    const rel=(s,a,b)=>{const A=D.bones[a+s],B=D.bones[b+s],d=V(B.o[0]-A.o[0],B.o[1]-A.o[1],B.o[2]-A.o[2]),m=D.bones['hand'+s].m;return V(d.dot(V(m[0],m[1],m[2])),d.dot(V(m[3],m[4],m[5])),d.dot(V(m[6],m[7],m[8])))};
+    const G={R:0,L:0};for(const s of 'RL'){const g3=rel(s,'g2','g3'),t2=rel(s,'t1','t2');G[s]={g1:rel(s,'hand','g1'),g2:rel(s,'g1','g2'),g3,tip:g3.clone().multiplyScalar(.95),t1:rel(s,'hand','t1'),t2,tt:t2.clone().multiplyScalar(1.1)}}
+    const X=V(1,0,0),Y=V(0,1,0),flat=(v,u)=>v.clone().addScaledVector(u,-v.dot(u)),spin=(x,a)=>new T.Quaternion().setFromAxisAngle(x,a);
+    const tracks=[0,1].flatMap(j=>[0,1].map(i=>({j,i,K:[]})));
+    F.forEach((pair,at)=>{const S=pair.map(shapes),frame=Math.min(at*2,all.length-1);tracks.forEach(({j,i,K})=>{
+      const p=pair[j],a=p.v[9+i],k=p.v[1+i];let e=p.v[5+i],w=e.clone().sub(k).normalize();
+      const ask=wants(frame,j,(i?'L':'R')+'h'),also=wants(frame,j,(i?'R':'L')+'h'),busy=o=>Math.max(0,...Object.entries(o).filter(([k])=>!(k[0]===''+j&&k[2]==='h')).map(([,w])=>w));
+      const lock=clasp(e,w,{e:p.v[6-i],k:p.v[2-i]}),on=lock?lock.on*(1-T.MathUtils.smoothstep(Math.max(busy(ask),busy(also)),.1,.6)):0;if(on){e=e.clone().lerp(lock.at,on);w=e.clone().sub(k).normalize()}
+      const mine=[...S[j].leg,...S[j].arm[1-i]],solid=[...S[1-j].arm.flat(),...S[1-j].leg,...S[1-j].body,...S[1-j].head,...mine],want=ask,P=e.clone().addScaledVector(w,4.5);
+      let gap=1e9,n=null,goal=null,sum=V(0,0,0);for(const c of solid){const h=near(P,...c),d=h.c.sub(P);h.gap-=8*(want[(mine.includes(c)?j:1-j)+c[4]]||0);if(h.gap<gap){gap=h.gap;goal=c}
+        // surfaces that are almost as close share the say, so the palm doesn't flip between them
+        sum.addScaledVector(d.normalize(),Math.exp(-Math.max(-4,h.gap)/1.6))}
+      n=sum.normalize();const post=(1-T.MathUtils.smoothstep(e.y+3*w.y,5.5,10))*T.MathUtils.smoothstep(-w.y,.15,.5),hold=(1-T.MathUtils.smoothstep(gap,3.5,10))*(1-post)*(1-on),old=p.ends[i];
+      let q=old.clone();if(on)q.slerp(lock.q,on);
+      if(hold>0){
+        const y0=Y.clone().applyQuaternion(old),z0=V(0,0,1).applyQuaternion(old);
+        let y=flat(w,n);const thin=y.length();y.addScaledVector(flat(y0,n).add(flat(z0,n).multiplyScalar(-.35)),(1-T.MathUtils.smoothstep(thin,.15,.5))*.6).normalize();
+        const bend=w.angleTo(y),most=y.dot(n)<0?1.1:1.15;if(bend>most)y=w.clone().lerp(y,0).applyAxisAngle(w.clone().cross(y).normalize(),most);
+        let z=flat(n,y).normalize(),x=y.clone().cross(z);
+        const m=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));q.slerp(m,hold)}
+      // a hand posted on the mat lies flat, fingers pointing the way the arm leans
+      if(post>0&&!on){const y=V(w.x,0,w.z).multiplyScalar(1.4).add(flat(Y.clone().applyQuaternion(old),UP).multiplyScalar(.6));if(y.length()<.15)y.set(0,0,1).applyQuaternion(p.q).setY(0).negate();y.normalize();
+        q.slerp(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(V(0,-1,0)),y,V(0,-1,0))),post)}
+      K.push({q,e,w,hold,on,post,solid,goal,want:busy(ask)})})});
+    // hold the turn to a natural speed in both directions, smooth it, then close the fingers on what is there
+    for(const {K} of tracks)for(let pass=0;pass<24;pass++){const dir=pass%2?-1:1;for(let f=dir>0?1:K.length-2;f>=0&&f<K.length;f+=dir){const over=K[f-dir].q.angleTo(K[f].q)-.3;if(over>0)K[f].q.rotateTowards(K[f-dir].q,over*.6)}}
+    const soft=(K,get,r)=>K.map((_,f)=>{let t=0,o=null;for(let d=-r;d<=r;d++){const v=K[f+d];if(!v)continue;const g=Math.exp(-d*d/(r*r*.4));t+=g;o=get(v,g,o)}return [o,t]});
+    for(const {j,i,K} of tracks){const s=i?'L':'R',g=G[s],side=i?-1:1;
+      const Q=soft(K,(v,g,o)=>{if(!o)return [v.q.x*g,v.q.y*g,v.q.z*g,v.q.w*g];const c=o[0]*v.q.x+o[1]*v.q.y+o[2]*v.q.z+o[3]*v.q.w<0?-g:g;return [o[0]+v.q.x*c,o[1]+v.q.y*c,o[2]+v.q.z*c,o[3]+v.q.w*c]},3).map(([o])=>new T.Quaternion(...o).normalize());
+      K.forEach((v,f)=>{v.q=Q[f];const o=v.e.clone().addScaledVector(v.w,-1.5),into=(P,q)=>P.clone().applyQuaternion(q),dist=P=>{let d=P.y-.2;for(const c of v.solid){const h=near(P,...c).gap;if(h<d)d=h}return d};
+        // lift the palm off anything it is sunk into, or bring it all the way onto what it holds
+        const heel=V(0,3,0),mid=V(0,6.4,0),back=V(0,0,-1).applyQuaternion(v.q),d=V(0,0,0),spot=x=>o.clone().add(d).add(into(x,v.q));
+        if(!v.on){for(let t=0;t<4;t++){const g=Math.min(dist(spot(heel)),dist(spot(mid)));if(g>=1.4||d.length()>3)break;d.addScaledVector(back,1.4-g)}
+          if(!d.length()&&v.hold>0){const c=spot(V(0,5,1)),h=near(c,...v.goal);d.copy(h.c).sub(c).setLength(T.MathUtils.clamp(h.gap-.4,0,4.5+6*v.want)*v.hold)}
+          if(v.post)d.lerp(V(0,-T.MathUtils.clamp(o.y-2.4,-2,8.5),0),v.post)}
+        o.add(d);
+        const wide=[0,2.3,-2.3],hit=(P,q)=>Math.min(...wide.map(x=>dist(P.clone().add(into(V(x,0,0),v.q)))));
+        const reach=Math.max(v.hold,v.post),close=cap=>{let base=o.clone().add(into(g.g1,v.q)),q=v.q.clone(),felt=false;
+          const out=[[g.g2,-.35,1.35,.28],[g.g3,0,1.5,.42],[g.tip,0,1.0,.25]].map(([bone,lo,hi,rest])=>{
+            let a=lo;for(;a<hi;a+=.07){const qq=q.clone().multiply(spin(X,a+.07)),end=base.clone().add(into(bone,qq)),half=base.clone().add(into(bone.clone().multiplyScalar(.6),qq));if(Math.min(hit(end),hit(half))<1.05){felt=true;break}}
+            a=rest+(Math.min(a,cap)-rest)*reach;q.multiply(spin(X,a));base.add(into(bone,q));return a});return [out,felt]};
+        // with nothing to close on, stay loosely curled instead of making a fist
+        let [curls,felt]=close(9);if(!felt)curls=close(.6)[0];
+        let th=0,met=false;const tb=o.clone().add(into(g.t1,v.q));for(;th<.8;th+=.08){const qq=v.q.clone().multiply(spin(Y,-side*(th+.08))),m=tb.clone().add(into(g.t2,qq)),e=m.clone().add(into(g.tt,qq));if(Math.min(dist(m),dist(e))<1){met=true;break}}if(!met)th=Math.min(th,.45);
+        v.c=[...curls,.15+(th-.15)*reach,d.x,d.y,d.z]});
+      const C=soft(K,(v,g,o)=>v.c.map((x,n)=>(o?o[n]:0)+x*g),3);
+      K.forEach((v,f)=>{const c=C[f][0].map(x=>x/C[f][1]);if(v.on){const lock=[.95,1.05,.6,.5,0,0,0];c.forEach((x,n)=>c[n]=x+(lock[n]-x)*v.on)}(F[f][j].grip??=[])[i]={q:v.q,c:c.slice(0,4),e:v.e.clone().add(V(c[4],c[5],c[6]))}})}
+    all.forEach((pair,f)=>pair.forEach((p,j)=>{if(!p.grip)p.grip=[0,1].map(i=>mixGrip(all[f-1][j].grip[i],all[f+1][j].grip[i],.5))}));
+  }
+  const mixGrip=(a,b,e)=>({e:a.e.clone().lerp(b.e,e),q:a.q.clone().slerp(b.q,e),c:a.c.map((x,i)=>x+(b.c[i]-x)*e)});
   const mixLoad=(a,b,t)=>{
     if(!a.load || !b.load || a.pos.distanceTo(b.pos)>26 || a.dir.dot(b.dir)<0){
       const c=t<.5?a:b;
@@ -501,7 +573,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     }
     return {pos:a.pos.clone().lerp(b.pos,t),dir:a.dir.clone().lerp(b.dir,t).normalize(),load:a.load+(b.load-a.load)*t};
   };
-  const mix=(a,b,e)=>({ends:a.ends?.map((q,i)=>q.clone().slerp(b.ends[i],e)),loads:b.loads&&a.loads?.map((v,i)=>mixLoad(v,b.loads[i],e)),spine:a.spine?.clone().slerp(b.spine,e),v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
+  const mix=(a,b,e)=>({grip:a.grip&&b.grip?a.grip.map((g,i)=>mixGrip(g,b.grip[i],e)):undefined,ends:a.ends?.map((q,i)=>q.clone().slerp(b.ends[i],e)),loads:b.loads&&a.loads?.map((v,i)=>mixLoad(v,b.loads[i],e)),spine:a.spine?.clone().slerp(b.spine,e),v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
   // contact glow
   const dot=document.createElement('canvas');dot.width=dot.height=128;{const c=dot.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.22,'rgba(255,226,60,.95)');g.addColorStop(.5,'rgba(255,190,0,.38)');g.addColorStop(1,'rgba(255,180,0,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}
   const tex=new T.CanvasTexture(dot),halos=[0,1,2,3].map(()=>{const h=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,opacity:0,depthTest:false,depthWrite:false}));h.renderOrder=9;h.visible=false;sc.add(h);return h});
@@ -574,7 +646,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   // turn and slide b on the mat so it lines up with a
   const fit=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b),mid=X=>X.reduce((t,v)=>t.add(v),V(0,0,0)).divideScalar(X.length),p=mid(P),q=mid(Q);let c=0,x=0;P.forEach((u,i)=>{const ax=u.x-p.x,az=u.z-p.z,bx=Q[i].x-q.x,bz=Q[i].z-q.z;c+=ax*bx+az*bz;x+=ax*bz-az*bx});
     const R=new T.Quaternion().setFromAxisAngle(UP,Math.atan2(x,c));p.y=q.y=0;return {R,t:p.sub(q.applyQuaternion(R))}};
-  const shift=(f,X)=>f.map(p=>({...p,ends:p.ends?.map(q=>X.R.clone().multiply(q)),v:p.v.map(v=>v.clone().applyQuaternion(X.R).add(X.t)),q:X.R.clone().multiply(p.q)}));
+  const shift=(f,X)=>f.map(p=>({...p,ends:p.ends?.map(q=>X.R.clone().multiply(q)),grip:p.grip?.map(g=>({...g,e:g.e.clone().applyQuaternion(X.R).add(X.t),q:X.R.clone().multiply(g.q)})),v:p.v.map(v=>v.clone().applyQuaternion(X.R).add(X.t)),q:X.R.clone().multiply(p.q)}));
   const flat=f=>f.map(p=>p.spine?p:{...p,spine:new T.Quaternion()});
   const apart=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b);return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
   const expand=it=>{const out=[];
@@ -661,8 +733,8 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     // swap between the simple bodies and the one-piece ones
     real(on){if(!you.person)return false;for(const b of [you,them]){b.person.skin.visible=on;b.g.visible=!on}if(shownPose)put(shownPose);dirty=true;return on},
     fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]')?.setAttribute('aria-pressed',on);dirty=true}}};
-// remembers which body you picked, simple or real
-const realBody=on=>{const k='bjj-body';try{if(on==null)return localStorage.getItem(k)==='1';localStorage.setItem(k,on?1:0)}catch{}return !!world()?.real(on)};
+// The one-piece body is the main one. The simple bodies stay available, and the choice is remembered.
+const realBody=on=>{const k='bjj-simple';try{if(on==null)return localStorage.getItem(k)!=='1';localStorage.setItem(k,on?0:1)}catch{if(on==null)return true}return !!world()?.real(on)};
 let picked=false;
 const openAnim=b=>{const w=world();if(w&&!picked){picked=true;if(realBody())w.real(true)}if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
 const mountAll=()=>{const b=document.querySelector('#card .anim');if(b)openAnim(b)};
