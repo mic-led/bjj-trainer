@@ -77,8 +77,24 @@ function finish(r,F,idx,holds,lengths){
     const t=k<=idx[1]?ease(k/idx[1]):ease((end-k)/(end-idx[1]));
     return r.V(256+41*t,5.9+Math.sin(t*Math.PI)*10,22);
   }
+  // Measure dorsiflexion from a right angle to the lower leg. The bottom
+  // hook curls a little further during the lift. Ease both feet out before
+  // changing to mount, preserving the independently solved lateral aims.
+  function flexHooks(a,k){
+    const release=ease((end+15-k)/15);
+    if(!release)return;
+    const lift=k<idx[2]?ease((k-idx[1])/(idx[2]-idx[1])):ease((end-k)/(end-idx[2]));
+    a.feet.forEach((toe,side)=>{
+      const i=side+2;
+      const up=a.J[i].clone().sub(a.E[i]).normalize();
+      const angle=(14+(side===0?4*lift:0))*Math.PI/180;
+      const target=toe.clone().projectOnPlane(up).setLength(Math.cos(angle)).addScaledVector(up,Math.sin(angle));
+      toe.lerp(target,release).normalize();
+    });
+  }
   function solve(pair,k,passes,seed){
     const [a,b]=pair,weight=ease((end+15-k)/15),right=rightHeel(k);
+    flexHooks(a,k);
     const grips=holds[0].map(g=>[g,.3*weight]);
     r.reset();
     for(let it=0;it<passes;it++){
@@ -154,6 +170,10 @@ function checkFrame(r,a,b,time,stops){
   const inverse=b.q.clone().invert();
   for(const [side,i,sign] of [['R',2,1],['L',3,-1]]){
     const lateral=p=>p.clone().sub(b.h).applyQuaternion(inverse).x*sign;
+    const up=a.J[i].clone().sub(a.E[i]).normalize();
+    const curl=a.feet[i-2].dot(up);
+    if(i===2 && time===stops[2] && curl<Math.sin(16*Math.PI/180))return false;
+    if(curl<Math.sin(9*Math.PI/180) || curl>Math.sin(23*Math.PI/180))return false;
     const heel=lateral(a.E[i]);
     if(heel<=0 || heel>=lateral(b.J[i]))return false;
     if(r.best(r.pick(a,side+'k'),r.pick(b,side+'t')).g>2.5)return false;
