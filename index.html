@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BJJ recall trainer</title>
-<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a ladder of positions from worst to best with step-by-step moves, a move tree played out step by step in 3D, where each choice of what the partner does leads to the next move or position, with a map and a searchable list, and a class log. Twenty moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
+<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a ladder of positions from worst to best with step-by-step moves, a free flow mode where one continuous 3D roll moves from position to position as moves are tapped or on auto, a move tree played out step by step in 3D, where each choice of what the partner does leads to the next move or position, with a map and a searchable list, and a class log. Twenty moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#14161a,#f2f3f5);--soft:light-dark(#5a606b,#a9afba);--line:light-dark(#d9dce2,#30343c);--mat:light-dark(#1d5bd1,#173f8f);--tint:light-dark(#e8effc,#182339);--link:light-dark(#1a50b8,#8db4ff);--red:light-dark(#c8182a,#ff6b78)}
@@ -72,7 +72,11 @@ summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid v
 .row{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}.row p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <style>
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:16px}.seg button{padding:8px 4px}
+.seg{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-bottom:14px}.seg button{padding:8px 4px}
+#free .stage{aspect-ratio:auto;height:min(54vh,460px);min-height:290px}#free .cap{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:26px 14px 12px;text-align:left;pointer-events:none;color:#fff;background:linear-gradient(transparent,rgba(8,14,28,.82))}
+.cap b{display:block;font-size:22px;font-weight:800;line-height:1.15}.cap span{display:block;font-size:15px;line-height:1.35;min-height:20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.opts button{display:block;text-align:left;padding:11px 12px;line-height:1.2;font-weight:800;border-width:2px}.opts small{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:4px}.opts .fin{border-color:var(--red)}.opts .fin small{color:var(--red);font-weight:600}
+.busy .opts{opacity:.45}.ctl4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.ctl4 button{padding:8px 2px;font-size:15px}
 #trail{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px}#trail button{flex:none;min-height:44px;padding:6px 12px;font-size:14px}#trail button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #flow .stage{margin:12px 0 8px}#flow h2{margin-top:4px}#flow h3{margin:24px 0 10px}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:13px 14px;margin:0 0 8px;font-weight:400;line-height:1.3}.pick:active{background:var(--tint)}
@@ -85,8 +89,15 @@ summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid v
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
 </style>
 <section id="tree" class="band" hidden><div class="in">
-<div class="seg"><button data-tv="flow">Play it out</button><button data-tv="map">Map</button><button data-tv="all">All moves</button></div>
-<div id="flow"></div>
+<div class="seg"><button data-tv="free">Free flow</button><button data-tv="flow">Steps</button><button data-tv="map">Map</button><button data-tv="all">All</button></div>
+<div id="free" hidden>
+<div class="anim"><div class="stage"><div class="cap"><b id="fname"></b><span id="ftext" role="status"></span></div></div>
+<div class="ctl4"><button data-fr="auto" aria-pressed="false">Auto roll</button><button data-fr="slow" aria-pressed="false">Slow</button><button data-fr="back">Undo</button><button data-fade aria-pressed="false">X-ray</button></div></div>
+<div class="opts" id="fopts"></div>
+<label for="goto">Take me to a position</label><select id="goto"></select>
+<p class="soft">Tap a move and the roll keeps going from there. Drag the scene to spin it. Moves marked with a dot are animated step by step. The rest show a simple path between positions, not the technique.</p>
+</div>
+<div id="flow" hidden></div>
 <div id="mapv" hidden><h2>Where everything leads</h2><p>Tap a position to play from there. The best spots are at the top.</p><div id="map"></div></div>
 <div id="allv" hidden><label for="find" style="margin-top:0">Find a move or a problem</label><input id="find" type="search" placeholder="Try kimura, or they stand up"><div id="branches"></div></div>
 <p class="soft">Common white belt options, not every answer in the sport. Your coach may prefer different ones.</p>
@@ -297,7 +308,7 @@ They push on your chest > Armbar > tap > b20
 - They sit up into you > Keep the arm and finish from guard > guard-bot
 Their elbows are tight but the neck is open > Cross collar choke > tap
 - They lift their elbows to defend > Climb to high mount, then armbar > tap
-Their hand is near the mat by their head > Americana > tap > b18
+Their hand is near the mat by their head > Americana > tap
 Their arm is across their own face > Arm triangle > tap
 - They turn away from it > Take the back > back-top
 They turn onto their side > Technical mount > back-top
@@ -406,7 +417,7 @@ const G={};{let p,m;for(const l of TREE.trim().split('\n')){if(l[0]==='@'){G[p=l
 const POSE={'back-top':'b22:0:0','mount-top':'b19:0:0',kob:'kob:2:0','side-top':'b16:2:0','turt-top':'b24:4:0','half-top':'b15:0:0',head:'b24:3:0','open-top':'b14:0:0','guard-top':'b12:0:0',stand:'b23:0:0','guard-bot':'b11:0:0','open-bot':'b14:0:1','half-bot':'b15:0:1','turt-bot':'b24:4:1','side-bot':'b16:0:1','mount-bot':'b2:0:0','back-bot':'b1:0:0'};
 // counters that already have their own card
 const ALSO={'Switch to the armbar':'b11','Switch to the triangle':'b10','Go straight to the elbow-knee escape':'b3','Switch to the back escape':'b1','Sit up into the hip bump':'b9','Flatten them and pass half guard':'b15','Drop back to chest pressure':'b16','Go straight back the other way':'b14'};
-let tv='flow',trail=[{k:'guard-bot'}];
+let tv='free',trail=[{k:'guard-bot'}];
 const tn=k=>k==='tap'?'Submission':TN[k][0],low=k=>tn(k).toLowerCase(),chip=k=>`<span class="to${k==='tap'?' tap':''}">${k==='tap'?'Submission':'\u2192 '+tn(k)}</span>`,tipOf=k=>TIP[k]||pos(k)[3];
 const cardOf=id=>id&&C.find(c=>c.id===id);
 // a stop on the trail: {k} position, {k,b} a move from it, {k,b,r} a counter that has its own card, end:1 a submission
@@ -434,7 +445,38 @@ const list=()=>{const q=$('find').value.trim().toLowerCase();let h='';
   for(const k in TN){const m=G[k].map((b,i)=>[b,i]).filter(([b])=>!q||[b.w,b.m,b.to==='tap'?'submission':'',...b.re.map(x=>x[0]+' '+x[1])].join(' ').toLowerCase().includes(q));
     if(m.length)h+=`<h3 style="margin:26px 0 10px">${q?'From '+low(k):tn(k)}</h3>`+m.map(([b,i])=>pickBtn(b.w,b.m,b.to,`data-jump="${k}:${i}"`,cardOf(b.c))).join('')}
   $('branches').innerHTML=h||'<p>No match. Try a shorter word, like \u201cback\u201d or \u201cchoke\u201d.</p>'};
-const tree=()=>{$('flow').hidden=tv!=='flow';$('mapv').hidden=tv!=='map';$('allv').hidden=tv!=='all';document.querySelectorAll('[data-tv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tv===tv));if(tv==='flow')flow();else if(tv==='map')map();else list()};
+// ---- free flow: one scene that never cuts, moving from position to position
+const fr={k:'guard-bot',past:[],auto:false,slow:false,route:[],now:null,timer:0};
+let W3=null,linksReady=null;
+const getLinks=()=>linksReady||(linksReady=new Promise(ok=>{const x=document.createElement('script');x.src='links.js';x.onload=x.onerror=ok;document.head.append(x)}));
+const exits=k=>[...G[k].map(b=>({w:b.w,name:b.m,to:b.to,c:b.c,k})),...G[k].flatMap(b=>b.re.map(x=>({w:x[0],name:x[1],to:x[2],c:ALSO[x[1]],k,re:1})))];
+const cap=(a,b)=>{$('fname').textContent=a;$('ftext').textContent=b};
+const rest=()=>{const k=fr.k;fr.now=null;$('free').classList.remove('busy');cap(tn(k),tipOf(k));$('goto').value='';
+  $('fopts').innerHTML=G[k].map((b,i)=>`<button data-go="${i}"${b.to==='tap'?' class="fin"':''}>${b.m}${A[b.c]?' <span aria-label="animated" style="color:var(--link)">\u25cf</span>':''}<small>${b.to==='tap'?'Submission':b.to===k?'Stay here':'\u2192 '+tn(b.to)}</small></button>`).join('')};
+const play=async(m,keep)=>{if(fr.now)return;fr.now=m;if(!keep)fr.past.push(fr.k);$('free').classList.add('busy');cap(m.name,m.w||'');await getLinks();
+  const list=[],an=m.c&&A[m.c],end=an?(STOP[m.c]??A[m.c].i.length-1):0;
+  if(an){list.push({link:fr.k+'>'+m.c+':0:0',to:m.c+':0:0'},{clip:m.c,end})}
+  if(m.to!=='tap')list.push({link:(an?m.c+':'+end+':0':fr.k)+'>'+m.to,to:POSE[m.to],land:m.to});
+  if(!W3||!list.length)return setTimeout(landed,W3?900:0);W3.go(list)};
+const landed=()=>{const m=fr.now;if(!m)return;fr.now=null;
+  if(m.to==='tap'){cap(m.name,'Submission. Give them time to tap.');$('free').classList.remove('busy');$('fopts').innerHTML=`<button data-go="reset">Slap hands and restart<small>\u2192 Standing</small></button><button data-go="stay">Keep going<small>\u2192 ${tn(fr.k)}</small></button>`;if(fr.auto)later(()=>play({name:'Slap hands, start again',w:'',to:'stand'}),2200);return}
+  fr.k=m.to;rest();next1()};
+const later=(f,ms)=>{clearTimeout(fr.timer);fr.timer=setTimeout(()=>{if(tv==='free'&&view==='tree')f()},ms/(fr.slow?.6:1))};
+const next1=()=>{if(fr.route.length){later(()=>play(fr.route.shift()),350);return}
+  if(fr.auto)later(()=>{const all=exits(fr.k).filter(m=>m.to!==fr.k||A[m.c]),w=m=>(A[m.c]?3:1)*(m.re?.5:1)*(m.to===fr.past[fr.past.length-1]?.3:1);let r=Math.random()*all.reduce((t,m)=>t+w(m),0);play(all.find(m=>(r-=w(m))<=0)||all[0])},900)};
+// shortest way there, preferring moves that are fully animated
+const routeTo=goal=>{const D={[fr.k]:0},via={},todo=new Set(Object.keys(G));while(todo.size){const k=[...todo].sort((a,b)=>(D[a]??1e9)-(D[b]??1e9))[0];todo.delete(k);if(D[k]==null)break;for(const m of exits(k)){if(m.to==='tap'||m.to===k)continue;const d=D[k]+(A[m.c]?1:1.4)+(m.re?.3:0);if(d<(D[m.to]??1e9)){D[m.to]=d;via[m.to]=m}}}
+  const out=[];for(let k=goal;k!==fr.k&&via[k];k=via[k].k)out.unshift(via[k]);return out};
+const setAuto=on=>{fr.auto=on;document.querySelector('[data-fr=auto]').setAttribute('aria-pressed',on);clearTimeout(fr.timer);if(on&&!fr.now)next1()};
+const free=()=>{const b=$('free').querySelector('.anim');if(!$('goto').options.length)$('goto').innerHTML='<option value="">Pick where you want to end up</option>'+Object.keys(TN).map(k=>`<option value="${k}">${tn(k)}</option>`).join('');
+  getLinks();const w=world();fr.now=null;fr.route=[];if(w){W3=w;b.dataset.still=POSE[fr.k];w.flow(b,POSE[fr.k]);w.rate(fr.slow?.6:1)}else b.querySelector('.stage').style.minHeight='0';rest();if(fr.auto)next1()};
+document.addEventListener('flow',e=>{const d=e.detail;if(d.type==='idle')landed();if(d.type==='step'&&fr.now){const c=cardOf(d.id);if(c)$('ftext').textContent=c.s[d.step]}});
+$('goto').addEventListener('change',e=>{const k=e.target.value;if(!k||fr.now){e.target.value='';return}setAuto(false);const r=routeTo(k);if(!r.length)return;fr.route=r;play(fr.route.shift())});
+const freeClick=d=>{if(d.fr==='auto')setAuto(!fr.auto);
+  if(d.fr==='slow'){fr.slow=!fr.slow;document.querySelector('[data-fr=slow]').setAttribute('aria-pressed',fr.slow);W3?.rate(fr.slow?.6:1)}
+  if(d.fr==='back'&&!fr.now&&fr.past.length){setAuto(false);fr.route=[];const k=fr.past.pop();play({name:'Back to '+low(k),w:'',to:k},1)}
+  if(d.go!=null&&!fr.now){clearTimeout(fr.timer);fr.route=[];if(d.go==='reset')play({name:'Slap hands, start again',w:'',to:'stand'});else if(d.go==='stay')play({name:'Back to '+low(fr.k),w:'',to:fr.k},1);else play(exits(fr.k)[+d.go])}};
+const tree=()=>{$('free').hidden=tv!=='free';if(tv!=='free')clearTimeout(fr.timer);$('flow').hidden=tv!=='flow';$('mapv').hidden=tv!=='map';$('allv').hidden=tv!=='all';document.querySelectorAll('[data-tv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tv===tv));if(tv==='free')free();else if(tv==='flow')flow();else if(tv==='map')map();else list()};
 const whereIs=id=>{for(const k in G){const i=G[k].findIndex(b=>b.c===id);if(i>=0)return [k,i]}};
 
 const show=v=>{view=['drill','positions','tree','class'].includes(v)?v:'drill';for(const s of ['drill','positions','tree','class'])$(s).hidden=s!==view;
@@ -443,8 +485,9 @@ const show=v=>{view=['drill','positions','tree','class'].includes(v)?v:'drill';f
 const go=v=>{if(location.hash!=='#'+v)location.hash=v;show(v);const y=document.querySelector('header').offsetHeight;if(scrollY>y)scrollTo(0,y)};
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.v)go(d.v);const an=b.closest('.anim');if(an){const w=openAnim(an);if(w){if(d.p!=null)w.play(+d.p);if(d.cam)w.cam(d.cam);if('fade' in d)w.fade(b.getAttribute('aria-pressed')!=='true')}}
+  if(d.v)go(d.v);const an=b.closest('.anim');if(an?.closest('#free')){if('fade' in d)W3?.fade(b.getAttribute('aria-pressed')!=='true')}else if(an){const w=openAnim(an);if(w){if(d.p!=null)w.play(+d.p);if(d.cam)w.cam(d.cam);if('fade' in d)w.fade(b.getAttribute('aria-pressed')!=='true')}}
   if(d.r!=null)rate(+d.r);
+  freeClick(d);
   if(d.tv){tv=d.tv;tree()}
   if(d.root){tv='flow';trail=[{k:d.root}];tree();toTop()}
   if(d.jump){const [k,i]=d.jump.split(':');tv='flow';trail=[{k},{k,b:+i}];tree();toTop()}
@@ -472,8 +515,8 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==view)sh
 $('focus').innerHTML=opts('<option value="">What\u2019s due, all positions</option>');$('stuck').innerHTML=opts('<option value="">Nowhere in particular</option>');$('mpos').innerHTML=opts('');
 const F=['focus','note','stuck','mpos','mq','msteps'];let held={};
 const open=()=>{if(ready)return;ready=true;head();if(held.cur&&deck().some(c=>c.id===held.cur)){cur=held.cur;shown=!!held.shown;ahead=!!held.ahead;card()}else next();show(view)};
-const snap=()=>({cur,shown,ahead,tv,trail,f:F.map(i=>$(i).value)});
-const start=d=>{held=d||{};if(['flow','map','all'].includes(held.tv))tv=held.tv;if(Array.isArray(held.trail)&&held.trail.length&&held.trail.every(t=>G[t.k]&&(t.b==null||G[t.k][t.b]&&(t.r==null||G[t.k][t.b].re[t.r]))))trail=held.trail;held.f?.forEach((v,i)=>{$(F[i]).value=v});show(location.hash.slice(1));sync()};
+const snap=()=>({cur,shown,ahead,tv,trail,fk:fr.k,f:F.map(i=>$(i).value)});
+const start=d=>{held=d||{};if(['free','flow','map','all'].includes(held.tv))tv=held.tv;if(G[held.fk])fr.k=held.fk;if(Array.isArray(held.trail)&&held.trail.length&&held.trail.every(t=>G[t.k]&&(t.b==null||G[t.k][t.b]&&(t.r==null||G[t.k][t.b].re[t.r]))))trail=held.trail;held.f?.forEach((v,i)=>{$(F[i]).value=v});show(location.hash.slice(1));sync()};
 const sync=async()=>{
   const timer=setTimeout(()=>{open();say('Saved progress has not loaded yet. Ratings are kept on this device.')},10000);
   try{

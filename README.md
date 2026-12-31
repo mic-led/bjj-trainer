@@ -6,6 +6,7 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree, a class lo
 
 - `index.html`: the site. Three.js 0.147.0 loads from a CDN. Open it in a browser with `player.js` and `poses.js` beside it.
 - `player.js`: the 3D player that draws and controls the animations.
+- `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
 - `poses.js`: generated animation frames. Do not edit by hand.
 - `animation-source/moves/<id>.js`: one file per move, with its poses, grips and highlighted contacts. **Edit these.**
 - `animation-source/build.js`: solves limb lengths and collisions, then writes `poses.js`.
@@ -29,6 +30,10 @@ The written steps for every move are in the `C` array in `index.html`. Each anim
 ## Move tree
 
 The tree is the `TREE` text in `index.html`. `POSE` picks a 3D still for each position from an existing animation, and `kob.js` holds one for knee on belly. A new animation shows up in the tree by itself when its card id is on a `TREE` line. `ALSO` links a counter to a card. `STOP` in `player.js` ends a move early in the tree when its last written step is a counter.
+
+## Free flow
+
+Free flow keeps one scene going. Each move is turned to line up with wherever the bodies already are, plays through, then settles into the next position. `links.js` holds solved paths for joins that don't line up on their own. Those are simple paths, not techniques. When a tree move gets its own animation, that animation is used instead.
 
 ## Format
 
