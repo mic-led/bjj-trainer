@@ -1,6 +1,7 @@
 // Sprawl
 module.exports={
  rig:{
+   loose:true,
    share:.72,
    arcs:[[1,'Lk',4.78,.24,0,10,-22],[1,'Ln',4.78,.25,0,-4,-22],[1,'Ln',4.56,.22,-10,-5,-18]],
    spine:[

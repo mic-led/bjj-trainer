@@ -1,6 +1,7 @@
 // Grip break
 module.exports={
  rig:{
+   loose:true,
    spine:[
      [[-3,0,0],[-3,0,0]],
      [[-3,2,0],[-3,-2,0]],

@@ -70,6 +70,8 @@ Run these commands from `animation-source` after installing dependencies.
     node validate.js
     node validate.js b4 --strict
     node validate.js --json > report.json
+    node check.js
+    node check.js --id=b17
 
 The validator reads the saved playback data without rebuilding it. It samples each interval at tenths of a frame. JSON gives the frame and body part for each peak. Distances use model units, speed uses model units per second at the player’s eased timing, and overbend uses degrees. A blank table entry means no positive peak was recorded or no matching constraint was declared.
 
@@ -80,7 +82,7 @@ The validator reads the saved playback data without rebuilding it. It samples ea
 - `unsupported` estimates clearance above the mat or partner. `jump` and `speed` measure the largest point displacement and estimated speed. Review fast movements and intentional releases visually.
 
 - `swept` reports new penetration during linear sweeps of opposing capsules. The solver subdivides suspect intervals and inserts projected frames. The validator repeats the sweep on the packed clip. Endpoint motion is linear in the sweep model. The separate playback samples also check curved motion from joint rotations.
-- `swing` measures excess shoulder or hip swing outside the local cone. The rig has no independent upper-arm or thigh twist. `floorLock` checks the hand surface against the mat.
+- `swing` measures excess shoulder or hip swing outside the local cone. `joints.js` limits how far an upper arm or thigh can roll about its own axis. `floorLock` checks the hand surface against the mat.
 
 The optional `rig` field enables refinement. Supply one pair of local XYZ angle triples per written stop in `rig.spine`, in degrees for you and partner. The upper body pivots 23 units above the pelvis. `rig.plants` entries specify athlete 0 or 1, point, first stop and last stop inclusive, numbered from 1. The solver follows compatible grips and limits elbow and knee flexion. Damped translation and rotation respond to ground support and opposing contact impulses before the final constraint pass.
 
@@ -92,6 +94,12 @@ The optional `rig` field enables refinement. Supply one pair of local XYZ angle 
 - **Show pressure** displays up to three estimated contact loads. Color and arrow length encode relative load using gap, orientation and closing speed. Arrows point from blue toward red. These are illustrative estimates, with no physical units.
 
 Builds require explicit move IDs and fail on any strict diagnostic by default. For a draft migration, `node build.js b10 --review` prints unresolved diagnostics and allows a preview only if collision, floor, frame jump and hand lock checks pass. Run `node validate.js b10 --strict` before approval. The preview option does not alter validator tolerances. These checks cannot certify technique or guarantee zero clipping.
+
+`check.js` is the quick look: for each move it lists only what a viewer would notice, such as a limb through its own body or a joint rolled past its range. It always uses the full checks. Self contact now covers the neck, the upper arms and crossing thighs (`selfK` in `build.js`).
+
+Moves with `loose: true` in `rig` were tuned before those checks existed and still build the old way. To bring one up to date, remove the line, rebuild, and retune the grips until `validate.js --strict` and `check.js` are both clean. Worst first: b1, b15, b17, b24, b21, b10.
+
+Stills (`still: true`) are poses that never play, such as the types of side control. They go through the same refinement as a move, and only their last pose is checked.
 
 ## Human model and contact physics
 

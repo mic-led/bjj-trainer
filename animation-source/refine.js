@@ -147,7 +147,7 @@ function refine(rig,frames,stops,settings,contacts,steps){
         point.lerp(p.goal,.55*w);
       }
       if(pass<(plants.length?36:2)) attach(pair,plants.length?targets:targets.map(([g,w])=>[g,w*.18]));
-      if(pass<6) pair.forEach(b=>{for(let i=0;i<4;i++) socket(rig,b,i,.09)});
+      if(pass<6) pair.forEach(b=>{for(let i=0;i<4;i++){socket(rig,b,i,.09);rig.ease(b,i,.12)}});
       for(const [j,key] of vertical) pinHand(pair[j],key);
       if(plants.length && pass<12) pair.forEach(b=>limitHinges(rig,b));
       pair.forEach((b,j)=>b.q.slerp(rotations[j],.08));

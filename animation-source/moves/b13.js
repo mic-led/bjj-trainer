@@ -1,6 +1,7 @@
 // Knee slice
 module.exports={
  rig:{
+   loose:true,
    spine:[
      [[-4,2,0],[-3,2,0]],
      [[-5,7,0],[-2,-4,0]],

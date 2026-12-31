@@ -1,5 +1,6 @@
 // Hip block side control: a still for the side control types. The last pose is the one shown.
 module.exports={
+ still:true,
  warm:false,
  pin:1,
  steps:[

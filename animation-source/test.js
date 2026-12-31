@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const {audit,decode,sample,violations}=require('./validate');
+const {look}=require('./check');
 const {loc}=require('./build');
 const fs=require('node:fs');
 const w={};
@@ -126,4 +127,25 @@ test('passive response preserves pinned roots and bounds limb corrections',async
     [...b.J,...b.E].forEach((p,i)=>assert.ok(p.distanceTo(initial[j].points[i+1])<=.976));
   });
   await assert.rejects(respond(rig,[pair],-1),/strength/);
+});
+
+test('stills read as real bodies: no limb through itself, no joint past its range',()=>{
+  for(const [id,m] of Object.entries(w.POSES)){
+    if(!require('./moves/'+id).still) continue;
+    const worst=look(id,m);
+    for(const [k,max] of Object.entries({overlap:.5,self:1,'shoulder twist':5,'hip twist':5,float:3}))
+      assert.ok(!(worst[k]?.[0]>max),id+' '+k+' '+worst[k]);
+  }
+});
+test('closed guard is closed: ankles crossed behind the back',()=>{
+  // [move, stop, who has the guard]
+  for(const [id,stop,g] of [['b10',0,0],['b11',0,0],['b12',0,1],['b12',1,1],['b12',2,1]]){
+    const pair=decode(w.POSES[id])[w.POSES[id].i[stop]].map(p=>sample(p,p,0)),G=pair[g],O=pair[1-g];
+    const local=v=>v.clone().sub(O.h).applyQuaternion(O.q.clone().invert());
+    const [r,l]=[local(G.E[2]),local(G.E[3])],[rn,ln]=[local(G.J[2]),local(G.J[3])];
+    assert.ok(r.z>15&&l.z>15,id+' ankles behind the back');
+    assert.ok(r.distanceTo(l)<18,id+' ankles together');
+    // Each shin passes the middle of the back, from its own knee toward the other side.
+    assert.ok(rn.x<-20&&ln.x>20&&r.x>-4&&l.x<4,id+' ankles crossed');
+  }
 });

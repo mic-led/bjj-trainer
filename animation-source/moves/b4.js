@@ -5,6 +5,7 @@ const turned = 'Le>T(-12,54,-10) Lh>T(17,54,-8) Rh>T(14,12,-16) P:Rh=Rt.32';
 module.exports={
  pin:0,
  rig:{
+   loose:true,
    physics:.65,
    // Local flexion, twist and side bend in degrees, one pair per stop.
    spine:[

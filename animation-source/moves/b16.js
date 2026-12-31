@@ -1,6 +1,7 @@
 // Holding side control
 module.exports={
  rig:{
+   loose:true,
    share:.72,
    arcs:[[0,'Rk',4.69,.36,-24,0,0]],
    spine:[

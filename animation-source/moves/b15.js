@@ -1,6 +1,7 @@
 // Half guard pass
 module.exports={
  rig:{
+   loose:true,
    share:.72,
    arcs:[[1,'Rk',4.32,.4,-25,0,0]],
    spine:[

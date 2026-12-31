@@ -1,6 +1,7 @@
 // Americana
 module.exports={
  rig:{
+   loose:true,
    spine:[
      [[-2,0,0],[0,0,0]],
      [[-3,4,0],[0,0,0]],
