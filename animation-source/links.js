@@ -10,7 +10,8 @@ const ALSO=new Function(part('const ALSO=','const tn=')+';return ALSO')();
 const tree=page.match(/const TREE=`([\s\S]*?)`;/)[1].trim().split('\n');
 const STOP=new Function(fs.readFileSync(__dirname+'/../player.js','utf8').match(/const STOP=\{.*?\};/)[0]+';return STOP')();
 // node links.js sides: only the switches between types of side control, kept beside the rest
-const ONLY=process.argv[2]==='sides',sideWindow={};new Function('window',fs.readFileSync(__dirname+'/../sides.js','utf8'))(sideWindow);
+// node links.js b9: only the motion into and out of one move
+const ARG=process.argv[2],ONLY=ARG==='sides',ONE=ARG&&!ONLY?ARG:null,sideWindow={};new Function('window',fs.readFileSync(__dirname+'/../sides.js','utf8'))(sideWindow);
 const sidePairs=Object.values(sideWindow.SIDES).flatMap(m=>m.sw.map(([to])=>m.ref+'>'+sideWindow.SIDES[to].ref));
 const pairs=new Set(),joins=new Set();let from;
 for(const l of tree){if(l[0]==='@'){from=l.slice(1);continue}const a=l.replace(/^- /,'').split(' > '),id=l[0]==='-'?ALSO[a[1]]:a[3];if(A[id]){joins.add(from+'>'+id+':0:0');if(a[2]!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2])}else if(a[2]!=='tap'&&a[2]!==from)pairs.add(from+'>'+a[2])}
@@ -46,8 +47,8 @@ function link(a,b0,way=0){
 }
 const ref=k=>POSE[k]||k,gap=(a,b0)=>{const P=pts(a),Q=pts(fit(a,b0));return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
 for(const p of joins){const [x,y]=p.split('>');if(gap(still(ref(x)),still(ref(y)))>14)pairs.add(p)}
-if(ONLY)pairs.clear();for(const p of sidePairs)pairs.add(p);
-const out={};if(ONLY){const old={};new Function('window',fs.readFileSync(__dirname+'/../links.js','utf8'))(old);Object.assign(out,old.LINKS)}
+if(ONLY)pairs.clear();if(ONE)for(const p of [...pairs])if(!p.split(/[>:]/).includes(ONE))pairs.delete(p);if(!ONE)for(const p of sidePairs)pairs.add(p);
+const out={};if(ONLY||ONE){const old={};new Function('window',fs.readFileSync(__dirname+'/../links.js','utf8'))(old);Object.assign(out,old.LINKS)}
 let rows=[];
 for(const p of pairs){const [x,y]=p.split('>'),tries=[];for(const way of [0,1,2,3]){tries.push(link(still(ref(x)),still(ref(y)),way));const back=link(still(ref(y)),still(ref(x)),way);back.F.reverse();back.back=1;tries.push(back)}
   const score=t=>t.miss+t.jump*.5-t.worst*5,r=tries.sort((a,b)=>score(a)-score(b))[0];rows.push([p,r.miss,r.jump,r.worst]);
