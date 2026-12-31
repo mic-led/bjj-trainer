@@ -18,7 +18,9 @@ const A=window.POSES||{};
 const STOP={b9:3,b16:3,b22:3,b24:3};
 const SVIEW={b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3]};
 // starting camera (turn, height) for moves that are blocked from the usual side
-const VIEW={b10:[2.38,.5],b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
+// moves where the camera turns between steps, so each step's detail faces you
+const TURN={b10:[[.5,.36],[.5,.36],[.9,.7],[1.5,1],[1.5,1]]};
+const VIEW={b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const anim=id=>A[id]?`<div class="anim" data-anim="${id}"><div class="stage"><button data-load>Show in 3D</button></div><div class="ctl"><button data-p="-1" aria-label="Previous step">Back</button><button data-p="0">Pause</button><button data-p="1" aria-label="Next step">Next</button></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div>${A[id].pressure?'<button style="width:100%;margin-top:8px" data-force aria-pressed="false">Show pressure</button><p class="soft" data-key hidden>Estimated contact load · Cyan to orange shows increasing pressure. Arrows show force from blue on red.</p>':''}<p class="soft">Drag sideways to spin. Yellow lights up the contact that matters at each step.</p></div>`:'';
 
@@ -352,7 +354,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const btn=()=>box.querySelector('[data-p="0"]');
   const mark=()=>{[...li].forEach((e,j)=>e.classList.toggle('on',j===cur));const p=btn();if(p)p.textContent=run?'Pause':'Play'};
   const stepTo=n=>{const m=S.length,cut=n>=m||n<0||calm.matches;n=(n+m)%m;t0=performance.now();litOn=false;dim();
-    if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();if(cut)flash()};
+    if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();const v=TURN[box.dataset.anim]?.[n];if(v)goal=[...v];if(cut)flash()};
   const render=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;const z=ren.getSize(new T.Vector2());if(z.x!==w||z.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
     const d=dist*Math.max(1,(FL.on||ST.on?.95:1.25)/cam.aspect);cam.position.set(cx+d*Math.sin(az)*Math.cos(el),cy+d*Math.sin(el),cz+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);cam.lookAt(cx,cy-(FL.on?16:0),cz);ren.render(sc,cam);if(ST.on)ST.pins.forEach(({el,at})=>{const v=spots(at).project(cam);el.style.transform=`translate(${Math.max(20,Math.min(w-20,(v.x+1)/2*w))}px,${Math.max(20,Math.min(h-20,(1-v.y)/2*h))}px) translate(-50%,-50%)`});
     if(ST.on&&ST.draw)ST.draw(ST.marks.map(m=>{const c=spots(m.at),[t,k]=(m.to||'-').split(':'),d=t==='up'?V(0,1,0):t==='down'?V(0,-1,0):k?spot(k).sub(c).multiplyScalar(t==='from'?-1:1):V(0,0,0),n=d.length();if(n)d.multiplyScalar(46/n);const a=t==='down'?c.clone().sub(d):c,b=a.clone().add(d);return [a,b,c].flatMap(v=>{v=v.clone().project(cam);return [(v.x+1)/2*w,(1-v.y)/2*h]})}),w,h);
@@ -420,6 +422,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   requestAnimationFrame(tick);
   return W={
     study(b,id){b.dataset.anim=id;if(box===b){box=null;b.querySelector('.stage').classList.remove('live')}this.open(b);ST.on=true;run=false;path=[];litOn=false;dim();ST.x=0;ST.go=ST.loop=ST.foc=ST.view=null;ST.pins=[];ST.draw=null;ST.wide=dist*1.04;ST.last=performance.now();return mv.at},
+    turn(i){const v=TURN[box?.dataset.anim]?.[i];if(v&&ST.on)ST.view={a:v[0],e:v[1]}},
     pins(l){ST.pins=l;dirty=true},
     // force arrows: [{at:[parts], to:'up'|'down'|'to:PART'|'from:PART'}], draw gets screen points [from, to, part] for each
     marks(l,draw){ST.marks=l;ST.draw=draw;dirty=true},seek(x,ms){if(ms){ST.go={a:ST.x,b:x,ms,t:0};ST.loop=null}else{ST.go=ST.loop=null;ST.x=x;ST.dirty=true}},
