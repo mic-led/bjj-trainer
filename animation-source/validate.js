@@ -124,6 +124,7 @@ function audit(id,m,subdivisions=4){
       const point=pair[g.me][g.L[0]][g.L[1]],other=pair[g.on];
       let error;
       if(g.loc) error=point.distanceTo(localPoint(other,g.loc.clone()));
+      else if(g.back) error=point.distanceTo(rig.seat(other,g,g.L[0]));
       else{
         const c=caps(other).find(v=>v.n===g.part);
         const radius=c.r1+(c.r2-c.r1)*g.u+(g.L[0]==='E'?5.2:5.6);

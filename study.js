@@ -53,12 +53,12 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 5 | W | Square up | Turn your hips to face them. Being sideways is how the pass starts again.
 5 ! Lying flat and waiting. Get a sleeve or collar grip right away.
 @b9 | Their hand is posted, so one side has no arm to catch them. Your hip pushes them over the corner they can't defend. | You are sitting tall with your hip under their chest, not leaning back.
-1 | pRh | Their hand is the signal | A hand on the mat has weight on it, so it's slow to move. No posted hand, no hip bump.
+1 | pRh-Lt | Their hand is the signal | It comes over your thigh and lands on the mat outside your hip. With weight on it, it's slow to move. No posted hand, no hip bump.
 1 | Le-Lh | Elbow first, then hand | Come up onto your elbow and then your palm, a foot behind your hip. Sit up diagonally, toward their posted arm.
 1 | Rt-pLf | Their free arm stays on top | Keep it over your thigh as you open your guard, with your knee tight to their side. If it scoops under, they can lift the leg to stack you, or slip out the back.
 1 ! Sitting straight up. You run into their chest and stop halfway.
 2 | Rf-pRu | Over the far shoulder | Your arm crosses over their opposite shoulder, not around their neck. Your armpit ends up on top of it.
-2 | Rh-pRu | Clamp above the elbow | Hold the triceps tight to your ribs. Below the elbow, they pull it out and post.
+2 | Rh-pRu | Grab the triceps | Cup the back of the arm just above the elbow, fingers behind it, and pull it tight to your ribs. Below the elbow, they pull it out and post.
 2 ! Hugging the head. Their arm stays free and they catch themselves.
 3 | W-pW | Hips up, then into them | Your seat leaves the mat and your hip lands under their belly. It's a bridge, not a push with your chest.
 3 | Rk | This foot drives | Push off this foot, planted close to your seat. Your other knee can drop under you.
@@ -67,7 +67,7 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 4 | W-pW | Hips stay glued | Follow them the whole way down. If you stop, they turn to their knees.
 4 ! Driving straight forward. They step a foot back and stop it.
 5 | Rn-Ln | Knees by the ribs | Both knees land beside their ribs, with their free arm still outside your leg. An arm under your leg is their way back to guard.
-5 | Rh-pRu | Keep the arm | Don't let go to celebrate. The arm you trapped is still there to attack.
+5 | Rh-pRu | Keep the triceps | Your hand is still behind the arm when you land, so it can't come back between you. It's right there to attack.
 5 ! Landing on your feet or with your legs straight. They bridge before you settle.
 @b10 | Your thigh closes one side of the neck, and their own shoulder closes the other. The angle makes both sides tight. | You look into their ear, and your thigh is snug on their neck before you squeeze.
 1 | Lh-pRf | One arm stays in | Keep this wrist pinned to your chest. It's the arm that will help choke them.
