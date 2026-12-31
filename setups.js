@@ -428,9 +428,9 @@ bad | Lying flat with a loose overhook. They posture and pull it out.
 feel | Their head is on your chest and one arm feels dead.
 they | They pull the arm back hard | Go to the triangle on that side
 they | They push into you | Hip out and climb
-open | b10 | Triangle | The other arm goes to their belly.
-open | b65 | Omoplata | Your leg goes over the trapped shoulder.
-open | b67 | Back take | Pull the arm across and climb.
+open | b10 | Triangle | The other arm goes to their belly. | Their other hand is on your belly or hips
+open | b65 | Omoplata | Your leg goes over the trapped shoulder. | That arm tucks beside your thigh
+open | b67 | Back take | Pull the arm across and climb. | The arm crosses your body
 go | highguard | They stay bent over and your hips can climb.
 go | open-bot | They stand and pull the arm out.
 @highguard | guard-bot | High guard | Your legs are locked up around their shoulders, not their waist.
@@ -443,9 +443,9 @@ bad | Climbing while they're upright. Your legs slide back down.
 feel | They're carrying your weight on their neck.
 they | They try to stand | Hang on and turn to the side of the arm you have
 they | They tuck their elbows in | Go to the collar or the omoplata
-open | b11 | Armbar | Pivot around the elbow you caught.
-open | b10 | Triangle | One leg over the shoulder, one arm in.
-open | b64 | Cross collar choke | Their posture is already broken.
+open | b11 | Armbar | Pivot around the elbow you caught. | An elbow crosses your centerline
+open | b10 | Triangle | One leg over the shoulder, one arm in. | One of their arms is in and one is out
+open | b64 | Cross collar choke | Their posture is already broken. | Their collar is open
 go | overhookg | They drop their weight and you catch an arm.
 go | slx | They stand up and your legs slide down.
 @colsleeveg | open-bot | Collar sleeve guard | You hold a collar and the opposite sleeve, with a foot on the hip on the sleeve side.
@@ -458,9 +458,9 @@ bad | Holding with bent legs. They sit on your feet and pass.
 feel | They lean forward and keep fixing their posture.
 they | They circle to the free side | Follow with your hips and square up
 they | They kneel | Pull them in, or go to closed guard
-open | b73 | Collar drag | Move your hips, then pull.
-open | b69 | Tripod sweep | One foot on the hip, one hook behind the knee.
-open | b10 | Triangle | Pull the sleeve across and shoot the leg.
+open | b73 | Collar drag | Move your hips, then pull. | They lean over you
+open | b69 | Tripod sweep | One foot on the hip, one hook behind the knee. | They stand up
+open | b10 | Triangle | Pull the sleeve across and shoot the leg. | The sleeve arm comes across you
 go | spider | You catch the second sleeve.
 go | lasso | Your leg can swing around the sleeve arm.
 go | dlr | They step one leg forward.
@@ -474,8 +474,8 @@ bad | Pushing both legs straight at once. They step back and break both grips.
 feel | Their shoulders are twisted and they can't stand up straight.
 they | They pin a foot down and circle | Take the foot off and put it on the hip
 they | They stand and step back | Hook a leg or go to a tripod
-open | b10 | Triangle | Drop one foot and shoot over the shoulder.
-open | b69 | Tripod sweep | Move your feet to the hip and knee when they stand.
+open | b10 | Triangle | Drop one foot and shoot over the shoulder. | One elbow bends and comes in
+open | b69 | Tripod sweep | Move your feet to the hip and knee when they stand. | They stand up
 go | lasso | They step in and your leg fits around the arm.
 go | colsleeveg | They break one grip and you catch the collar.
 @lasso | open-bot | Lasso guard | Your leg goes around the outside of their arm and your foot hooks under the shoulder, with the sleeve held tight.
@@ -488,8 +488,8 @@ bad | A shallow lasso around the elbow. They pull straight back out.
 feel | One of their shoulders is lower and stuck forward.
 they | They drive forward and stack | Push the hip and turn to the lasso side
 they | They circle away | Follow, or use the other sleeve
-open | b65 | Omoplata | Their shoulder is already turning.
-open | b70 | Sickle sweep | When their weight goes to the far leg.
+open | b65 | Omoplata | Their shoulder is already turning. | Their shoulder turns down
+open | b70 | Sickle sweep | When their weight goes to the far leg. | Their weight goes to the far leg
 go | spider | They back up and stretch the arm.
 go | dlr | Their front leg steps close to you.
 @dlr | open-bot | De La Riva guard | Your outside leg wraps behind their front leg, with your foot hooked on the thigh and your hand on the ankle.
@@ -502,8 +502,8 @@ bad | A loose hook with no ankle grip. They step out and pass.
 feel | Their front knee points outward and they hop to stay up.
 they | They point the knee in and drive | Switch to reverse De La Riva or half guard
 they | They step back | Come up to a single leg
-open | b69 | Tripod sweep | Push the hip and pull the ankle.
-open | b72 | Single-leg X | Go under when they step in.
+open | b69 | Tripod sweep | Push the hip and pull the ankle. | They stand tall on straight legs
+open | b72 | Single-leg X | Go under when they step in. | Your hips slide under theirs
 go | rdlr | They turn the knee in to slice through.
 go | slx | They step in close.
 go | xguard | You get your hips right under them.
@@ -517,8 +517,8 @@ bad | Letting your top knee fall to the mat.
 feel | Their knee is stopped in the middle of the slice.
 they | They backstep | Turn with them and face them again
 they | They crossface | Frame and go to knee shield
-open | b7 | Knee shield | Bring the top knee across.
-open | b75 | Back take | Get the underhook and come up behind.
+open | b7 | Knee shield | Bring the top knee across. | They push the knee forward
+open | b75 | Back take | Get the underhook and come up behind. | You win the underhook
 go | dlr | They pull the knee back out.
 go | kshield | The knee gets past your hook.
 go | deephalf | They pressure forward and you can slip under.
@@ -532,9 +532,9 @@ bad | Leaning back on your hands.
 feel | They're light on their knees and hold on to you.
 they | They push you flat | Shrimp back and sit up again
 they | They lock your waist | Break the lock or go to half guard
-open | b71 | Butterfly sweep | Fall to the trapped side and lift.
-open | b72 | Single-leg X | Slide under when they stand.
-open | b28 | Arm drag | It works sitting down too. Pull the arm and go behind.
+open | b71 | Butterfly sweep | Fall to the trapped side and lift. | Their weight is on you and one arm is trapped
+open | b72 | Single-leg X | Slide under when they stand. | They stand up
+open | b28 | Arm drag | It works sitting down too. Pull the arm and go behind. | They reach with a straight arm
 go | slx | They stand up on one side.
 go | xguard | They stand with their feet wide.
 go | kshield | They push you back and get a knee through.
@@ -548,8 +548,8 @@ bad | Lying far away and holding on with your arms.
 feel | They have to hold your knees to stay standing.
 they | They sit their weight back | Push the hip and sit them down
 they | They turn their knee in | Follow up to a single leg
-open | b72 | Sweep | Pull the ankle and push the hip.
-open | b38 | Ankle lock | The foot is already in your armpit.
+open | b72 | Sweep | Pull the ankle and push the hip. | Their weight sits back
+open | b38 | Ankle lock | The foot is already in your armpit. | Their foot is tight in your armpit
 go | xguard | Their free foot steps forward.
 go | butterfly | They drop back to their knees.
 @xguard | open-bot | X-guard | You're under a standing partner, with your feet crossed around one leg and the other leg on your shoulder.
@@ -562,7 +562,7 @@ bad | Holding it with bent legs. They squat down on you.
 feel | They grab your head or the mat to stay up.
 they | They put a hand on the mat | Sweep to that side or come up on the leg
 they | They pull the shoulder leg out | Go back to single-leg X
-open | - | X-guard sweep | Stretch them, bring the shoulder leg down and stand up with it.
+open | - | X-guard sweep | Stretch them, bring the shoulder leg down and stand up with it. | Their legs are stretched apart | open-top
 go | slx | They pull their leg off your shoulder.
 go | butterfly | They drop to their knees.
 @kshield | half-bot | Knee shield | In half guard, your top knee goes across their belly or chest and your bottom leg holds theirs. Also called Z-guard.
@@ -575,9 +575,9 @@ bad | Resting there. It's a place to attack from.
 feel | They push on your knee and don't get closer.
 they | They push the knee down | Shrimp back to full guard
 they | They back away | Come up on the leg
-open | b78 | Back to full guard | Shrimp and pull the bottom knee through.
-open | b77 | Kimura | Catch the arm that reaches over you.
-open | b6 | Underhook sweep | Win the underhook when they lean back.
+open | b78 | Back to full guard | Shrimp and pull the bottom knee through. | They push your knee down
+open | b77 | Kimura | Catch the arm that reaches over you. | They reach over you
+open | b6 | Underhook sweep | Win the underhook when they lean back. | You win the underhook
 go | underhalf | They lean back and your arm fits under theirs.
 go | rdlr | They stand up.
 go | guard-bot | Your bottom knee comes through.
@@ -591,9 +591,9 @@ bad | Hugging without moving. They whizzer and flatten you.
 feel | They lean on you to keep their balance.
 they | They whizzer hard | Go to the old school or roll them over
 they | They crossface | Return to knee shield
-open | b6 | Come up and sweep | Drive to your knees toward them.
-open | b76 | Old school | Grab the far foot and drive.
-open | b75 | Back take | Duck under and climb.
+open | b6 | Come up and sweep | Drive to your knees toward them. | They lean into you
+open | b76 | Old school | Grab the far foot and drive. | Their far foot is close
+open | b75 | Back take | Duck under and climb. | Their weight is far forward
 go | deephalf | They lean over the top of you.
 go | kshield | They win the crossface.
 @deephalf | half-bot | Deep half guard | You're completely under them, holding one leg with your arms and legs and your head by their hip.
@@ -606,8 +606,8 @@ bad | Going under with your arms out.
 feel | They're sitting on you with nothing to push.
 they | They lean back | Come up behind and finish on top
 they | They step over | Follow the leg and take the back
-open | - | Waiter sweep | Lift the far leg from below and come up on top.
-open | b75 | Back take | Come out behind when they lean forward.
+open | - | Waiter sweep | Lift the far leg from below and come up on top. | Their weight is right over you | open-top
+open | b75 | Back take | Come out behind when they lean forward. | They lean forward
 go | underhalf | They lean back off you.
 go | xguard | They stand up.
 @lockdown | half-bot | Lockdown | Your legs figure-four around their trapped leg and stretch it.
@@ -620,7 +620,7 @@ bad | Using it to stall. Your legs get tired and theirs come free.
 feel | They can't bring their knee toward your belly.
 they | They crossface and wait | Frame, get to your side and release it
 they | They hide the leg | Go to knee shield before they pass
-open | b6 | Underhook sweep | Release and drive to your knees.
+open | b6 | Underhook sweep | Release and drive to your knees. | Their leg is stretched and they tip
 go | underhalf | The stretch makes room for your arm.
 go | kshield | They start to free the leg.
 `);
