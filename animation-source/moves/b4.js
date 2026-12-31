@@ -3,7 +3,20 @@ const frames = 'Le>T(-16,54,-9) Lh>T(14,55,-9) Rh>T(16,9,-12) P:Rh=Rt.25';
 const bridge = 'Le>T(-12,54,-9) Lh>T(18,54,-8) Rh>T(19,9,-11) P:Rh=Rt.32';
 const turned = 'Le>T(-12,54,-10) Lh>T(17,54,-8) Rh>T(14,12,-16) P:Rh=Rt.32';
 module.exports={
- pin:0, steps:[
+ pin:0,
+ rig:{
+   // Local flexion, twist and side bend in degrees, one pair per stop.
+   spine:[
+     [[0,0,0],[-3,0,0]],
+     [[6,2,0],[-4,2,0]],
+     [[-4,12,-6],[-5,3,0]],
+     [[-5,9,-4],[-6,2,0]],
+     [[-2,0,0],[-5,0,0]]
+   ],
+   // Inclusive stop numbers. The outside foot drives the escape.
+   plants:[[0,'Rk',1,2],[0,'Lk',1,4],[1,'Rn',1,4],[1,'Ln',1,4]]
+ },
+ steps:[
   {pose:'210 190 180 1 185 173 184 172 262 194 262 194/170 168 163 -1 112 194 223 156 148 194 192 194',
    depth:'0 0 -5 0 47 0 22 -18 0.4/51 -90 0 0 26 39 96 96 0.6', grips:frames},
   {pose:'210 163 200 1 185 153 184 168 262 194 262 194/170 163 165 -1 112 194 223 156 148 194 192 194',
