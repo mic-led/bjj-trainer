@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BJJ recall trainer</title>
+<meta name="claude:search" content="A Brazilian jiu-jitsu study app with flashcards on spaced repetition, a ladder of positions from worst to best with step-by-step moves, a move tree that maps how positions connect and what to do when moves are countered, and a class log. Nineteen moves have 3D two-figure animations matched to their steps, which spin by dragging and light up the key contact points in yellow. A person recalls each move, rates it, adds moves from class and gets one goal for the next session. White and mat blue with a drawn white belt that earns stripes. Also: jiu-jitsu flashcards, grappling Anki.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#14161a,#f2f3f5);--soft:light-dark(#5a606b,#a9afba);--line:light-dark(#d9dce2,#30343c);--mat:light-dark(#1d5bd1,#173f8f);--tint:light-dark(#e8effc,#182339);--link:light-dark(#1a50b8,#8db4ff);--red:light-dark(#c8182a,#ff6b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:24px max(5vw,16px)}.in{max-width:760px;margin:auto}
+h1,h2,h3{line-height:1.12;margin:0;font-weight:800;text-wrap:balance}h2{font-size:26px}h3{font-size:19px}p{margin:8px 0}
+button,select,textarea,input{font:inherit;color:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:10px 14px}
+button{font-weight:600;cursor:pointer}#ladder button{margin-bottom:14px}select,textarea,input{width:100%;font-size:16px}
+.go{background:var(--mat);color:#fff;border-color:var(--mat)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-weight:600;margin:14px 0 6px}.soft{color:var(--soft);font-size:14px}
+ol{padding-left:24px;margin:12px 0}li{margin:7px 0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.mat{background:var(--mat);color:#fff;padding-top:20px;padding-bottom:0;overflow:hidden}
+.mat h1{font-size:32px}.mat p{margin:4px 0 10px}
+.mat svg{display:block;width:100vw;margin-left:50%;transform:translateX(-50%);height:150px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:center}
+nav button{flex:1;max-width:250px;border:0;border-radius:0;border-bottom:4px solid transparent;background:none}
+nav button[aria-current=page]{border-color:var(--red)}
+</style>
+<header class="band mat"><div class="in"><h1>BJJ recall trainer</h1><p id="count">Loading your progress</p></div>
+<svg viewBox="0 0 720 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path d="M-900 34H1620V74H-900Z" fill="#fff"/><path d="M-900 62H1620V74H-900Z" fill="#d3d9e4"/>
+<path d="M-900 43H1620M-900 53H1620" stroke="#c3cad7" stroke-width="1.5"/>
+<path d="M345 58L268 150H222L318 44Z" fill="#eef1f6"/><path d="M318 44L222 150H234L332 50Z" fill="#cbd2df"/>
+<path d="M375 58L452 150H498L402 44Z" fill="#fff"/><path d="M375 58L452 150H464L384 52Z" fill="#d3d9e4"/>
+<path d="M412 101L447 144H493L454 101Z" fill="#14161a"/>
+<g id="stripes" stroke-width="5"><path d="M418 107H459"/><path d="M426 117H468"/><path d="M434 127H477"/><path d="M442 137H486"/></g>
+<path d="M322 26Q360 14 398 26L406 78Q360 94 314 78Z" fill="#fff"/><path d="M314 78Q360 94 406 78L404 66Q360 82 316 66Z" fill="#cbd2df"/><path d="M330 32L392 72M340 28L399 62" stroke="#c3cad7" stroke-width="1.5"/>
+</svg></header>
+<nav aria-label="Sections"><button data-v="drill">Drill</button><button data-v="positions">Positions</button><button data-v="tree">Tree</button><button data-v="class">Class</button></nav>
+
+<style>
+#card{border:2px solid var(--ink);border-radius:12px;padding:20px;margin-top:14px}
+#card .q{font-size:22px;line-height:1.25;font-weight:600;margin:8px 0 18px}
+#card .go{width:100%}.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.rate button{padding:8px 4px}.rate small{display:block;font-weight:400;font-size:13px}
+.tip{background:var(--tint);border-radius:8px;padding:12px 14px;margin:12px 0}
+.stage{position:relative;aspect-ratio:1.25;background:var(--tint);border-radius:8px;overflow:hidden;display:grid;place-items:center;text-align:center}
+.stage.live>button{display:none}.gl{position:absolute;inset:0;overflow:hidden}.gl canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.gl span{position:absolute;left:0;top:0;font-size:13px;font-weight:600;line-height:1;padding:4px 7px;border-radius:5px;color:#fff;background:#1d4fc0;pointer-events:none}.gl span:last-child{background:#a81624}
+.ctl button{padding:8px 4px}[aria-pressed=true]{background:var(--mat);color:#fff}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}#ladder .ctl button{margin:0}li{padding:2px 6px;border-radius:6px}li.on{background:var(--tint);font-weight:600}
+</style>
+<main>
+<section id="drill" class="band"><div class="in">
+<label for="focus" style="margin-top:0">Focus</label><select id="focus"></select>
+<div id="card"><p class="q">Getting your cards ready…</p></div>
+<p class="soft" id="save" role="status"></p><button id="undo" data-a="undo" hidden>Undo last rating</button>
+</div></section>
+
+<style>
+#ladder details{border-top:1px solid var(--line)}#ladder>details>summary{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px;align-items:center;padding:14px 0;cursor:pointer;font-size:19px;font-weight:800;list-style:none}
+summary::-webkit-details-marker{display:none}.bar{height:12px;border:1px solid var(--ink);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mat)}
+#ladder details details{margin-left:14px}#ladder details details summary{padding:12px 0;font-weight:600;cursor:pointer;color:var(--link)}
+.group{color:var(--red);font-weight:800;margin:26px 0 8px}
+</style>
+<section id="positions" class="band" hidden><div class="in"><h2>Best to worst</h2><p>Always know which rung you're on, then work one rung up. Bars show how much of each position you've locked in.</p><div id="ladder"></div></div></section>
+
+<style>
+#goal{background:var(--tint);border-radius:12px;padding:18px 20px}
+#class h2{margin-top:34px}#class form button{margin-top:14px}
+.row{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}.row p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<style>
+#map{position:relative;height:570px;margin:16px 0 8px}#map svg{position:absolute;inset:0;width:100%;height:100%}#map path{fill:none;stroke:var(--line);stroke-width:1.5;vector-effect:non-scaling-stroke}#map path.hot{stroke:var(--link);stroke-width:3}
+#map button{position:absolute;transform:translate(-50%,-50%);width:31%;min-height:44px;padding:4px;font-size:14px;line-height:1.15;border:2px solid var(--line)}
+#map button.hot{border-color:var(--link)}#map button.here{background:var(--mat);border-color:var(--mat);color:#fff}
+.side{position:absolute;right:0;font-size:13px;color:var(--soft)}
+.br{position:relative;margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.br>summary{list-style:none;cursor:pointer;padding:11px 34px 11px 12px;position:relative}.br>summary::after{content:"+";position:absolute;right:12px;top:8px;font-size:22px;font-weight:600;color:var(--soft)}.br[open]>summary::after{content:"\2212"}
+.br .if,.re .if{display:block;font-size:14px;color:var(--soft)}.br b,.re b{display:block;font-weight:800;font-size:17px;line-height:1.25}
+.to{display:inline-block;margin-top:5px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:5px;background:var(--tint)}.to.tap{background:var(--red);color:var(--bg)}.to.done{background:none;border:1px solid var(--line)}
+.kids{border-left:3px solid var(--mat);margin:0 0 10px 12px;padding-left:12px}.kids>.br::before,.re::before{content:"";position:absolute;left:-12px;top:22px;width:10px;border-top:3px solid var(--mat)}
+.re{position:relative;padding:8px 0}.kids>p{margin:0;padding-top:4px;font-size:14px;font-weight:600}
+.grow{margin:6px 0 10px;min-height:44px;text-align:left;color:var(--link)}.steps{margin:4px 12px 10px}.steps>summary{cursor:pointer;color:var(--link);font-weight:600;padding:8px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}#tree h3{margin:26px 0 4px}
+</style>
+<section id="tree" class="band" hidden><div class="in"><h2>Move tree</h2><p>Tap a position to see every place it can lead. The best spots are at the top.</p>
+<label for="find">Find a move or a problem</label><input id="find" type="search" placeholder="Try kimura, or they stand up">
+<div class="two"><button data-all="0">One position</button><button data-all="1">Whole tree</button></div>
+<div id="map"></div>
+<div id="branches"></div>
+<p class="soft">Common white belt options, not every answer in the sport. Your coach may prefer different ones.</p>
+</div></section>
+
+<section id="class" class="band" hidden><div class="in">
+<div id="goal"></div>
+<h2>Log a class</h2><form id="flog">
+<label for="note">What did you learn or notice?</label><textarea id="note" rows="3" required></textarea>
+<label for="stuck">Where did you get stuck while rolling?</label><select id="stuck"></select>
+<button class="go">Save class</button></form>
+<h2>Turn a new move into a card</h2><p>Do this the same day, in your coach's words. It joins your drill queue.</p><form id="fmove">
+<label for="mpos">Position</label><select id="mpos"></select>
+<label for="mq">Situation or move name</label><input id="mq" required maxlength="160">
+<label for="msteps">Steps, one per line</label><textarea id="msteps" rows="5" required></textarea>
+<button class="go">Add card</button></form>
+<p id="said" role="status"></p>
+<h2>Your cards and classes</h2><div id="list"></div>
+<p class="soft">These cards are study aids for moves you've been shown. Drill them with a coach, and tap early to chokes and joint locks.</p>
+</div></section>
+</main>
+
+<script src="poses.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+{
+const P=[
+['back-top','Back control','On top','Keep your chest glued to their back; the choke comes after control.','Enter one round with the seatbelt already locked and hold it for 60 seconds before attacking.'],
+['mount-top','Mount','On top','Stay heavy, climb high, and make them carry your hips.','Reach mount and climb your knees to their armpits before you try any submission.'],
+['side-top','Side control','On top','Kill the near hip and the far shoulder, then advance.','Hold side control for five slow breaths, then move to mount.'],
+['half-top','Half guard top','On top','Win the crossface and underhook, flatten them, then free the leg.','Get crossface and underhook every time before you try to free your knee.'],
+['guard-top','Inside their guard','On top','Posture first, open the guard second, pass third.','Never reach forward with a bent spine. Reset posture every time it breaks.'],
+['stand','Standing','Neutral','Grips and stance decide the takedown before the shot.','Get your preferred grip first in every standing exchange.'],
+['guard-bot','Closed guard','On bottom','Break posture and make an angle. Flat on your back, nothing works.','Break their posture and cut an angle before every attack.'],
+['half-bot','Half guard bottom','On bottom','Get on your side with an underhook or knee shield.','Fight to your side with the underhook. Never accept being flat.'],
+['side-bot','Under side control','On bottom','Frames first, then hips, then guard.','Build both frames before you move your hips, and count how many times you recover guard.'],
+['mount-bot','Under mount','On bottom','Elbows tight, hands home, bridge before you shrimp.','Start one round under mount. Escape with bridge and roll or elbow-knee only.'],
+['back-bot','Back taken','On bottom','Protect the neck with two hands, then get your shoulders to the mat.','Start one round with your back taken. Two hands on the choking arm, then slide your shoulders down.']];
+const C=[
+['b1','back-bot','They have your back with a seatbelt grip. How do you escape?',['Two hands on the choking arm, chin tucked behind them','Lean toward the side of the underhook arm, away from the choking side','Slide your hips down and get your shoulders to the mat','Clear the bottom hook with your foot or hand','Turn in to face them and come up into their guard or half guard'],'Hands defend the neck until your shoulders touch the mat. A good partner keeps both hooks in until you clear one. Hooks are the second problem.'],
+['b2','mount-bot','They are low in mount with a hand on the mat. What sweep do you use?',['Trap one arm by gripping the wrist and above the elbow','Trap the foot on the same side with your foot','Bring your heels close to your hips','Bridge up and over that shoulder, not flat to the side','Land in their guard with posture'],'If they can still post a hand or foot on that side, you will not roll them.'],
+['b3','mount-bot','They base wide in mount, so the bridge fails. What next?',['Turn onto one hip and frame on their knee with your elbow','Shrimp away and pull your bottom knee through','Hook their leg in half guard','Shrimp the other way and free the second knee','Recover full guard'],'Bridge first. The shrimp works while they are recovering their base.'],
+['b4','side-bot','You are stuck under side control. How do you recover guard?',['Forearm frame across their neck, other frame at the near hip','Bridge into them to create space','Shrimp away while the frames hold them in place','Slide your near knee between you','Square your hips and close or open guard'],'Frames hold them still while you move. You are not bench-pressing them.'],
+['b5','side-bot','They drive into your frames in side control. What escape comes up?',['Bridge and swim your far-side arm to an underhook','Turn onto your side toward them','Slide your hips out and come to your knees','Keep your head up and grab a leg','Drive to finish a single or double leg'],'Your head goes to their ribs, not down at the mat, or you give up a front headlock.'],
+['b6','half-bot','You have half guard bottom with an underhook. What is the basic sweep?',['Get fully on your side with your head on their chest','Block the crossface with your free hand','Scoot down and hug the far hip or take the lower leg','Come to your knees and drive toward them','Finish on top or circle to the back'],'If they win a whizzer and crossface, return to knee shield before you are flat.'],
+['b7','half-bot','They try to flatten you in half guard. What do you do?',['Put your top knee across their belly as a shield','Frame on the shoulder or biceps','Stay on your side with your bottom elbow under you','Shrimp to rebuild distance','Recover full guard or fight for the underhook'],'Your knee points across their body. If it drops, they smash past.'],
+['b8','guard-bot','They are on their knees and you have a sleeve and collar grip. How do you scissor sweep?',['Break their posture, open your guard','Hip out and place your shin across their belly','Drop your other leg low against their knee','Pull them onto you to lighten their base','Scissor your legs and come up to mount'],'Load their weight before you kick.'],
+['b9','guard-bot','Their hand is on the mat in closed guard. What attack is right there?',['Open your guard and sit up toward that arm','Reach over their shoulder and trap the arm','Plant your hand, then drive your hip into them','Turn them over the trapped arm','If they post, sit back for the kimura or guillotine'],'This is the hip bump. Sweep, kimura and guillotine all start from the same sit-up.'],
+['b10','guard-bot','How do you set up a triangle from closed guard?',['Control both wrists and push one hand to their belly','Shoot your leg over that shoulder, other arm stays in','Pull their head down and grab your own shin','Cut an angle so you look at their ear','Lock the figure four, squeeze knees and lift hips'],'Hold your shin, not your toes. If you are square to them, fix the angle before squeezing.'],
+['b11','guard-bot','How do you finish an armbar from closed guard?',['Control one arm across your centerline at the elbow','Put a foot on their hip and pivot to a right angle','Clamp a leg high across their back','Swing the other leg over the face','Pinch knees, thumb up, lift your hips slowly'],'Pivot before you swing. Straight-on armbars get stacked.'],
+['b12','guard-top','You are stuck in closed guard. How do you open it safely?',['Straight back, head up, hands controlling hips or belt line','Pin one sleeve or wrist','Stand up one leg at a time, controlled-hand side first','Press down on a knee while your hips drive forward','Step back into a strong stance as the legs open'],'Keep both elbows in. One arm inside and one outside is a triangle.'],
+['b13','guard-top','The guard is open. How do you do a knee slice pass?',['Control the knee line and pin the bottom leg','Slide your knee across their thigh toward the mat','Win the underhook on the far side','Keep your head and chest heavy on their upper body','Slide the trailing foot free and settle into side control'],'No underhook, no slice. Back out if they get to your far hip.'],
+['b14','guard-top','They have both feet up in open guard. What is the toreando pass?',['Grip both pants legs near the knees or shins','Push the legs down or to one side','Step to the opposite side, outside their feet','Drop your shoulder pressure onto the hip or chest','Block the near hip so they cannot recover'],'Your feet pass, your hands steer. Move before they regrip.'],
+['b15','half-top','Your leg is stuck in half guard. How do you pass?',['Crossface with your shoulder turning their head away','Underhook the far arm','Flatten both their shoulders to the mat','Walk your hips and free your knee first','Slide your foot out and settle in side control or mount'],'Upper body first. Pulling the foot while they are on their side gets you swept.'],
+['b16','side-top','What does solid side control look like?',['Chest to chest, hips low','Crossface under the head','Other arm under the far arm or blocking the near hip','Knees tight or legs sprawled as they move','Switch your hips when they turn in'],'Put weight on them, not on your own knees and elbows.'],
+['b17','side-top','How do you move from side control to mount?',['Clear their near elbow high','Block their hips with your hand','Slide your knee across the belly to the mat','Hook your foot in so half guard cannot catch it','Settle low, then climb'],'They look for half guard as you cross. Knee tight to the belly, heel to your own seat.'],
+['b18','side-top','They push up at your neck from bottom side control. What submission is this?',['Pin the wrist to the mat, palm up','Slide your other arm under their triceps','Grip your own wrist in a figure four','Pull their elbow toward their ribs','Slide the hand down and slowly lift the elbow'],'This is the americana. The wrist stays on the mat the whole time.'],
+['b19','mount-top','How do you keep mount when they bridge?',['Knees tight to the ribs, feet hooked under','Hips low and heavy','Post a hand on the side they bridge toward','Return to center when they flatten','Climb to high mount as their elbows open'],'Bait them into tiring out. Climb when they rest.'],
+['b20','mount-top','They push your chest from mount. How do you take the armbar?',['Trap the arm to your chest','Slide a knee up by the head and the other to the ribs','Swing your leg over the face','Sit back close to the shoulder with knees pinched','Thumb up, then raise your hips slowly'],'Sit down tight beside the shoulder. A gap there is their escape.'],
+['b21','back-top','You have the back. How do you finish the rear naked choke?',['Seatbelt: one arm over the shoulder, one under the armpit, hands clasped. Hooks inside the thighs','Win the hand fight and strip the top hand','Slide your choking arm under the chin, elbow under it','Grab your own biceps, other hand behind the head','Expand your chest and squeeze elbows together'],'If the chin is down, keep hand fighting. Do not crank the jaw.'],
+['b22','back-top','They start sliding their shoulders to the mat. How do you keep the back?',['Keep the seatbelt and follow with your chest','Fall to your choking-arm side when you can','Use your bottom hook to pull their hips back','Re-center their back on your chest','If the hook is gone, move to mount as they turn'],'Losing a hook is fine. Losing chest contact is not.'],
+['b23','stand','How do you finish a single leg?',['Grip and move them until the lead leg is heavy','Change levels with a straight back','Step in, head on the inside against their ribs','Lock both hands behind the knee, pinch the leg','Run the pipe: step back and lower your shoulder on the thigh'],'Head up and inside. Head down and outside invites the guillotine.'],
+['b24','stand','They shoot a double leg on you. What do you do?',['Hands or forearms to their shoulders','Throw your hips back and down','Get chest weight on their upper back','Control the head and an arm','Circle behind to take the back'],'Hips are the defense. Your arms only buy the time.'],
+['b25','stand','How do you break a basic collar or sleeve grip?',['Keep your stance and elbows in','Two hands on their sleeve or wrist','Point the pressure at the thumb side','Pull your body away as you push the grip off','Take your own grip straight away'],'A break without a regrip just resets the same problem.']
+].map(a=>({id:a[0],p:a[1],q:a[2],s:a[3],t:a[4]}));
+
+// 3D moves live in poses.js: solved frames where the bodies rest against each other, and the contacts to light up.
+const A=window.POSES||{};
+// starting camera (turn, height) for moves that are blocked from the usual side
+const VIEW={b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6]};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const anim=id=>A[id]?`<div class="anim" data-anim="${id}"><div class="stage"><button data-load>Show in 3D</button></div><div class="ctl"><button data-p="-1" aria-label="Previous step">Back</button><button data-p="0">Pause</button><button data-p="1" aria-label="Next step">Next</button></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div><p class="soft">Drag sideways to spin. Yellow lights up the contact that matters at each step.</p></div>`:'';
+
+let W=null; // one shared 3D stage, moved to whichever animation is open
+const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
+  const V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0);
+  let ren;try{ren=new T.WebGLRenderer({antialias:true,alpha:true})}catch{return null}
+  ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1.3,10,2000);
+  sc.add(new T.HemisphereLight(0xffffff,0x5a6684,.5));const sun=new T.DirectionalLight(0xffffff,.62);sun.position.set(120,320,200);sun.target.position.set(200,0,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=4;sun.shadow.bias=-.002;Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:50,far:800});sc.add(sun,sun.target);
+  const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
+  const floor=new T.Mesh(new T.BoxGeometry(480,8,300),mat(0xa9bad8));floor.position.set(205,-4,0);floor.receiveShadow=true;sc.add(floor);
+  for(const x of [85,205,325]){const l=new T.Mesh(new T.BoxGeometry(1.2,.3,300),mat(0xe8eef9));l.position.set(x,.1,0);sc.add(l)}
+  const body=(c,dark,hair)=>{const g=new T.Group(),M={gi:mat(c),dk:mat(dark),sk:mat(0xd08c60),hr:mat(hair),bt:mat(0xffffff),bk:mat(0x14161a)},
+      add=(geo,m,p,s,par=trunk)=>{const o=new T.Mesh(geo,m);if(p)o.position.set(...p);if(s)o.scale.set(...s);o.castShadow=true;o.receiveShadow=true;par.add(o);return o};
+    const trunk=new T.Group();g.add(trunk);
+    // local axes: x = their right, y = head, z = their back
+    add(new T.SphereGeometry(1,24,16),M.gi,[0,3,0],[15.5,12,11.5]);
+    add(new T.CylinderGeometry(15.5,13.5,34,24),M.gi,[0,23,0],[1,1,.72]);
+    add(new T.SphereGeometry(1,24,16),M.gi,[0,42,0],[18,14,11.5]);
+    add(new T.TorusGeometry(14.8,2.1,8,28).rotateX(Math.PI/2),M.bt,[0,11,0],[1,1,.72]);
+    add(new T.BoxGeometry(6,5,4),M.bt,[0,11,-11.4]);
+    for(const k of [-1,1]){const l=add(new T.BoxGeometry(3.4,36,1.6),M.dk,[k*4.4,31,-11.6]);l.rotation.z=-k*.24;const e=add(new T.CylinderGeometry(1.8,1.8,14,8),M.bt,[k*3,5,-11.2]);e.rotation.z=k*.35}
+    add(new T.CylinderGeometry(5,6,14,14),M.sk,[0,58,0]);add(new T.SphereGeometry(1,24,18),M.sk,[0,73,-.5],[9.6,12,10.8]);
+    add(new T.SphereGeometry(1,24,18,0,Math.PI*2,0,Math.PI*.55),M.hr,[0,74.5,1.4],[10.3,12.4,11]).rotation.x=.45;
+    add(new T.ConeGeometry(1.9,4.5,10),M.sk,[0,72,-11.6]).rotation.x=-.35;
+    for(const k of [-1,1]){add(new T.SphereGeometry(1.25,10,8),M.bk,[k*3.6,75,-10]);add(new T.SphereGeometry(2.3,10,8),M.sk,[k*9.6,73,0])}
+    const seg=(r1,r2,m)=>{const o=add(new T.CylinderGeometry(r2,r1,1,16),m,null,null,g);return o},ball=(r,m)=>add(new T.SphereGeometry(r,16,12),m,null,null,g);
+    const limb=(a,b,c2,leg)=>({u:seg(a,b,M.gi),l:seg(b,c2,M.gi),j:ball(b,M.gi),t:ball(a,M.gi),c:seg(c2+.7,c2+.7,M.dk),e:leg?ball(1,M.sk):ball(5,M.sk),leg});
+    const R=[limb(7.2,5.8,5,0),limb(7.2,5.8,5,0),limb(10,7.6,5.8,1),limb(10,7.6,5.8,1)];sc.add(g);
+    const all=[...Object.values(M)],own=(list)=>{const c={};for(const o of list){const k=o.material.uuid;o.material=c[k]||(c[k]=o.material.clone());if(!all.includes(o.material))all.push(o.material)}return Object.values(c)};
+    const kids=trunk.children,at=(lo,hi)=>kids.filter(o=>o.position.y>=lo&&o.position.y<hi),part={W:own(at(-5,20)),C:own(at(20,50)),N:own(at(50,65)),H:own(at(65,99))};
+    ['Ru','Lu','Rt','Lt'].forEach((n,i)=>{const L=R[i];part[n]=own([L.u,L.t]);part[n[0]+(i>1?'s':'f')]=own([L.l,L.j,L.c]);part[n[0]+(i>1?'k':'h')]=own([L.e])});
+    return {g,trunk,R,all,part}};
+  const you=body(0x1746c4,0x0a2566,0x3a2618),them=body(0xc01020,0x5c0610,0x17171a);
+  const lay=(o,a,b)=>{const d=b.clone().sub(a),n=d.length()||1;o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,n,1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(n))};
+  const setLimb=(L,a,k,e,s,pole)=>{const u=e.clone().sub(a).normalize(),p=pole(u);p.addScaledVector(u,-p.dot(u)).normalize();
+    L.t.position.copy(a);lay(L.u,a,k);lay(L.l,k,e);L.j.position.copy(k);const w=e.clone().sub(k).normalize();lay(L.c,e.clone().addScaledVector(w,-4),e);
+    if(L.leg){const toe=p.clone().addScaledVector(w,-p.dot(w)).normalize();if(L.hook){const d=L.hook.clone();d.addScaledVector(w,-d.dot(w)).normalize();toe.lerp(d,L.hk).normalize()}if(e.y<14&&toe.y<-.2){toe.y=-.05;toe.normalize()}L.e.position.copy(e).addScaledVector(toe,5);L.e.scale.set(4.6,4.4,10);L.e.quaternion.setFromUnitVectors(V(0,0,1),toe)}else L.e.position.copy(e).addScaledVector(w,3)};
+  const place=(b,p)=>{const hk=p.s>2.5?Math.min(1,(p.s-1.4)/10):0,sp=p.s>2.5?1.4:p.s;b.R.forEach(L=>{L.hk=hk;L.hook=hk?V(0,-1,-.35).applyQuaternion(p.q):null});const q=p.q,h=p.v[0],rt=V(1,0,0).applyQuaternion(q),at=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(h);b.trunk.position.copy(h);b.trunk.quaternion.copy(q);
+    [1,-1].forEach((k,i)=>{setLimb(b.R[i],p.v[9+i],p.v[1+i],p.v[5+i],0,u=>rt.clone().cross(u).negate().addScaledVector(rt,k*.55).add(V(0,-.25,0)));
+      setLimb(b.R[2+i],at(k*8.5,0,0),p.v[3+i],p.v[7+i],0,u=>rt.clone().cross(u).addScaledVector(rt,k*sp))});b.head=at(0,73,0)};
+  // unpack a move: per body 11 points (hip, 2 elbows, 2 knees, 2 hands, 2 feet, 2 shoulders), a rotation and the knee spread
+  const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id],b=Uint8Array.from(atob(m.d),c=>c.charCodeAt(0)),n=new Int16Array(b.buffer),F=[];
+    for(let i=0;i<n.length;i+=76)F.push([0,38].map(o=>{const a=n.subarray(i+o,i+o+38);return {v:Array.from({length:11},(_,k)=>V(a[k*3]/40,a[k*3+1]/40,a[k*3+2]/40)),q:new T.Quaternion(a[33],a[34],a[35],a[36]).normalize(),s:a[37]/1000}}));
+    return {F,at:m.i,c:m.c}})());
+  const mix=(a,b,e)=>({v:a.v.map((x,i)=>x.clone().lerp(b.v[i],e)),q:a.q.clone().slerp(b.q,e),s:a.s+(b.s-a.s)*e});
+  // contact glow
+  const dot=document.createElement('canvas');dot.width=dot.height=128;{const c=dot.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.22,'rgba(255,226,60,.95)');g.addColorStop(.5,'rgba(255,190,0,.38)');g.addColorStop(1,'rgba(255,180,0,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}
+  const tex=new T.CanvasTexture(dot),halos=[0,1,2,3].map(()=>{const h=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,opacity:0,depthTest:false,depthWrite:false}));h.renderOrder=9;h.visible=false;sc.add(h);return h});
+  const GLOW=new T.Color(0xffc400);let lit=0,litOn=false;
+  const parts=c=>[[you,c.a],[c.o?you:them,c.b]].flatMap(([b,n])=>b.part[n]||[]);
+  const dim=()=>{for(const b of [you,them])for(const m of b.all){m.emissive.set(0);m.emissiveIntensity=0;if(m.userData.c)m.color.copy(m.userData.c)}halos.forEach(h=>h.visible=false);dirty=true};
+  const flash=()=>{dim();lit=performance.now();litOn=true};
+  const glow=now=>{if(!litOn)return;const t=(now-lit)/1000,END=1.9;if(t>END||path.length){litOn=false;dim();return}
+    const k=calm.matches?1:Math.min(1,t/.18)*Math.min(1,(END-t)/.5)*(.82+.18*Math.cos(t*9));
+    cons[cur].forEach((c,i)=>{for(const m of parts(c)){m.color.copy(m.userData.c||(m.userData.c=m.color.clone())).lerp(GLOW,.75*k);m.emissive.copy(GLOW);m.emissiveIntensity=.28*k}const h=halos[i];if(h){h.visible=true;h.position.set(...c.p);h.scale.setScalar(dist*.07*(.85+.15*k));h.material.opacity=k}});dirty=true};
+  const wrap=document.createElement('div');wrap.className='gl';const cv=ren.domElement;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D animation of the steps below. Arrow keys turn it.');cv.tabIndex=0;
+  const tags=['You','Partner'].map(t=>{const e=document.createElement('span');e.textContent=t;wrap.append(e);return e});wrap.prepend(cv);
+  let az=.5,el=.36,box=null,S=[],li=[],cur=0,path=[],cons=[],mv=null,shownPose=null,t0=0,run=true,dirty=true,cx=200,cy=42,dist=430,goal=null;
+  const put=f=>{shownPose=f;place(you,f[0]);place(them,f[1]);dirty=true};
+  const btn=()=>box.querySelector('[data-p="0"]');
+  const mark=()=>{[...li].forEach((e,j)=>e.classList.toggle('on',j===cur));btn().textContent=run?'Pause':'Play'};
+  const stepTo=n=>{const m=S.length,cut=n>=m||n<0||calm.matches;n=(n+m)%m;t0=performance.now();litOn=false;dim();
+    if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();if(cut)flash()};
+  const render=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;const z=ren.getSize(new T.Vector2());if(z.x!==w||z.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+    const d=dist*Math.max(1,1.25/cam.aspect);cam.position.set(cx+d*Math.sin(az)*Math.cos(el),cy+d*Math.sin(el),d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);cam.lookAt(cx,cy,0);ren.render(sc,cam);
+    const q=[you,them].map(b=>{const v=b.head.clone().project(cam);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h}}),near=Math.abs(q[0].x-q[1].x)<58&&Math.abs(q[0].y-q[1].y)<34,l=q[0].x<=q[1].x?0:1;
+    q.forEach((p,i)=>{let x=p.x+(near?(i===l?-34:34):0),y=p.y-(near?26:30);tags[i].style.transform=`translate(${Math.max(26,Math.min(w-30,x))}px,${Math.max(4,y)}px) translate(-50%,-50%)`})};
+  const tick=now=>{requestAnimationFrame(tick);if(!box||!box.isConnected||!box.offsetParent){t0=now;return}
+    if(path.length>1){const n=path.length-1,u=Math.min(1,(now-t0)/Math.max(900,Math.min(1900,n*42))),x=u*u*(3-2*u)*n,k=Math.min(n-1,Math.floor(x));put(path[k].map((p,i)=>mix(p,path[k+1][i],x-k)));if(u>=1){put(path[n]);path=[];t0=now;flash()}}
+    else if(run&&now-t0>(cur===S.length-1?3000:2200))stepTo(cur+1);
+    glow(now);
+    if(goal){az+=(goal[0]-az)*.18;el+=(goal[1]-el)*.18;dirty=true;if(Math.abs(goal[0]-az)+Math.abs(goal[1]-el)<.004)goal=null}
+    if(dirty||ren.getSize(new T.Vector2()).x!==wrap.clientWidth){dirty=false;render()}};
+  let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];goal=null;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;az-=(e.clientX-drag[0])*.011;el=Math.max(.05,Math.min(1.5,el+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];dirty=true});
+  for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>drag=null);
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(!k)return;e.preventDefault();az+=k[0];el=Math.max(.05,Math.min(1.5,el+k[1]));dirty=true});
+  requestAnimationFrame(tick);
+  return W={open(b){if(box===b)return;box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
+      box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol').children;
+      mv=load(b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);
+      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,85,0).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches;[az,el]=VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);this.fade(false);mark();flash()},
+    play(d){if(d){run=false;stepTo(cur+d)}else{run=!run;t0=performance.now()-(run?1100:0);mark()}},
+    cam(v){const a=v==='top'?[0,1.5]:[0,.12];az=Math.atan2(Math.sin(az),Math.cos(az));goal=a;if(calm.matches){[az,el]=a;goal=null;dirty=true}},
+    fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]').setAttribute('aria-pressed',on);dirty=true}}};
+const openAnim=b=>{const w=world();if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
+const mountAll=()=>{const b=document.querySelector('#card .anim');if(b)openAnim(b)};
+document.addEventListener('toggle',e=>{const b=e.target.open&&e.target.querySelector(':scope>.anim');if(b)openAnim(b)},true);
+const GAP=[0,1,3,7,16,35],NEW=6,$=i=>document.getElementById(i),KEY='bjj-recall-1',K=['cards','moves','log'];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+let S={cards:{},moves:{},log:{}},db=null,ready=false,synced=false,view='drill',cur=null,shown=false,ahead=false,last=null;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)for(const k of K)S[k]=o[k]||{}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const say=t=>{$('save').textContent=t};
+const chain={};
+const push=(k,id)=>{const p=k+'/'+id;chain[p]=(chain[p]||Promise.resolve()).then(()=>db.doc(p).set({...S[k][id]})).then(()=>say('Progress saved'),()=>say('Could not sync. Your progress is kept on this device.'))};
+const put=(k,id,v)=>{S[k][id]={...v,t:Date.now(),...(synced?{}:{off:true})};keep();if(synced)push(k,id);else say('Kept on this device for now')};
+const live=k=>Object.entries(S[k]).filter(([,v])=>!v.del).map(([id,v])=>({...v,id}));
+const deck=()=>[...C,...live('moves').map(m=>({id:m.id,p:m.p,q:m.q,s:m.s||[],t:'',own:1}))];
+const pos=id=>P.find(p=>p[0]===id)||P[0];
+const solid=c=>(S.cards[c.id]?.b||0)>=3;
+const opts=f=>f+P.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');
+
+const pick=()=>{
+  const f=$('focus').value,d=deck().filter(c=>!f||c.p===f),st=c=>S.cards[c.id],now=day();
+  const due=d.filter(c=>st(c)?.b!=null&&st(c).d<=now).sort((a,b)=>st(a).t-st(b).t);
+  const made=Object.values(S.cards).filter(v=>v.f===now).length;
+  const fresh=d.filter(c=>st(c)?.b==null).sort((a,b)=>(b.own||0)-(a.own||0));
+  if(due.length>0&&!(due.length===1&&due[0].id===last?.id&&fresh.length&&made<NEW))return due[0];
+  if(fresh.length&&(made<NEW||ahead))return fresh[0];
+  if(ahead)return d.filter(c=>st(c)).sort((a,b)=>st(a).t-st(b).t)[0]||null;
+  return null};
+const next=()=>{const c=pick();cur=c?.id||null;shown=false;card()};
+const card=()=>{
+  const c=deck().find(x=>x.id===cur);
+  if(!ready)return;
+  if(!c){$('card').innerHTML=`<h2>Done for today</h2><p>Short sessions spaced over days stick better than one long one. Come back tomorrow, or keep going.</p><button class="go" data-a="ahead">Keep drilling</button>`;return}
+  const old=S.cards[c.id]?.b,nx=old==null?3:GAP[Math.min(old+1,5)];
+  $('card').innerHTML=`<div class="soft">${E(pos(c.p)[1])} · ${old==null?'New':'Review'}</div><p class="q">${E(c.q)}</p>`+(shown?
+  `${anim(c.id)}<ol>${c.s.map(s=>`<li>${E(s)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}<div class="rate"><button data-r="0">Missed<small>today</small></button><button data-r="1">Shaky<small>tomorrow</small></button><button class="go" data-r="2">Got it<small>${early(c)?'no change':nx+(nx===1?' day':' days')}</small></button></div>`
+  :`<p class="soft">Say the steps out loud or walk through them before you look.</p><button class="go" data-a="show">Show steps</button>`);mountAll()};
+const early=c=>{const s=S.cards[c.id];return s?.b!=null&&s.d>day()};
+const rate=r=>{
+  const c=deck().find(x=>x.id===cur);if(!c)return;
+  const o=S.cards[c.id]||{},n=o.b==null;last={id:c.id,was:S.cards[c.id]?{...o}:null};
+  let b=r===0?0:r===1?1:n?2:Math.min(o.b+1,5),d=day(r===1?1:GAP[b]);
+  if(r===2&&early(c)){b=o.b;d=o.d}
+  put('cards',c.id,{b,d,f:o.f||day(),n:(o.n||0)+1});$('undo').hidden=false;head();next()};
+
+const head=()=>{const d=deck(),n=d.filter(solid).length;$('count').textContent=`${n} of ${d.length} moves locked in`;
+  const s=Math.floor(n/d.length*4);[...$('stripes').children].forEach((e,i)=>e.setAttribute('stroke',i<s?'#fff':'#444a55'))};
+const ladder=()=>{let g='';$('ladder').innerHTML=P.map(p=>{const m=deck().filter(c=>c.p===p[0]),w=m.reduce((a,c)=>a+Math.min(S.cards[c.id]?.b||0,3)/3,0)/(m.length||1)*100;
+  const h=p[2]!==g?`<p class="group">${g=p[2]}</p>`:'';
+  return h+`<details><summary><span>${p[1]}</span><span class="bar" role="img" aria-label="${Math.round(w)}% learned"><i style="width:${w}%"></i></span></summary><p>${p[3]}</p><button data-f="${p[0]}">Drill this position</button>${m.map(c=>`<details><summary>${E(c.q)}${A[c.id]?' <span class="soft">Animated</span>':''}</summary>${anim(c.id)}<ol>${c.s.map(s=>`<li>${E(s)}</li>`).join('')}</ol>${c.t?`<p class="tip">${E(c.t)}</p>`:''}</details>`).join('')}</details>`}).join('')};
+const klass=()=>{
+  const L=live('log').sort((a,b)=>b.at-a.at),n={};L.filter(l=>l.at>Date.now()-30*864e5&&l.p).forEach(l=>n[l.p]=(n[l.p]||0)+1);
+  const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],g=pos(top||'side-bot');
+  $('goal').innerHTML=`<h3>Goal for your next class: ${g[1].toLowerCase()}</h3><p>${g[4]}</p><p class="soft">${top?`You logged getting stuck here ${n[top]===1?'once':n[top]+' times'} in the last 30 days.`:'A starting point. Log where you get stuck and this will follow it.'}</p>`;
+  const M=live('moves').map(m=>({k:'moves',id:m.id,at:m.at,h:'Card, '+pos(m.p)[1].toLowerCase(),x:m.q})).concat(L.map(l=>({k:'log',id:l.id,at:l.at,h:'Class'+(l.p?', stuck in '+pos(l.p)[1].toLowerCase():''),x:l.x}))).sort((a,b)=>b.at-a.at);
+  $('list').innerHTML=M.map(m=>`<div class="row"><div><div class="soft">${new Date(m.at).toLocaleDateString()} · ${E(m.h)}</div><p>${E(m.x)}</p></div><button data-del="${m.k}/${E(m.id)}">Delete</button></div>`).join('')||'<p>Nothing logged yet. Your first class note goes here.</p>'};
+// Move tree. "@" starts a position. Then: what you see > your move > where you land > flashcard id
+// A line starting with "-" is what to do if they counter the move above it.
+const TN={'back-top':['Back control',17,30],'mount-top':['Mount',50,30],'kob':['Knee on belly',83,30],'side-top':['Side control',50,92],'turt-top':['Attacking turtle',17,92],'half-top':['Half guard top',83,154],'head':['Front headlock',17,154],'open-top':['Passing open guard',50,216],'guard-top':['Inside their guard',83,216],'stand':['Standing',50,278],'guard-bot':['Closed guard',17,340],'open-bot':['Your open guard',50,340],'half-bot':['Half guard bottom',83,340],'turt-bot':['Turtled up',17,416],'side-bot':['Under side control',50,416],'mount-bot':['Under mount',34,492],'back-bot':['Back taken',68,492]};
+const TIP={kob:'Shin across the belly, chest up, other foot posted. Attack what they use to push.','turt-top':'Chest on their back before you hunt for hooks.',head:'Heavy chest on the back of their head. Never hang on with just your arms.','open-top':'Win the grips and legs first, then beat the hips.','open-bot':'Keep a foot or grip on them at all times. No connection means they pass.','turt-bot':'Elbows to knees, hands guarding your neck, and never stay here long.'};
+const TREE=`
+@stand
+Their lead leg is heavy and close > Single leg > open-top > b23
+- They whizzer hard > Turn the corner to their back > back-top
+- They hop and square up > Switch to a double leg > guard-top
+- They sprawl > Pull half guard before you get flattened > half-bot
+They stand tall with their hands high > Double leg > guard-top
+- They wrap a guillotine > Get your head up and pass to the side away from the trapped arm > side-top
+- They sprawl > Come up on one leg and keep driving > open-top
+They shoot on you first > Sprawl > head > b24
+- They keep driving > Circle behind while your chest is heavy > turt-top
+They lean forward or push into you > Snap down > head
+- They pull back up > Follow into a single leg > open-top
+They reach out with a straight arm > Arm drag > back-top
+- They square back up > Shoot the near leg > open-top
+They win the grips > Break the grip and take your own > stand > b25
+You want to play from the bottom > Pull guard with grips already set > guard-bot
+- They stay standing > Feet on hips, keep your sleeve grips > open-bot
+@head
+Their neck is out in front > Guillotine > tap
+- They get past your legs > Let go early and close your guard > guard-bot
+They stay heavy on their knees > Spin behind > turt-top
+- They circle with you > Snap them down again > head
+Their arm is trapped beside their head > D'Arce or anaconda choke > tap
+- They roll through > Follow and land on top > side-top
+They stand back up > Snap again or shoot under them > stand
+@guard-top
+Their guard is locked tight > Stand up and open it > open-top > b12
+- They grab both ankles > Hips forward, strip a grip, step back > guard-top
+- They pull you back down > Hands to their hips, rebuild posture > guard-top
+Their legs are loose > Open it from your knees with a knee at the tailbone > open-top
+- They climb their legs high > Posture up with both elbows in > guard-top
+They sit up for a hip bump > Drive them flat again > guard-top
+They catch your arm > Stack them and pull your elbow to the mat > side-top
+- They switch to a triangle > Posture, square your hips, elbow back in > guard-top
+@open-top
+Both of their feet are up > Toreando pass > side-top > b14
+- They shrimp and recover > Go straight back the other way > side-top
+- They turn to their knees > Stay on top of the turtle > turt-top
+- They sit up into you > Snap the head down > head
+One of their legs is pinned > Knee slice > side-top > b13
+- They put in a knee shield > Settle in half guard and smash the knee > half-top
+- They get the underhook > Overhook that arm and flatten them > half-top
+They curl both knees to their chest > Double-under stack pass > side-top
+- They push your head away > Drop one leg and slice through > side-top
+They sit up with butterfly hooks > Body lock and flatten them > side-top
+A foot is hanging under your armpit > Straight ankle lock > tap
+- They sit up over your legs > Let go and stand up > open-top
+@half-top
+They are flat on their back > Crossface and free your knee > side-top > b15
+- They clamp your foot > Slide the knee through to mount > mount-top
+They win the underhook > Overhook it and drive them flat > half-top
+- They come up to their knees > Take the front headlock > head
+They have a knee shield > Smash the knee across and walk around > side-top
+- They reframe > Switch sides with a backstep > side-top
+They reach around your waist > Kimura > tap
+- They hide the hand > Use the same grip to pass > side-top
+They turn away from you > Take the back > back-top
+@side-top
+They are fresh and moving > Settle your weight first > side-top > b16
+Their near elbow is off their ribs > Step to mount > mount-top > b17
+- They catch your foot > Flatten them and pass half guard > half-top
+They push at your neck > Americana > tap > b18
+- They straighten the arm > Finish as a straight armlock > tap
+- They turn the arm toward their hips > Switch to kimura > tap
+They frame hard on your hips > Pop up to knee on belly > kob
+- They grab your leg > Drop back to chest pressure > side-top
+They turn in with an underhook > Sprawl and take the head > head
+They turn away from you > Take the back > back-top
+@kob
+They push your knee with a straight arm > Far-side armbar > tap
+- They pull the elbow back > Drop to side control > side-top
+They turn away > Slide in behind them > back-top
+They turn toward you > Crossface and drop your chest > side-top
+They lie flat and cover up > Slide your knee through to mount > mount-top
+They leave their collar open > Cross collar choke > tap
+- They grab your wrists > Slide to mount and attack again > mount-top
+@mount-top
+They bridge > Ride it out and re-center > mount-top > b19
+They push on your chest > Armbar > tap > b20
+- They lock their hands > Switch to a mounted triangle > tap
+- They sit up into you > Keep the arm and finish from guard > guard-bot
+Their elbows are tight but the neck is open > Cross collar choke > tap
+- They lift their elbows to defend > Climb to high mount, then armbar > tap
+Their hand is near the mat by their head > Americana > tap > b18
+Their arm is across their own face > Arm triangle > tap
+- They turn away from it > Take the back > back-top
+They turn onto their side > Technical mount > back-top
+- They roll flat again > Settle in high mount > mount-top
+They get a knee inside > Flatten them from half guard > half-top
+@back-top
+Their chin is up > Rear naked choke > tap > b21
+- They hold your choking hand > Trap that arm with your leg, then choke > tap
+- They tuck the chin > Bow and arrow choke with the collar > tap
+Their shoulders slide toward the mat > Follow and re-center > back-top > b22
+- They turn all the way in > Step over to mount > mount-top
+Their elbow comes up high > Armbar from the back > tap
+- They turn into you > Come up to mount > mount-top
+You lose a hook > Pull their hips back and put it in again > back-top
+They stand up with you > Drop your hooks and drag them back down > back-top
+@turt-top
+There is space at their elbow or hip > Seatbelt with hands clasped, then hooks > back-top
+- They roll > Stay glued and follow > back-top
+- They clamp up tight > Block the near knee and tip them over > side-top
+Their collar is open > Clock choke > tap
+They reach for your leg > Sprawl to the front headlock > head
+They sit back to guard > Start passing before they settle > open-top
+@guard-bot
+They post a hand on the mat > Hip bump sweep > mount-top > b9
+- They post the hand behind them > Kimura > tap
+- They drive back into you > Guillotine > tap
+They have one arm in and one out > Triangle > tap > b10
+- They posture and pull away > Switch to the armbar > tap
+- They hide the arm across your thigh > Omoplata > tap
+They leave a straight arm on you > Armbar > tap > b11
+- They pull the elbow out > Switch to the triangle > tap
+- They stack you > Push off the hips and reset > open-bot
+They kneel upright with a tight base > Scissor sweep > mount-top > b8
+- They widen the knee > Push that knee straight back > mount-top
+- They sit back on their heels > Sit up into the hip bump > mount-top
+Their arm crosses your center > Pull it across and take the back > back-top
+- They turn back in > Hold the overhook and stay close > guard-bot
+Their posture is broken and the collar is open > Cross collar choke > tap
+They stand up > Double ankle sweep > mount-top
+- They keep their balance > Feet on hips right away > open-bot
+@open-bot
+They stand square in front of you > Tripod sweep > open-top
+- They step that leg back > Sickle sweep the other leg > open-top
+They kneel in front of you > Butterfly sweep > mount-top
+- They post a hand wide > Arm drag to the back > back-top
+- They drive forward > Elevate and close your guard > guard-bot
+They step a leg between yours > Single-leg X, then stand up > open-top
+- They back out > Follow up into a single leg > stand
+They grip your pants > Break the grips, feet back on hips > open-bot
+They slice a knee through > Knee shield and underhook > half-bot
+They lean their weight in > Pull them into closed guard > guard-bot
+They get around your legs > Frame and turn in before they settle > side-bot
+@half-bot
+You have the underhook > Come up for the half guard sweep > half-top > b6
+- They overhook hard > Block the far knee and roll them over > side-top
+- They back away > Keep climbing and take the back > back-top
+They try to flatten you > Knee shield, back on your side > half-bot > b7
+- They push the knee down > Shrimp and close your guard > guard-bot
+- They reach over you > Kimura grip > tap
+Their weight is far forward > Slip under the arm and take the back > back-top
+They posture up > Bring your knee inside and make space > open-bot
+They have a deep crossface > Frame the neck and get off your back > half-bot
+They free their knee > Start your frames before the pass is done > side-bot
+@side-bot
+You can get both frames in > Shrimp back to guard > guard-bot > b4
+- They follow your hips > Catch a leg in half guard > half-bot
+- They circle to your head > Turn to your knees with your elbows tight > turt-bot
+They drive into your frames > Underhook and come up on a leg > open-top > b5
+- They sprawl > Tuck your elbows and turtle > turt-bot
+They pop up to knee on belly > Push the knee and shrimp away > open-bot
+- They switch sides > Frame again as they land > side-bot
+They attack your far arm > Lock your hands and turn toward them > side-bot
+They step over to mount > Catch the leg on the way across > half-bot
+- You miss the leg > Elbows in before they settle > mount-bot
+@mount-bot
+You can trap an arm and a foot > Bridge and roll > guard-top > b2
+- They post out > Go straight to the elbow-knee escape > half-bot
+Their base is wide > Elbow-knee escape > guard-bot > b3
+- They hook your legs > Kick a leg free, then bridge > guard-top
+- They follow to your back > Hands to your neck, shoulders to the mat > back-bot
+They climb high under your arms > Elbows inside, bridge them back down > mount-bot
+They sit back for an armbar > Lock your hands and come up on top > guard-top
+- They keep the arm > Stack your weight on them and free the elbow > guard-top
+They reach into your collar > Block the second hand and bridge > guard-top
+@back-bot
+They have a seatbelt and hooks > Shoulders to the mat, turn in > guard-top > b1
+- They step over to mount > Catch a leg in half guard > half-bot
+- They change choking arms > Two hands on the new arm first > back-bot
+They only have one hook > Clear it and turn into them > guard-top
+They cross their ankles in front of you > Cross-ankle foot lock > tap
+- They uncross their feet > Use the space to slide your shoulders down > guard-top
+They lock a body triangle > Protect your neck, then slide your hips to loosen it > back-bot
+They ride too high on your back > Tip them over your shoulder > side-top
+- They slide back down > Go back to two hands on the choking arm > back-bot
+@turt-bot
+They reach around your waist > Trap the wrist and roll them > side-top
+- They let go of the arm > Sit through to guard > open-bot
+They sprawl in front of you > Head up and come up on a single leg > open-top
+- They hold your head > Peel the hand and circle to their side > stand
+There is space by their hips > Sit through to guard > open-bot
+They get one hook in > Hand fight and clear it before the second > turt-bot
+- The second hook goes in > Switch to the back escape > back-bot
+`;
+const G={};{let p,m;for(const l of TREE.trim().split('\n')){if(l[0]==='@'){G[p=l.slice(1)]=[];continue}const c=l[0]==='-',a=(c?l.slice(2):l).split(' > ');if(c)m.re.push(a);else G[p].push(m={w:a[0],m:a[1],to:a[2],c:a[3],re:[]})}}
+let troot='guard-bot',tall=false;
+const tn=k=>k==='tap'?'Submission':TN[k][0],chip=k=>`<span class="to${k==='tap'?' tap':''}">${k==='tap'?'Submission':'\u2192 '+tn(k)}</span>`;
+const growB=(k,from)=>k==='tap'?'':k===from?'':`<button class="grow" data-grow="${k}">Branch out from ${tn(k).toLowerCase()} +</button>`;
+const branch=(b,k,open)=>{const c=b.c&&C.find(x=>x.id===b.c);return `<details class="br"${open?' open':''}><summary><span class="if">${b.w}</span><b>${b.m}</b>${chip(b.to)}${c&&solid(c)?' <span class="to done">Locked in</span>':''}</summary>`+
+  (c?`<details class="steps"><summary>Steps${A[c.id]?' and 3D animation':''}</summary>${anim(c.id)}<ol>${c.s.map(s=>`<li>${E(s)}</li>`).join('')}</ol></details>`:'')+
+  `<div class="kids">${b.re.length?'<p>If they counter</p>'+b.re.map(r=>`<div class="re"><span class="if">${r[0]}</span><b>${r[1]}</b>${chip(r[2])}${open?'':growB(r[2],k)}</div>`).join(''):''}${open||b.to==='tap'||b.to===k?(b.re.length||open?'':`<p>${b.to==='tap'?'Finish slowly and give them time to tap.':'You reset here and look for the next opening.'}</p>`):`<p>If it works</p>${growB(b.to,k)}`}</div></details>`};
+const own=k=>live('moves').filter(m=>m.p===k).map(m=>`<details class="br"><summary><span class="if">Your card</span><b>${E(m.q)}</b></summary><div class="kids"><ol>${(m.s||[]).map(s=>`<li>${E(s)}</li>`).join('')}</ol></div></details>`).join('');
+const tipOf=k=>TIP[k]||pos(k)[3];
+const map=()=>{const out=k=>new Set(G[k].flatMap(b=>[b.to,...b.re.map(r=>r[2])]).filter(x=>x!=='tap'&&x!==k)),hot=out(troot);
+  const line=(a,b,c)=>{const [,x,y]=TN[a],[,X,Y]=TN[b],q=y===Y?26:0,w=x===X&&Math.abs(Y-y)>70?18:0;return `<path class="${c}" d="M${x} ${y}Q${(x+X)/2+w} ${(y+Y)/2+q} ${X} ${Y}"/>`};
+  const seen=new Set();let g='';for(const a in G)for(const b of out(a)){const id=[a,b].sort().join();if(!seen.has(id)){seen.add(id);g+=line(a,b,'')}}
+  $('map').innerHTML=`<svg viewBox="0 0 100 570" preserveAspectRatio="none" aria-hidden="true">${g}${[...hot].map(b=>line(troot,b,'hot')).join('')}</svg>`+Object.entries(TN).map(([k,[n,x,y]])=>`<button data-root="${k}" class="${k===troot?'here':hot.has(k)?'hot':''}" aria-pressed="${k===troot}" style="left:${x}%;top:${y}px">${n}</button>`).join('')+`<span class="soft" style="position:absolute;left:0;right:0;bottom:0;text-align:center">Blue lines show where you can go from ${tn(troot).toLowerCase()}</span>`};
+const list=()=>{const q=$('find').value.trim().toLowerCase(),head=(k,n)=>`<h3>${tn(k)}</h3><p>${tipOf(k)}</p>`;let h='';
+  if(q){for(const k in G){const m=G[k].filter(b=>[b.w,b.m,b.to==='tap'?'submission':'',...b.re.flat()].join(' ').toLowerCase().includes(q));if(m.length)h+=`<h3>From ${tn(k).toLowerCase()}</h3>`+m.map(b=>branch(b,k,false)).join('')}
+    h=h||'<p>No match. Try a shorter word, like \u201cback\u201d or \u201cchoke\u201d.</p>'}
+  else if(tall)for(const k in TN)h+=head(k)+G[k].map(b=>branch(b,k,true)).join('')+own(k);
+  else h=head(troot)+G[troot].map(b=>branch(b,troot,false)).join('')+own(troot);
+  $('branches').innerHTML=h;document.querySelectorAll('[data-all]').forEach(b=>b.setAttribute('aria-pressed',!q&&(b.dataset.all==='1')===tall))};
+const tree=()=>{map();list()};
+
+const show=v=>{view=['drill','positions','tree','class'].includes(v)?v:'drill';for(const s of ['drill','positions','tree','class'])$(s).hidden=s!==view;
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(view==='positions')ladder();if(view==='class')klass();if(view==='tree')tree()};
+const go=v=>{if(location.hash!=='#'+v)location.hash=v;show(v);const y=document.querySelector('header').offsetHeight;if(scrollY>y)scrollTo(0,y)};
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.v)go(d.v);const an=b.closest('.anim');if(an){const w=openAnim(an);if(w){if(d.p!=null)w.play(+d.p);if(d.cam)w.cam(d.cam);if('fade' in d)w.fade(b.getAttribute('aria-pressed')!=='true')}}
+  if(d.r!=null)rate(+d.r);
+  if(d.root){troot=d.root;tall=false;$('find').value='';tree();$('map').querySelector('.here').focus({preventScroll:true})}
+  if(d.all){tall=d.all==='1';$('find').value='';list()}
+  if(d.grow){const k=d.grow,w=document.createElement('div');w.className='kids';w.innerHTML=`<p>${tn(k)}</p>`+G[k].map(x=>branch(x,k,false)).join('');b.replaceWith(w)}
+  if(d.a==='show'){shown=true;card()}
+  if(d.a==='ahead'){ahead=true;next()}
+  if(d.a==='undo'&&last){const l=last;last=null;put('cards',l.id,l.was||{b:null,d:null});cur=l.id;shown=true;$('undo').hidden=true;head();card()}
+  if(d.f){$('focus').value=d.f;ahead=true;next();go('drill')}
+  if(d.del){const [k,id]=d.del.split('/');put(k,id,{...S[k][id],del:true});klass();head();if(cur===id)next();
+    $('said').innerHTML=`Deleted. <button data-back="${E(d.del)}">Undo</button>`;$('said').scrollIntoView({block:'center'})}
+  if(d.back){const [k,id]=d.back.split('/'),v={...S[k][id]};delete v.del;put(k,id,v);$('said').textContent='Restored';klass();head()}
+});
+$('flog').addEventListener('submit',e=>{e.preventDefault();const x=$('note').value.trim();if(!x)return;put('log','l'+Date.now(),{x,p:$('stuck').value,at:Date.now()});e.target.reset();$('said').textContent='Class saved';klass()});
+$('fmove').addEventListener('submit',e=>{e.preventDefault();const q=$('mq').value.trim(),s=$('msteps').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!q||!s.length)return;
+  put('moves','m'+Date.now(),{q,s,p:$('mpos').value,at:Date.now()});e.target.reset();$('said').textContent='Card added to your drill queue';klass();head();if(!shown)next()});
+$('focus').addEventListener('change',()=>{ahead=!!$('focus').value;next()});
+$('find').addEventListener('input',list);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==view)show(h)});
+
+$('focus').innerHTML=opts('<option value="">What\u2019s due, all positions</option>');$('stuck').innerHTML=opts('<option value="">Nowhere in particular</option>');$('mpos').innerHTML=opts('');
+const F=['focus','note','stuck','mpos','mq','msteps'];let held={};
+const open=()=>{if(ready)return;ready=true;head();if(held.cur&&deck().some(c=>c.id===held.cur)){cur=held.cur;shown=!!held.shown;ahead=!!held.ahead;card()}else next();show(view)};
+const snap=()=>({cur,shown,ahead,troot,tall,f:F.map(i=>$(i).value)});
+const start=d=>{held=d||{};if(TN[held.troot])troot=held.troot;tall=!!held.tall;held.f?.forEach((v,i)=>{$(F[i]).value=v});show(location.hash.slice(1));sync()};
+const sync=async()=>{
+  const timer=setTimeout(()=>{open();say('Saved progress has not loaded yet. Ratings are kept on this device.')},10000);
+  try{
+    db=await window.claude?.use?.('db')||null;
+    if(!db){clearTimeout(timer);open();say('Progress is kept on this device only');return}
+    const got=new Set();
+    for(const k of K)db.collection(k).onSnapshot(s=>{
+      if(s.metadata?.fromCache)return;
+      const first=!got.has(k),R={};s.docs.forEach(x=>{R[x.id]={...x.data()}});
+      for(const id in R){const l=S[k][id],r=R[id];
+        if(!l||(r.t||0)>(l.t||0))S[k][id]=r;
+        else if(l.off&&k==='cards'&&(r.b||0)>(l.b||0)){S[k][id]={...l,b:r.b,d:r.d}}}
+      if(first){got.add(k);for(const id in S[k]){const l=S[k][id];if(!R[id]||(l.t||0)>(R[id].t||0)){delete l.off;push(k,id)}}}
+      keep();
+      if(got.size===K.length){synced=true;for(const j of K)for(const id in S[j])if(S[j][id].off){delete S[j][id].off;push(j,id)}
+        clearTimeout(timer);if(!ready){open();say('')}else{head();if(view==='class')klass()}}
+    },()=>{clearTimeout(timer);open();say('Could not load saved progress. Ratings are kept on this device.')});
+  }catch{clearTimeout(timer);open();say('Progress is kept on this device only')}};
+window.claude?.hot?.snapshot?.(snap);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script></body></html>
