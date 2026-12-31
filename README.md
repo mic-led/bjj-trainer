@@ -6,6 +6,7 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree that opens 
 
 - `index.html`: the site. Three.js 0.147.0 is `three.min.js`. Open it in a browser with the other `.js` files beside it.
 - `player.js`: the 3D player that draws and controls the animations.
+- `person.js`: generated. The one-piece body in a gi behind the "New body" button, made from MakeHuman's base body (CC0) by `animation-source/person/build.py`. It reads the same poses as the simple bodies, so new moves work with it by themselves.
 - `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
 - `study.js`: the detailed notes for study mode, two details and one common mistake per step. The format is at the top of the file.
 - `moves.js`: 121 moves without 3D (b87 to b207): steps, details, mistakes, why they work and what to do when they're countered. They join the drills, tree, flow and study pages by themselves. The format is at the top of the file.

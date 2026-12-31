@@ -83,6 +83,78 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       bones[2].quaternion.copy(bones[1].quaternion).invert().multiply(bend);
     };
   }
+  // The one-piece body: a skinned person in a gi (person.js). It reads the pose already worked out for the
+  // simple body above, so sockets, hands and feet land in the same places.
+  let personGeo=null;
+  function person(paint,color){
+    const D=window.PERSON,raw=(s,C)=>new C(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+    if(!personGeo){
+      personGeo=new T.BufferGeometry();
+      personGeo.setAttribute('position',new T.Float32BufferAttribute(Float32Array.from(raw(D.p,Int16Array),x=>x/100),3));
+      personGeo.setAttribute('skinIndex',new T.Uint16BufferAttribute(raw(D.b,Uint8Array),4));
+      personGeo.setAttribute('skinWeight',new T.BufferAttribute(raw(D.w,Uint8Array),4,true));
+      personGeo.setIndex(new T.BufferAttribute(raw(D.i,Uint16Array),1));personGeo.computeVertexNormals();
+      D.g.forEach(([,,start,count],i)=>personGeo.addGroup(start,count,i));
+    }
+    const names=Object.keys(D.bones),rest={},list=names.map(n=>{
+      const {o,m}=D.bones[n],M=new T.Matrix4().makeBasis(V(m[0],m[1],m[2]),V(m[3],m[4],m[5]),V(m[6],m[7],m[8]));
+      rest[n]={o:V(...o),q:new T.Quaternion().setFromRotationMatrix(M)};
+      const b=new T.Bone();b.matrixAutoUpdate=false;b.rest=M.clone().setPosition(V(...o)).invert();return b});
+    const skin=new T.SkinnedMesh(personGeo,D.g.map(([part,kind])=>{const m=paint(part,color[kind]);m.side=T.DoubleSide;return m}));
+    skin.frustumCulled=false;skin.castShadow=skin.receiveShadow=true;skin.visible=false;
+    skin.bind(new T.Skeleton(list,list.map(b=>b.rest)),new T.Matrix4());sc.add(skin);
+    const at={},one=V(1,1,1),Q=()=>new T.Quaternion(),spin=(x,a)=>Q().setFromAxisAngle(x,a),X=V(1,0,0),Y=V(0,1,0);
+    const set=(n,o,q)=>{at[n]={o,q};list[names.indexOf(n)].matrixWorld.compose(o,q,one)};
+    // a rest frame carried along by something that has turned by q since standing
+    const carried=(n,q)=>q.clone().multiply(rest[n].q),flat=(v,u)=>v.clone().addScaledVector(u,-v.dot(u));
+    const frame=(x,y)=>Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,x.clone().cross(y)));
+    const angle=(a,b,u)=>Math.atan2(u.dot(a.clone().cross(b)),a.dot(b)),turned=(q,u,a)=>spin(u,a).multiply(q);
+    const joined=(parent,child,n,m)=>{const q=at[parent].q.clone().multiply(rest[parent].q.clone().invert()).multiply(rest[n].q);return q.slerp(at[child].q,m??.5)};
+    const follow=(parent,n,extra)=>{const P=at[parent],R=rest[parent],back=R.q.clone().invert(),o=rest[n].o.clone().sub(R.o).applyQuaternion(back).applyQuaternion(P.q).add(P.o);set(n,o,P.q.clone().multiply(back).multiply(rest[n].q).multiply(extra||Q()))};
+    const pose=(b,p)=>{
+      const q=p.q,h=p.v[0],bend=b.upper.quaternion,chest=q.clone().multiply(bend),waist=V(0,23,0).applyQuaternion(q).add(h);
+      const a=new T.Euler().setFromQuaternion(bend);
+      set('hip',h.clone(),q.clone());set('lum',waist,q.clone().multiply(Q().setFromEuler(new T.Euler(a.x*.6,a.y*.24,a.z*.45))));set('chest',waist,chest);
+      const face=b.skullTurn.quaternion;
+      set('head',V(0,50,0).applyQuaternion(chest).add(waist),chest.clone().multiply(face));
+      set('neck',V(0,29,0).applyQuaternion(chest).add(waist),chest.clone().multiply(Q().slerp(face,.45)));
+      const inChest=v=>v.clone().sub(waist).applyQuaternion(chest.clone().invert()).add(V(0,23,0));
+      b.R.forEach(L=>{
+        const s=L.side>0?'R':'L',root=L.t.position.clone(),mid=L.j.position.clone(),end=L.e.position.clone();
+        const u=mid.clone().sub(root).normalize(),l=end.clone().sub(mid).normalize(),hinge=u.clone().cross(l),bent=hinge.length();
+        if(!L.leg){
+          const c=rest['cl'+s],from=rest['uh'+s].o.clone().sub(c.o).normalize(),to=inChest(root).sub(c.o).normalize();
+          set('cl'+s,c.o.clone().sub(V(0,23,0)).applyQuaternion(chest).add(waist),chest.clone().multiply(Q().setFromUnitVectors(from,to)));
+          // Swing the arm out from the chest with no twist, then find how far the elbow has turned from there.
+          const start=Y.clone().applyQuaternion(rest['u2'+s].q),local=u.clone().applyQuaternion(chest.clone().invert());
+          const swing=chest.clone().multiply(Q().setFromUnitVectors(start,local)).multiply(rest['u2'+s].q),sx=X.clone().applyQuaternion(swing);
+          const n=flat(hinge.clone().normalize().lerp(sx,1-T.MathUtils.smoothstep(bent,.06,.3)),u).normalize(),twist=angle(sx,n,u);
+          set('u2'+s,root,frame(n,u));set('u1'+s,root,turned(swing,u,twist*.55));set('uh'+s,root,joined('cl'+s,'u1'+s,'uh'+s));
+          const nl=flat(n,l).normalize(),low=frame(nl,l),hq=L.e.quaternion.clone(),r=rest['f1'+s],rx=X.clone().applyQuaternion(r.q),ry=Y.clone().applyQuaternion(r.q);
+          const rested=angle(rx,flat(X.clone().applyQuaternion(rest['hand'+s].q),ry).normalize(),ry);
+          let roll=angle(nl,flat(X.clone().applyQuaternion(hq),l).normalize(),l)-rested;roll=Math.atan2(Math.sin(roll),Math.cos(roll));
+          set('f1'+s,mid,turned(low,l,roll*.3));set('f2'+s,mid,turned(low,l,roll*.85));set('eh'+s,mid,joined('u2'+s,'f1'+s,'eh'+s));
+          set('hand'+s,end.clone().addScaledVector(l,-1.5),hq);
+          const f=L.fingers[0],k1=f.root.rotation.x,k2=f.tip.rotation.x,curl=T.MathUtils.clamp((k1-.18)/.9,0,1);
+          follow('hand'+s,'g1'+s,spin(X,k1-.1));follow('g1'+s,'g2'+s,spin(X,k2*.85-.1));follow('g2'+s,'g3'+s,spin(X,k2*.55));
+          follow('hand'+s,'t1'+s,spin(Y,-L.side*.55*curl).multiply(spin(X,.25*curl)));follow('t1'+s,'t2'+s,spin(X,.35*curl));
+        }else{
+          const toe=V(0,0,1).applyQuaternion(L.e.quaternion),axis=u.clone().add(l).normalize();
+          const front=u.clone().sub(l).normalize().lerp(flat(toe,axis).normalize(),1-T.MathUtils.smoothstep(bent,.1,.6)).normalize();
+          const back=v=>flat(front.clone().negate(),v).normalize(),fu=back(u),fl=back(l);
+          // Lift the knee first, then open the hip, and share what twist is left.
+          const local=u.clone().applyQuaternion(q.clone().invert()),lift=Math.atan2(-local.z,-local.y),sag=V(0,-1,0).applyAxisAngle(X,lift);
+          const start=Y.clone().applyQuaternion(rest['h2'+s].q);
+          const swing=q.clone().multiply(Q().setFromUnitVectors(sag,local)).multiply(spin(X,lift)).multiply(Q().setFromUnitVectors(start,V(0,-1,0))).multiply(rest['h2'+s].q);
+          const x=u.clone().cross(fu),twist=angle(X.clone().applyQuaternion(swing),x,u);
+          set('h2'+s,root,frame(x,u));set('h1'+s,root,turned(swing,u,twist*.5));set('hh'+s,root,joined('hip','h1'+s,'hh'+s));
+          set('s1'+s,mid,frame(l.clone().cross(fl),l));set('kh'+s,mid,joined('h2'+s,'s1'+s,'kh'+s));
+          set('foot'+s,end,L.e.quaternion.clone());follow('foot'+s,'toe'+s,spin(X,L.toes.rotation.x));
+        }
+      });
+    };
+    return {skin,pose};
+  }
   const body=(c,dark,hair)=>{
     const g=new T.Group(),trunk=new T.Group(),upper=new T.Group();
     g.add(trunk);trunk.add(upper);upper.position.y=23;
@@ -140,10 +212,11 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
         oval(e,bare,0,0,5,4,3.9,7.3);
         oval(e,bare,0,0,9.5,4.6,3.1,4);
         e.add(toes);toes.position.z=10;
-        for(let n=0;n<5;n++)oval(toes,bare,side*(n*1.72-3.4),0,2.4-.25*n,1.04,1.6,2.3-.16*n);
+        for(let n=0;n<5;n++)oval(toes,bare,-side*(n*1.72-3.4),0,2.4-.25*n,1.04,1.6,2.3-.16*n);
       }else{
         oval(e,bare,0,1.7,0,4.1,4.5,2.9);
-        oval(e,bare,-side*3.6,2.9,1.2,1.65,2.9,1.55).rotation.z=side*.28;
+        // Thumb and big toe both sit toward the middle of the body when the palm or sole faces down.
+        oval(e,bare,side*3.6,2.9,1.2,1.65,2.9,1.55).rotation.z=-side*.28;
         for(let n=0;n<4;n++){
           const root=new T.Group();e.add(root);root.position.set((n-1.5)*1.85,4.3,0);
           const len=[2.3,2.65,2.45,2][n];
@@ -166,7 +239,8 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       head.rotation.set(-.1*Math.abs(t)-tuck,t*1.05,t*.12,'YXZ');
       neck.quaternion.identity().slerp(head.quaternion,.38);
     };
-    return {g,trunk,upper,flex,face:look,R,all,part};
+    const o={g,trunk,upper,flex,face:look,R,all,part,skullTurn:head};
+    o.person=window.PERSON&&person(paint,{gi:c,trim:dark,skin,hair,belt:0xf3f4f5,eye:0xf4f2ee});return o;
   };
   const you=body(0x1746c4,0x0a2566,0x3a2618),them=body(0xc01020,0x5c0610,0x17171a);
   const lay=(o,a,b)=>{const d=b.clone().sub(a),n=d.length()||1;o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,n,1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(n))};
@@ -360,7 +434,8 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     });
     b.head=V(0,50,0).applyQuaternion(bend).addScaledVector(UP,23).applyQuaternion(q).add(h);
     b.face?.(crossface(p,other,b.head,bendQ),
-      .12*T.MathUtils.smoothstep(-chestUp.y,0,.85)*T.MathUtils.smoothstep(b.head.y,12,25))};
+      .12*T.MathUtils.smoothstep(-chestUp.y,0,.85)*T.MathUtils.smoothstep(b.head.y,12,25));
+    if(b.person?.skin.visible)b.person.pose(b,p)};
   // Pressure on the side of the jaw turns the face away from it. Only a shoulder or biceps driving in from
   // above counts, so an arm wrapped around the neck from behind leaves the head alone. -1 to 1, + looks left.
   function crossface(p,other,head,q){
@@ -583,7 +658,12 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       }
       showLoads();
     },
+    // swap between the simple bodies and the one-piece ones
+    real(on){if(!you.person)return false;for(const b of [you,them]){b.person.skin.visible=on;b.g.visible=!on}if(shownPose)put(shownPose);dirty=true;return on},
     fade(on){for(const m of them.all){m.transparent=on;m.opacity=on?.32:1;m.depthWrite=!on;m.needsUpdate=true}box.querySelector('[data-fade]')?.setAttribute('aria-pressed',on);dirty=true}}};
-const openAnim=b=>{const w=world();if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
+// remembers which body you picked, simple or real
+const realBody=on=>{const k='bjj-body';try{if(on==null)return localStorage.getItem(k)==='1';localStorage.setItem(k,on?1:0)}catch{}return !!world()?.real(on)};
+let picked=false;
+const openAnim=b=>{const w=world();if(w&&!picked){picked=true;if(realBody())w.real(true)}if(w){w.open(b);return w}const s=b.querySelector('.stage');s.textContent=window.THREE?'This browser can\u2019t show 3D. The steps below still work.':'The 3D view couldn\u2019t load. Check your connection and reopen the page.'};
 const mountAll=()=>{const b=document.querySelector('#card .anim');if(b)openAnim(b)};
 document.addEventListener('toggle',e=>{const b=e.target.open&&e.target.querySelector(':scope>.anim');if(b)openAnim(b)},true);
