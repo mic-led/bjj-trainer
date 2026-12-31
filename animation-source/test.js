@@ -8,7 +8,7 @@ new Function('window',fs.readFileSync(__dirname+'/../poses.js','utf8'))(w);
 const {b4,b1}=w.POSES;
 
 test('legacy frames retain a single rigid orientation',()=>{
-  const [p]=decode(b1)[0],b=sample(p,p,0);
+  const [p]=decode({...b1,spine:undefined})[0],b=sample(p,p,0);
   assert.equal(b.spine,undefined);
   assert.ok(Math.abs(loc(b,0,73,0).distanceTo(b.h)-73)<1e-6);
 });
@@ -32,4 +32,53 @@ test('invalid packed frames and broken support are rejected',()=>{
   data.writeInt16LE(data.readInt16LE(offset)+800,offset);
   const bad=audit('b4',{...b4,d:data.toString('base64')});
   assert.ok(violations(bad).some(msg=>msg.includes('slide')));
+});
+
+const rig=require('./build');
+const {swept}=require('./sweep');
+const {socket,dynamics}=require('./dynamics');
+test('detect a tunnel between clear endpoints and miss a separated path',()=>{
+  const segment=(x,z=0)=>({a:rig.V(x,0,z),z:rig.V(x,4,z),r1:1,r2:1});
+  const fixed=segment(0);
+  const event=swept(rig,segment(-5),segment(101),fixed,fixed);
+  assert.ok(event && event.t<.1 && event.depth>.2);
+  assert.equal(swept(rig,segment(-5,3),segment(101,3),fixed,fixed),null);
+});
+test('both proximal joints correct excessive backward swing in local space',()=>{
+  for(const i of [0,1,2,3]){
+    const p=decode(b4)[0][0],b=sample(p,p,0);
+    const q=b.q.clone();
+    if(i<2) q.multiply(b.spine);
+    b.J[i]=rig.anchor(b,i).add(rig.V(0,18,24).applyQuaternion(q));
+    const error=socket(rig,b,i,1);
+    assert.ok(error>0 && socket(rig,b,i)<error);
+  }
+});
+test('contact resistance changes the trajectories of both athletes',()=>{
+  function solve(resistance){
+    const F=decode(b4).map(row=>row.map(p=>sample(p,p,0)));
+    dynamics(rig,F,b4.i,(_,b)=>b.h.clone(),resistance);
+    return F;
+  }
+  const a=solve(0),b=solve(1);
+  for(const j of [0,1]) assert.ok(a.some((pair,k)=>pair[j].h.distanceTo(b[k][j].h)>.01));
+});
+test('each move has one pressure packet per articulated frame',()=>{
+  for(const [id,m] of Object.entries(w.POSES)){
+    if(!require('./moves/'+id).rig) continue;
+    const frames=decode(m);
+    assert.equal(m.spine.length,frames.length*8);
+    const data=Buffer.from(m.pressure,'base64');
+    assert.equal(data.length,frames.length*42);
+    assert.ok(data.some(x=>x));
+  }
+  assert.throws(()=>decode({...b4,pressure:''}),/timeline/);
+});
+
+test('packed clips preserve clearance, frame continuity and hand locks',()=>{
+  for(const [id,m] of Object.entries(w.POSES)){
+    if(!require('./moves/'+id).rig) continue;
+    const failures=violations(audit(id,m,10));
+    assert.deepEqual(failures.filter(f=>/ (overlap|swept|jump|self|floor|floorLock) /.test(f)),[]);
+  }
 });

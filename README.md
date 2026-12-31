@@ -71,12 +71,20 @@ The validator reads the saved playback data without rebuilding it. It samples ea
 - `overlap`, `self` and `floor` measure capsule penetration. Self contacts use the solver’s reduced radii.
 - `contactGap` checks highlighted contacts at stops and shared contacts in between. `gripError` checks authored attachment targets at stops and uninterrupted identical grips between them.
 - `stretch` measures absolute segment length error. `overbend` checks elbows and knees against the model's flexion limits.
-- `slide` and `lift` track declared supports. For older moves, unchanged ankle targets close to the mat are treated as intended plants.
+- `slide` and `lift` track declared supports. For moves without declared supports, unchanged ankle targets close to the mat are treated as intended plants.
 - `unsupported` estimates clearance above the mat or partner. `jump` and `speed` measure the largest point displacement and estimated speed. Review fast movements and intentional releases visually.
 
-The optional `rig` field in `moves/b4.js` enables refinement. Supply one pair of local XYZ angle triples per written stop in `rig.spine`, in degrees for you and partner. The upper body pivots 23 units above the pelvis. `rig.plants` entries specify athlete 0 or 1, point, first stop and last stop inclusive, numbered from 1. The solver follows compatible grips, settles weight toward supporting contacts and limits elbow and knee flexion. The support model is quasi-static. It cannot predict forces or determine technique correctness.
+- `swept` reports new penetration during linear sweeps of opposing capsules. The solver subdivides suspect intervals and inserts projected frames. The validator repeats the sweep on the packed clip. Endpoint motion is linear in the sweep model. The separate playback samples also check curved motion from joint rotations.
+- `swing` measures excess shoulder or hip swing outside the local cone. The rig has no independent upper-arm or thigh twist. `floorLock` checks the hand surface against the mat.
 
-Builds require explicit move IDs. Articulated moves must pass the tolerances in `validate.js` before the generated file is written. Use `--strict` for a nonzero exit on out-of-tolerance diagnostics. These are regression checks, not medical joint limits or a guarantee of zero clipping. Older moves retain their original packed format.
+The optional `rig` field enables refinement. Supply one pair of local XYZ angle triples per written stop in `rig.spine`, in degrees for you and partner. The upper body pivots 23 units above the pelvis. `rig.plants` entries specify athlete 0 or 1, point, first stop and last stop inclusive, numbered from 1. The solver follows compatible grips and limits elbow and knee flexion. Damped translation and rotation respond to ground support and opposing contact impulses before the final constraint pass.
+
+- `rig.resistance` scales the contact response. The default is 0.6. `rig.share` lets the torso rotate to help a constrained socket, with zero as the default.
+- `rig.arcs` entries give athlete, point, fractional stop, half-width in stops and world X, Y, Z offsets. A cosine taper guides a hand or foot around an obstacle.
+- `rig.floorLocks` uses the same intervals as plants but allows the hand to slide on the mat.
+- **Show pressure** displays up to three estimated contact loads. Color and arrow length encode relative load using gap, orientation and closing speed. Arrows point from blue toward red. These are illustrative estimates, with no physical units.
+
+Builds require explicit move IDs and fail on any strict diagnostic by default. For a draft migration, `node build.js b10 --review` prints unresolved diagnostics and allows a preview only if collision, floor, frame jump and hand lock checks pass. Run `node validate.js b10 --strict` before approval. The preview option does not alter validator tolerances. These checks cannot certify technique or guarantee zero clipping.
 
 ## Accuracy rules
 
@@ -91,7 +99,7 @@ Builds require explicit move IDs. Articulated moves must pass the tolerances in 
 ## Known issues
 
 - Back escape: the shoulders do not fully reach the mat on step 3.
-- Only b4 has an articulated waist. Hands have no fingers.
+- Hands have no fingers. Check grip targets and inferred ankle holds visually. The sprawl transition is fast, and some shoulder and hip swings still exceed the animation cones.
 
 ## Saving
 
