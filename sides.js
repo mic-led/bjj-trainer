@@ -18,7 +18,7 @@ best Your home base. One knee goes under their armpit, the other at their hip, w
 > revkesa | Their knees come up to build guard. | Slide the leg closest to their head through toward their legs and sit on that hip. Their near elbow stays trapped behind you.
 > kob | They push up on your hips or chest. | Hands on the collar or shoulder and the near hip. Pop up to your toes and slide your shin across the belly.
 > northsouth | They turn in toward you. | Walk your toes toward their head. Your chest stays on theirs and turns like a clock hand.
-@sprawl | b16:2:0 | Crossface, legs back
+@sprawl | b16:3:0 | Crossface, legs back
 best Heavy pressure, and riding out a strong bridge.
 + The heaviest type. Nearly all of your weight goes through your chest.
 + Low hips and long legs make you very hard to roll.

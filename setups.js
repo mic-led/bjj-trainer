@@ -236,7 +236,7 @@ why | Getting guard back starts with the near knee. Your forearm is in the only 
 how | Start in crossface side control / Pull your far arm back / Put the forearm on the mat, tight to the near hip / Bring your knees up close behind it
 key | Elbow on the mat | Weight on your elbow makes it a wall. A hand by itself gets pushed away.
 key | Knee behind the elbow | Your knee backs it up. When you move the arm, the knee is still there.
-key | Keep the shoulder on the jaw | You gave up the far arm, so the head has to do more of the work.
+key | Crossface even harder | You gave up the far arm, so the shoulder on the jaw has to do more of the work.
 bad | Resting your chest up high with the elbow floating. They get the underhook and come up.
 feel | They shrimp and their knee bumps into your arm.
 they | They frame with the far arm | Take the underhook and go back to crossface
@@ -317,6 +317,7 @@ how | Start in tight side control with your gable grip locked behind the far sho
 key | Gable grip | Keep your palms locked behind the far shoulder. With your knees off the mat, the grip is what holds their upper body to your chest.
 key | Toes dig in | Push the mat away. Your weight comes from your feet, not from lying down.
 key | Hips low | Hips in the air turn this back into kneeling with none of the benefits.
+key | Hard shoulder on the jaw | With both legs driving, the crossface is at its heaviest here. Keep the chin turned away.
 key | Watch the near hip | It's open now. Be ready to bring the knee back.
 bad | Staying here when they stop bridging. The space at the hip is what they want next.
 feel | They bridge and it goes nowhere.
@@ -332,7 +333,8 @@ why | Escapes start by connecting the near elbow and knee. Your two knees sit in
 how | Drive your shoulder into the jaw and turn the head away / Send your other arm under the far armpit and lock a gable grip behind the far shoulder / Slide one knee up under their near armpit / Bring the other knee tight to their near hip, and sink your hips
 key | Knee under the armpit | It lifts their near arm away from their ribs, so the elbow can't come down to frame.
 key | Knee at the hip | This fills the space where their knee would come in. Touch the hip, not just near it.
-key | Shoulder on the jaw | The crossface is shoulder pressure, not forearm. Their chin points away from you.
+key | Hard shoulder on the jaw | Drive the point of your shoulder through the jaw from your toes. It should be uncomfortable, and their chin should point away from you.
+key | Weight across the chest | Lie square, sternum on sternum, with the load spread over your chest. If your own knees or elbows carry it, they can breathe and move.
 key | Gable grip | Hands locked palm to palm behind the far shoulder, no thumbs around. Pull your elbows together to keep your chest glued to theirs.
 key | Hips low, toes on | Sit your hips toward your heels and push from your toes, so your chest stays heavy.
 bad | Leaving space between your knees and their body. Even a few inches is enough for a knee or an elbow.

@@ -166,18 +166,20 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 5 | C-pC | Same pressure | Arrive in side control with the same heavy chest you passed with.
 5 ! Sitting up to look at your foot.
 @b16 | Three pins hold them: head turned away, far shoulder blocked, hips stopped. When all three work, you can relax. | You can breathe easily and they can't turn toward you.
-1 | C-pC | Chest across chest | Cross your body over theirs like a plus sign, sternum on sternum.
-1 | W | Hips low | Sink your hips. If you can see daylight under them, a knee can come in.
+1 | C-pC | Chest across chest | Cross your body over theirs like a plus sign, sternum on sternum. Spread the weight over your whole chest, not one shoulder.
+1 | Ls | Knee under the armpit | It lifts their near arm off their ribs, so the elbow can't come down to frame.
+1 | Rs-pW | Knee at the hip | It fills the space where their knee would come in. The two knees are your home base.
 1 ! Resting on your own elbows and knees. Your weight goes into the mat, not into them.
-2 | Lf-pN | Arm under the head | Your biceps goes behind the neck and your shoulder presses the jaw.
+2 | Lu-pH | Hard crossface | Your biceps goes behind the neck and your shoulder drives into the jaw. This pressure is hard and it doesn't let up.
 2 | pH | Turn the head | Where the head looks, the body can turn. Make it look away from you.
 2 ! Hugging the head without shoulder pressure.
 3 | Rf-pLu | Block the far side | Go under the far arm so they can't pull it back in to frame.
 3 | Lh-Rh | Gable grip behind the shoulder | Lock your hands palm to palm behind the far shoulder, thumbs in with the fingers. Squeeze your elbows in, and open the grip only when you attack.
 3 ! Leaving both of their arms inside against your neck.
-4 | Rs-pW | Knee to the hip | A knee tight to the hip stops the shrimp. Or sprawl your legs back if they bridge.
+4 | Lk | Legs back for the bridge | Shoot both legs back as they bridge, so all your weight goes through your chest.
+4 | W | Don't live here | With no knee at the hip, they have room to shrimp. Bring both knees back in as soon as the bridge is over.
 4 | Rk-Lk | Live on your toes | Toes in the mat push your chest down into them.
-4 ! Sitting still when they move. Side control is always adjusting.
+4 ! Staying flat with your legs back after the bridge stops.
 5 | W | Switch the hips | When they turn in, drop the hip nearest their legs and face their head or feet to block it.
 5 | Lf-pN | Head control stays | Keep the head turned while your hips switch.
 5 ! Giving up the crossface to chase their legs.
