@@ -3,6 +3,7 @@
 // over theirs, trap that arm, drive the hips up into them and turn them over it to mount.
 module.exports={
  rig:{
+   loose:true,
    share:.35,
    floorLocks:[[0,'Lh',1,3],[1,'Rh',1,1]],
    spine:[

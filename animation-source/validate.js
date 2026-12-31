@@ -2,7 +2,7 @@
 const fs=require('fs');
 const rig=require('./build');
 const {flexion,plantPoint,groundHeight}=require('./refine');
-const {V,T,anchor,localPoint,caps,near,pen,pick,best,LEN,SELF,selfOK}=rig;
+const {V,T,anchor,localPoint,caps,near,pen,pick,best,LEN,selfK}=rig;
 const {crossings}=require('./sweep');
 const {socket}=require('./dynamics');
 const {Vector3,Quaternion}=T;
@@ -42,6 +42,7 @@ function sample(a,b,t){
 
 function audit(id,m,subdivisions=4){
   const F=decode(m), source=require('./moves/'+id), peaks={};
+  rig.setLoose(source.rig?.loose);
   if(source.steps.filter(s=>!s.pose.startsWith('~')).length!==m.i.length) throw Error(id+' step count');
   const record=(name,value,part)=>{
     if(!Number.isFinite(value)) throw Error(id+' non-finite '+name);
@@ -83,7 +84,9 @@ function audit(id,m,subdivisions=4){
     return grips[i].filter(g=>span.every(s=>rig.patt(s.grips).some(h=>signature(g)===signature(h))));
   });
   let frame=0,step=0,previous;
-  for(let n=0;n<=(F.length-1)*subdivisions;n++){
+  // Only the last pose of a still is ever shown.
+  if(source.still) step=m.i.length-2;
+  for(let n=source.still?(F.length-1)*subdivisions:0;n<=(F.length-1)*subdivisions;n++){
     frame=n/subdivisions;
     const k=Math.floor(frame),next=Math.min(k+1,F.length-1);
     const pair=F[k].map((a,j)=>sample(a,F[next][j],frame-k));
@@ -145,9 +148,9 @@ function audit(id,m,subdivisions=4){
         if(m.v.y>0) clearance=Math.min(clearance,m.v.length()-m.R);
       }
       record('unsupported',clearance,j);
-      for(let l=0;l<C.length;l++)for(let r=l+1;r<C.length;r++)if(selfOK(C[l],C[r])){
+      for(let l=0;l<C.length;l++)for(let r=l+1;r<C.length;r++)if(selfK(C[l],C[r])){
         const m=near(C[l],C[r]);
-        record('self',SELF*m.R-m.v.length(),j+C[l].n+'/'+C[r].n);
+        record('self',selfK(C[l],C[r])*m.R-m.v.length(),j+C[l].n+'/'+C[r].n);
       }
       body.J.forEach((v,h)=>{
         const x=anchor(body,h).sub(v),y=body.E[h].clone().sub(v);

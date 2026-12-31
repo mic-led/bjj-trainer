@@ -1,6 +1,7 @@
 // Bridge and roll
 module.exports={
  rig:{
+   loose:true,
    spine:[
      [[-2,1,0],[-5,3,0]],
      [[0,2,0],[-6,3,0]],

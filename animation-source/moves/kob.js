@@ -1,5 +1,6 @@
 // Knee on belly: a still used by the move tree (the last pose is the one shown)
 module.exports={
+ still:true,
  pin:1,
  steps:[
   {pose:"190 144 104 -1 146 170 206 170 146 194 212 170/200 187 180 1 165 158 165 158 252 194 252 194",

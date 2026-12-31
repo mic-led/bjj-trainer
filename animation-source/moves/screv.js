@@ -1,15 +1,20 @@
 // Reverse scarf hold: a still for the side control types. The last pose is the one shown.
+// The mirror of the scarf hold. You face their legs with your hip tight to their ribs, inside leg
+// forward and outside leg back. Your inside arm blocks the far hip and the other holds the near leg.
+const theirs="P:Re<T(34,56,-4) P:Rh<T(38,82,-8) P:Le<T(-38,54,-4) P:Lh<T(-26,40,-20)";
 module.exports={
+ still:true,
  warm:false,
  pin:1,
+ rig:{share:.35,spine:[[[-4,0,0],[0,0,0]],[[-10,6,0],[0,0,0]],[[-10,6,0],[0,0,0]]]},
  steps:[
-  {pose:"170 175 168 -1 135 192 190 180 148 194 196 194/200 187 174 1 165 158 165 158 252 194 252 194",
-   depth:"56 -90 0 0 -8 -24 114 116 0.5/0 0 0 0 14 -14 15 -15 0.5",
-   grips:""},
-  {pose:"176 184 78 1 226 168 232 176 140 194 226 194/200 187 174 1 165 158 165 158 252 194 252 194",
-   depth:"38 0 -34 0 26 -6 72 46 0.6/0 0 0 0 14 -14 15 -15 0.5",
-   grips:"Rh~Rt.8 Lh>T(-15,-4,-15) P:Re<T(34,58,-4) P:Rh<T(40,82,-8) P:Le<T(-38,54,-4) P:Lh<T(-26,40,-20)"},
-  {pose:"176 184 78 1 226 168 232 176 140 194 226 194/200 187 174 1 165 158 165 158 252 194 252 194",
-   depth:"38 0 -34 0 26 -6 72 46 0.6/0 0 0 0 14 -14 15 -15 0.5",
-   grips:"Rh~Rt.8 Lh>T(-15,-4,-15) P:Re<T(34,58,-4) P:Rh<T(40,82,-8) P:Le<T(-38,54,-4) P:Lh<T(-26,40,-20)"}],
- glow:['C-C', 'Rh-Rt', 'Lh-Lt Rh-Rt']};
+  {pose:"174 172 76 1 214 150 206 172 122 194 236 194/200 187 174 1 160 158 165 158 252 194 252 194",
+   depth:"44 4 10 0 44 -10 82 78 0.8/0 0 0 0 40 -14 15 -15 0.5",
+   grips:theirs},
+  {pose:"174 185 58 1 222 160 206 190 122 194 236 194/200 187 174 1 160 158 165 158 252 194 252 194",
+   depth:"36 4 24 0 34 -30 82 78 0.8/0 0 0 0 40 -14 15 -15 0.5",
+   grips:"Le>T(-14,26,-18) Lh>T(-19,-3,-12) Rh~Rt.72 "+theirs},
+  {pose:"174 185 58 1 222 160 206 190 122 194 236 194/200 187 174 1 160 158 165 158 252 194 252 194",
+   depth:"36 4 24 0 34 -30 82 78 0.8/0 0 0 0 40 -14 15 -15 0.5",
+   grips:"Le>T(-14,26,-18) Lh>T(-19,-3,-12) Rh~Rt.72 "+theirs}],
+ glow:['Lt-mat','Lf-W Rh-Rt','Lf-W Rh-Rt']};

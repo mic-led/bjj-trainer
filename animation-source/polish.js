@@ -32,7 +32,7 @@ function project(r,pair,passes,socketPasses=18,hold=false,share=0){
       if(targets.length) r.attach(pair,targets.map(([g,w])=>[g,.16*w]));
     }
     if(k<socketPasses){
-      for(const b of pair) for(let i=0;i<4;i++) socket(r,b,i,.20,share);
+      for(const b of pair) for(let i=0;i<4;i++){socket(r,b,i,.20,share);r.ease(b,i,.22)}
       for(const [p] of active) plantPoint(pair[p.who],p.key).lerp(p.target,.8);
     }
     for(const [j,key] of vertical) pinHand(pair[j],key);
@@ -75,7 +75,7 @@ function smooth(r,F,idx,settings={}){
         r.attach(pair,targets.map(([g,w])=>[g,.32*w]));
       }
       for(const [p] of active) plantPoint(pair[p.who],p.key).lerp(p.target,.8);
-      for(const b of pair) for(let i=0;i<4;i++) socket(r,b,i,.12,settings.share);
+      for(const b of pair) for(let i=0;i<4;i++){socket(r,b,i,.12,settings.share);r.ease(b,i,.14)}
       for(const [j,key] of vertical) pinHand(pair[j],key);
       for(const b of pair) lengths(r,b);
       r.hits(pair);

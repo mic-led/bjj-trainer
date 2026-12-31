@@ -1,6 +1,7 @@
 // Keeping the back
 module.exports={
  rig:{
+   loose:true,
    share:.72,
    arcs:[[0,'Rk',4.57,.35,-28,8,-12]],
    spine:[

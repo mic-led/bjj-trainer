@@ -1,6 +1,7 @@
 // Back escape
 module.exports={
  rig:{
+   loose:true,
    arcs:[[0,'Lh',3,.41,24,8,-8]],
    spine:[
      [[-3,-3,0],[-2,-2,0]],

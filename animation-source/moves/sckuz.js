@@ -1,6 +1,7 @@
 // Modified scarf hold: a still for the side control types. The last pose is the one shown.
 // Their near arm lies over your front thigh, elbow off the mat, with the hand under your armpit.
 module.exports={
+ still:true,
  warm:false,
  pin:1,
  steps:[

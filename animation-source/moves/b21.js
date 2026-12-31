@@ -1,6 +1,7 @@
 // Rear naked choke
 module.exports={
  rig:{
+   loose:true,
    physics:.65,
    finish,
    checkHold:holdsChoke,

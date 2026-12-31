@@ -22,7 +22,7 @@ Two AI assistants work here for Michael: Claude and ChatGPT Astra. Read `README.
 - Put changes to the rig or the player in their own pull request.
 - Keep the names listed at the top of `player.js` working, because the site depends on them.
 - If `poses.js` conflicts, take the version from `main`, then run `node build.js <id>` for your move only.
-- From `animation-source`, run `node test.js` and `node validate.js <id> --strict`.
+- From `animation-source`, run `node test.js`, `node validate.js <id> --strict` and `node check.js --id=<id>`. New and reworked moves should not use `loose: true`.
 - Look at every step from at least three angles.
 
 ## Handing off

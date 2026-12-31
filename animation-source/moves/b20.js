@@ -1,6 +1,7 @@
 // Armbar from mount
 module.exports={
  rig:{
+   loose:true,
    spine:[
      [[-4,2,0],[0,0,0]],
      [[-4,6,0],[0,3,0]],

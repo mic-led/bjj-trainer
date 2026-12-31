@@ -1,6 +1,7 @@
 // Side control to mount
 module.exports={
  rig:{
+   loose:true,
    share:.72,
    arcs:[[0,'Rk',3.17,.54,-14,35,-6]],
    spine:[

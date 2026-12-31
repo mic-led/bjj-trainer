@@ -50,7 +50,13 @@ let SIDE=new Map(); // which side of each other two parts were on in the last fr
 const remember=S=>{const M=new Map(),P=caps(S[0]),Q=caps(S[1]);P.forEach((x,i)=>Q.forEach((y,j)=>{const m=near(x,y),n=m.v.length();if(n<m.R*2.2)M.set(i*50+j,m.v.divideScalar(n||1))}));SIDE=M};
 const dist=(A,B,k,lim,key)=>{const m=near(A,B);let n=m.v.length();const old=key!=null&&SIDE.get(key);if(old&&n<m.R*1.3&&m.v.dot(old)<-.15*n){const g=n+m.R,w1=wt(A,m.s),w2=wt(B,m.t),W=w1*w1+w2*w2+.15,q=Math.min(g,5);shove(A,m.s,m.p,old.clone().multiplyScalar(q*w1/W*.7));shove(B,m.t,m.q,old.clone().multiplyScalar(-q*w2/W*.7));return -g}
   const gap=n-m.R;if(k==='hit'?gap>=0:gap<=0)return gap;const dir=n>1e-3?m.v.divideScalar(n):UP.clone();let g=-gap;if(lim)g=Math.max(-lim,Math.min(lim,g));const w1=wt(A,m.s),w2=wt(B,m.t),W=w1*w1+w2*w2+.15;shove(A,m.s,m.p,dir.clone().multiplyScalar(g*w1/W*.7));shove(B,m.t,m.q,dir.multiplyScalar(-g*w2/W*.7));return gap};
-const selfOK=(x,y)=>{const p=x.n,q=y.n;if(x.i!=null&&x.i===y.i)return false;const lim=n=>/[fsk]$/.test(n);if(!lim(p)&&!lim(q))return false;if((p==='T'&&/s$/.test(q))||(p==='N')||(q==='N'))return false;return true};
+// How much of the summed radii two parts of one body must keep apart, 0 = never tested.
+// Neighbours overlap by design at the sockets, so the closer they sit the smaller the share.
+// Moves marked loose were tuned before the neck, upper arms and joint roll were checked.
+let LOOSE=false;const setLoose=on=>{LOOSE=!!on};
+const selfK=(x,y)=>{if(x.i!=null&&x.i===y.i)return 0;if(LOOSE){const lim=n=>/[fsk]$/.test(n);return (!lim(x.n)&&!lim(y.n))||(x.n==='T'&&/s$/.test(y.n))||(y.n==='T'&&/s$/.test(x.n))||x.n==='N'||y.n==='N'?0:SELF}const kind=c=>c.k==='t'?c.n:c.n[1],[p,q]=[kind(x),kind(y)].sort(),is=(a,b)=>(p===a&&q===b)||(p===b&&q===a);
+  if(/[TNH]/.test(p)&&/[TNH]/.test(q))return 0;if(is('T','t'))return 0;if(is('T','u'))return .55;if(is('T','s'))return .7;if(is('t','t'))return .75;if(is('u','u'))return .7;return SELF};
+const selfOK=(x,y)=>selfK(x,y)>0;
 const SELF=.8;
 const pick=(B,n)=>{const C=caps(B);if(n==='C'||n==='W'){const y=n==='C'?[24,42]:[0,8];return [6,-6].map(x=>({n,b:B,a:loc(B,x,y[0],0),z:loc(B,x,y[1],0),r1:11,r2:10.8,k:'t'}))}
   if(n[1]==='h'){const i=n[0]==='R'?0:1,f=C.find(c=>c.n===n[0]+'f'),w=f.z;return [{n,b:B,i,a:w.clone(),z:w.clone().add(V(.01,0,0)),r1:5.2,r2:5.2,k:'k'}]}return C.filter(c=>c.n===n)};
@@ -62,7 +68,7 @@ const floor=S=>{for(const b of S){for(const c of caps(b)){for(const [u,p,r] of [
 const lens=S=>{for(const b of S)for(let k=0;k<2;k++)for(let i=0;i<4;i++){const a=anchor(b,i),L=LEN[i];let d=b.J[i].clone().sub(a),n=d.length()||1;const c=d.multiplyScalar((n-L)/n);b.J[i].addScaledVector(c,-.7);if(i<2){b.sh[i].add(c.clone().multiplyScalar(.3).applyQuaternion(b.q.clone().invert())).multiplyScalar(.985);const m=b.sh[i].length();if(m>11)b.sh[i].multiplyScalar(11/m)}tmove(b,a,c,.12);
   d=b.E[i].clone().sub(b.J[i]);n=d.length()||1;const e=d.multiplyScalar((n-L)/n);b.E[i].addScaledVector(e,-.6);b.J[i].addScaledVector(e,.4)}};
 const hits=S=>{let w=0;const P=caps(S[0]),Q=caps(S[1]);for(let i=0;i<P.length;i++)for(let j=0;j<Q.length;j++){const x=caps1(S[0],i,P),y=caps1(S[1],j,Q);const g=dist(x,y,'hit',0,i*50+j);if(g<0){w=Math.min(w,g);P.splice(0,P.length,...caps(S[0]));Q.splice(0,Q.length,...caps(S[1]))}}
-  for(const b of S){let C=caps(b);for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++)if(selfOK(C[i],C[j])){const x={...C[i],r1:C[i].r1*SELF,r2:C[i].r2*SELF},y={...C[j],r1:C[j].r1*SELF,r2:C[j].r2*SELF};if(dist(x,y,'hit',2)<0)C=caps(b)}}return w};
+  for(const b of S){let C=caps(b);for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const k=selfK(C[i],C[j]);if(!k)continue;const x={...C[i],r1:C[i].r1*k,r2:C[i].r2*k},y={...C[j],r1:C[j].r1*k,r2:C[j].r2*k};if(dist(x,y,'hit',2)<0)C=caps(b)}}return w};
 const caps1=(b,i,L)=>L[i];
 const pen=S=>{let w=0,who='';for(const x of caps(S[0]))for(const y of caps(S[1])){const m=near(x,y),g=m.v.length()-m.R;if(g<w){w=g;who=x.n+'/'+y.n}}return [w,who]};
 const CAP=1.6,to=(v,t,k)=>{const d=t.clone().sub(v).multiplyScalar(k),n=d.length();v.addScaledVector(d,n>CAP?CAP/n:1)};
@@ -72,11 +78,13 @@ const attach=(S,list)=>{for(const [t,w] of list){const b=S[t.me],o=S[t.on],[k,i]
   else{const c=caps(o).find(c=>c.n===t.part),p=c.a.clone().lerp(c.z,t.u),R=c.r1+(c.r2-c.r1)*t.u+(k==='E'?5.2:5.6),d=v.clone().sub(p),n=d.length()||1,g=d.multiplyScalar((R-n)/n*.3*w),m=g.length();if(m>2.2)g.multiplyScalar(2.2/m);v.addScaledVector(g,.75);shove(c,t.u,p,g.clone().multiplyScalar(-.25))}}};
 let HELD=[new Set(),new Set()];
 const goal=(S,G,k)=>S.forEach((b,j)=>{const g=G[j];b.s=g.s;to(b.h,g.h,.10*k);b.q.slerp(g.q,.16*k);for(let i=0;i<4;i++){if(!HELD[j].has('E'+i))to(b.E[i],g.t[i],.10*k);if(!HELD[j].has('J'+i))to(b.J[i],ideal(b,i),.12*k)}});
-const solve=(S,G,C,n,m,AL=[])=>{HELD=[new Set(),new Set()];AL.forEach(([t,w])=>{if(w>.3)HELD[t.me].add(t.L.join(''))});for(let i=0;i<n;i++){goal(S,G,1);C.forEach(([c,w])=>pull(S,c,.5*w));attach(S,AL);lens(S);hits(S);floor(S)}
+const solve=(S,G,C,n,m,AL=[])=>{HELD=[new Set(),new Set()];AL.forEach(([t,w])=>{if(w>.3)HELD[t.me].add(t.L.join(''))});for(let i=0;i<n;i++){goal(S,G,1);C.forEach(([c,w])=>pull(S,c,.5*w));attach(S,AL);if(i%2)for(const b of S)for(let k=0;k<4;k++)rig.ease(b,k,.2);lens(S);hits(S);floor(S)}
   for(let i=0;i<m;i++){for(const b of S)for(let k=0;k<4;k++)if(!HELD[S.indexOf(b)].has('J'+k))b.J[k].lerp(ideal(b,k),.02);if(i<m*.8)attach(S,AL.map(([t,w])=>[t,w*.8]));if(i<m*.6)C.forEach(([c,w])=>pull(S,c,.25*w));lens(S);hits(S);floor(S);if(i>8&&i>m*.6&&pen(S)[0]>-.35)break}lens(S)};
 const copy=b=>({pin:b.pin,sh:b.sh.map(v=>v.clone()),h:b.h.clone(),q:b.q.clone(),s:b.s,E:b.E.map(v=>v.clone()),J:b.J.map(v=>v.clone())});
-const rig={T,V,loc,anchor,caps,pick,best,near,selfOK,SELF,pen,LEN,parse,patt,localPoint,
+const rig={T,V,loc,anchor,caps,pick,best,near,selfOK,selfK,SELF,pen,LEN,parse,patt,localPoint,
   lens,hits,floor,remember,pull,attach,reset:()=>{SIDE=new Map()}};
+{const j=require('./joints');rig.twist=(b,i)=>j.twist(rig,b,i);rig.ease=(b,i,k)=>LOOSE?0:j.ease(rig,b,i,k)}
+rig.setLoose=setLoose;
 module.exports=rig;
 if(require.main===module) build().catch(err=>{console.error(err);process.exitCode=1});
 async function build(){
@@ -85,7 +93,7 @@ const {smooth,sweepFrames}=require('./polish');
 if(!process.argv[2]) throw Error('Name the moves to build, e.g. node build.js b4');
 const only=process.argv[2].split(','),out={},N=36,SET=30;
 for(const id of only) if(!Object.hasOwn(A,id)) throw Error('Unknown move '+id);
-for(const id of only){const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A[id]];AT[id]=[AT[id][0],AT[id][1],...AT[id]];K[id]=[K[id][0],K[id][1],...K[id]]}let last,poses=A[id].map(([p,z])=>{last=z||last;const n=x=>x.split('/').map(k=>k.trim().split(' ').map(Number)),a=n(p.replace('~','')),b=n(last);return {via:p[0]==='~',f:[pose(a[0],b[0]),pose(a[1],b[1])]}});
+for(const id of only){setLoose(require('./moves/'+id).rig?.loose);const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A[id]];AT[id]=[AT[id][0],AT[id][1],...AT[id]];K[id]=[K[id][0],K[id][1],...K[id]]}let last,poses=A[id].map(([p,z])=>{last=z||last;const n=x=>x.split('/').map(k=>k.trim().split(' ').map(Number)),a=n(p.replace('~','')),b=n(last);return {via:p[0]==='~',f:[pose(a[0],b[0]),pose(a[1],b[1])]}});
   const con=K[id].map(parse),att=poses.map((_,i)=>patt((AT[id]||[])[i])),same2=(a,b)=>a.me===b.me&&a.L.join('')===b.L.join('');SIDE=new Map();let S=poses[0].f.map(make);if(PIN[id]!=null)S[PIN[id]].pin=1;let F=[],idx=[],st=0;
   att[0].forEach(t=>{if(t.loc)S[t.me][t.L[0]][t.L[1]].copy(localPoint(S[t.on],t.loc.clone()))});att[0].forEach(t=>{if(!t.loc){const c=caps(S[t.on]).find(c=>c.n===t.part);S[t.me][t.L[0]][t.L[1]].copy(c.a.clone().lerp(c.z,t.u)).add(V(0,0,-10).applyQuaternion(S[t.on].q))}});remember(S);TW=.012;solve(S,poses[0].f,con[0].map(c=>[c,1]),500,300,att[0].map(t=>[t,1]));TW=.1;solve(S,poses[0].f,con[0].map(c=>[c,1]),200,300,att[0].map(t=>[t,1]));TW=.22;F.push(S.map(copy));idx.push(0);remember(S);
   for(let k=1;k<poses.length;k++){const nx=st+1,via=poses[k].via,after=poses[k-1].via;for(let j=1;j<=N+(via?0:SET);j++){const e=Math.min(1,j/N),G=poses[k-1].f.map((p,i)=>mix(p,poses[k].f[i],e));const g0=poses[k-1].f.map((p,i)=>mix(p,poses[k].f[i],Math.min(1,(j-1)/N)));
@@ -103,7 +111,8 @@ for(const id of only){const warm=WARM[id];if(warm){A[id]=[A[id][0],A[id][1],...A
   const half=(f,g)=>f.map((a,j)=>{const b=g[j],m=(x,y)=>x.clone().lerp(y,.5);return {pin:a.pin,sh:a.sh.map((v,t)=>m(v,b.sh[t])),h:m(a.h,b.h),q:a.q.clone().slerp(b.q,.5),s:(a.s+b.s)/2,E:a.E.map((v,t)=>m(v,b.E[t])),J:a.J.map((v,t)=>m(v,b.J[t]))}});
   const fill=(f,g,d)=>{if(d>4||move(f,g)<6)return [];const m=half(f,g);SIDE=new Map();remember(f);for(let n=0;n<120;n++){lens(m);hits(m);floor(m);if(n>3&&pen(m)[0]>-.3)break}return [...fill(f,m,d+1),m,...fill(m,g,d+1)]};
   const H=[F[0]],I=[0];let lastK=0;for(let i=1;i<F.length;i++){const key=idx.includes(i);if(key||i===F.length-1||move(F[i+1],H[H.length-1])>6.5||i-lastK>=8){H.push(...fill(H[H.length-1],F[i],0),F[i]);lastK=i;if(key)I.push(H.length-1)}}F=H;idx=I;if(warm){const c=idx[2];F=F.slice(c);idx=idx.slice(2).map(i=>i-c);con.splice(0,2);poses=poses.slice(2);att.splice(0,2)}
-  const settings=require('./moves/'+id).rig;
+  // Stills without settings of their own get the same joint limits, spine and checks as a move.
+  const settings=require('./moves/'+id).rig||{share:.35,spine:idx.map(()=>[[0,0,0],[0,0,0]])};
   if(settings){
     const steps=require('./moves/'+id).steps;
     refine(rig,F,idx,settings,con,steps.map(s=>s.approach==null?s:{...s,grips:s.approach}));
