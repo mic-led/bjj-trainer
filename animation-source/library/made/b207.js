@@ -21,6 +21,8 @@ const reach=(me,goal)=>{const arms=[[11,goal[0]],[10,goal[1]]],c=me[CORE];
       const ax=me[i].clone().sub(c).cross(d);if(ax.length()<1e-5)continue;ax.normalize();for(const j of [10,11,21,22])me[j].sub(c).applyAxisAngle(ax,Math.min(.02,over*.25)).add(c)}
     if(far<.002)break}};
 module.exports=({M,vec})=>{const F=M[612].f.map(vec);
+  // the library's partner taps on every other frame from the moment you let go: keep that hand on the mat until the end
+  for(const k of [3,5])for(const j of [13,15,17,19])F[k][1][j]=F[k-1][1][j].clone().lerp(F[k+1][1][j],.5);
   F.forEach((pair,k)=>{if(k<2)return;const [me,them]=pair;
     // their toes point as you pull: from the library's square ankle toward a straight one
     {const a=them[LANK],s=unit(a.clone().sub(them[LKNEE])),t=unit(them[LTOE].clone().sub(a));foot(them,true,unit(t.lerp(s,.25+.3*(k-2)/4)))}
@@ -41,18 +43,30 @@ const arm=(me,i,want,r,bend,swing)=>{const gap=want.clone().sub(r.anchor(me,i)),
 // No foot turns further out of line with its own shin than an ankle can: the library's feet do here and there.
 const untwist=(b,r,j)=>{const s=unit(b.E[2+j].clone().sub(b.J[2+j])),front=flat(b.J[2+j].clone().sub(r.anchor(b,2+j)),s).normalize(),f=b.feet[j],low=f.dot(s),t=flat(f,s),n=t.length();if(n<1e-3)return;t.normalize();
   const over=t.angleTo(front)-.45;if(over>0)t.applyAxisAngle(unit(t.clone().cross(front)),over);f.copy(t.multiplyScalar(n).addScaledVector(s,low)).normalize()};
-module.exports.hold=(F,at,r)=>F.forEach((pair,k)=>{const [me,them]=pair,on=ease((k-at[1])/(at[2]-at[1])),grab=[[at[1],at[3]-3],[at[1]+3,at[3]]].map(([a,b])=>ease((k-a)/(b-a))),keep=[[0,at[1]-1],[at[1],at[1]+3]].map(([a,b])=>1-ease((k-a)/(b-a)));
-  them.feet[1].lerp(point(them,r,.5+.45*ease((k-at[2])/(at[6]-at[2]))),on).normalize();
-  // the left hand drops under their far foot on its way to the other one, so the foot swings over your arm
-  const t=Math.max(0,Math.min(1,(k-at[1]+1)/10)),dip=V(0,-16,8).multiplyScalar(Math.sin(Math.PI*t)**2);
-  const from=me.E.slice(0,2).map(v=>v.clone()),bend=[0,1].map(i=>me.J[i].clone().sub(from[i].clone().lerp(r.anchor(me,i),.5)));
-  const hands=()=>{const goal=wrists(them.J[3],them.E[3],them.feet[1],108,r.anchor(me,0).sub(r.anchor(me,1)));
+// Times below are in library frames: 1 is the end of the roll, 3 is both hands on the foot.
+module.exports.hold=(F,at,r)=>{
+  const when=k=>{let i=0;while(i<at.length-2&&k>at[i+1])i++;return i+(k-at[i])/(at[i+1]-at[i])},grip=(pair,k,from,bend)=>{const [me,them]=pair,u=when(k),grab=[ease((u-1)/1.7),ease((u-1.25)/1.75)],keep=[1-ease(u/.85),1-ease((u-1.05)/.5)];
+    // the left hand drops under their far foot on its way to the other one, so the foot swings over your arm
+    const t=Math.max(0,Math.min(1,(u-.85)/1.1)),dip=V(0,-16,8).multiplyScalar(Math.sin(Math.PI*t)**2),goal=wrists(them.J[3],them.E[3],them.feet[1],108,r.anchor(me,0).sub(r.anchor(me,1)));
     [0,1].forEach(i=>{const want=from[i].clone();
       if(keep[i]){const spot=them.E[2].clone().addScaledVector(them.feet[0],i?5:8),u=unit(from[i].clone().add(bend[i]).sub(from[i].clone().lerp(r.anchor(me,i),.5))),out=from[i].clone().addScaledVector(u,3).sub(spot);out.addScaledVector(them.feet[0],-out.dot(them.feet[0])).setLength(9.7);want.lerp(spot.add(out).addScaledVector(u,-3),keep[i])}
-      want.lerp(goal[i],grab[i]);if(i)want.add(dip);arm(me,i,want,r,bend[i],-i*(keep[i]*.6+grab[i]*.8))})};
-  for(const b of pair)for(const j of [0,1])untwist(b,r,j);
-  // settle: push apart whatever the new arms press into, and take the grip again each time
-  r.reset();r.remember(pair);hands();for(let n=0;n<10;n++){r.hits(pair);pair.forEach(b=>lengths(r,b));r.floor(pair);hands()}});
+      want.lerp(goal[i],grab[i]);if(i)want.add(dip);arm(me,i,want,r,bend[i],-i*(.6+.2*grab[1]))})};
+  // the fit can send an elbow round the other side of a limb from one frame to the next: steady both arms over time first
+  const calm=(L,W)=>L.map((l,k)=>l.map((_,i)=>{let t=0;const o=V(0,0,0);for(let d=-W;d<=W;d++){const g=Math.exp(-d*d/(W*W*.3));t+=g;o.addScaledVector(L[Math.max(0,Math.min(L.length-1,k+d))][i],g)}return o.multiplyScalar(1/t)}));
+  const hand=F.map(([me])=>me.E.slice(0,2).map(v=>v.clone())),from=calm(hand,5);let bend=calm(F.map(([me],k)=>[0,1].map(i=>unit(me.J[i].clone().sub(hand[k][i].clone().lerp(r.anchor(me,i),.5))).multiplyScalar(20))),14);
+  // and let an elbow turn only a little per frame, working back from the finish, where its place matters most
+  for(let k=F.length-2;k>=0;k--)for(const i of [0,1]){const a=unit(bend[k+1][i]),b=unit(bend[k][i]),turn=a.angleTo(b),ax=a.clone().cross(b);bend[k][i]=(turn>.05&&ax.length()>1e-4?a.applyAxisAngle(ax.normalize(),.05):b).multiplyScalar(20)}
+  bend=calm(bend,6);
+  F.forEach((pair,k)=>{const them=pair[1],u=when(k);them.feet[1].lerp(point(them,r,.5+.45*ease((u-2)/4)),ease(u-1)).normalize();
+    for(const b of pair)for(const j of [0,1])untwist(b,r,j);
+    // settle: push apart whatever the new arms press into, and take the grip again each time
+    r.reset();r.remember(pair);grip(pair,k,from[k],bend[k]);for(let n=0;n<10;n++){r.hits(pair);pair.forEach(b=>lengths(r,b));r.floor(pair);grip(pair,k,from[k],bend[k])}});
+  // even out what settling did from one frame to the next, then close the hands again
+  const W=5,get=b=>[b.h,...b.J,...b.E,...b.sh,...b.feet],old=F.map(f=>f.map(b=>({v:get(b).map(v=>v.clone()),q:b.q.clone(),c:b.spine.clone()}))),n=F.length;
+  const mixed=(k,j,key)=>{const o=[0,0,0,0];for(let d=-W;d<=W;d++){const q=old[Math.max(0,Math.min(n-1,k+d))][j][key],g=Math.exp(-d*d/(W*W*.3))*(q.dot(old[k][j][key])<0?-1:1);o[0]+=q.x*g;o[1]+=q.y*g;o[2]+=q.z*g;o[3]+=q.w*g}return new r.T.Quaternion(...o).normalize()};
+  F.forEach((f,k)=>{f.forEach((b,j)=>{get(b).forEach((v,i)=>{let t=0;const o=V(0,0,0);for(let d=-W;d<=W;d++){const g=Math.exp(-d*d/(W*W*.3));t+=g;o.addScaledVector(old[Math.max(0,Math.min(n-1,k+d))][j].v[i],g)}v.copy(o.multiplyScalar(1/t))});
+      b.feet.forEach(v=>v.normalize());b.q.copy(mixed(k,j,'q'));b.spine.copy(mixed(k,j,'c'))});
+    for(let i=0;i<4;i++)f.forEach(b=>lengths(r,b));grip(f,k,from[k],bend[k])})};
 // What your hands hold at each step: their far foot in the truck, then the foot of the leg you're folding.
 const HANDS=[['Rh-Rk','Lh-Rk'],['Lh-Rk'],['Rh-Lk','Lh-Lk'],['Rh-Lk','Lh-Lk'],['Rh-Lk','Lh-Lk']];
 module.exports.touch=(S,r)=>S.map((pair,n)=>HANDS[n].map(t=>{const [a,b]=t.split('-'),i=a[0]==='R'?0:1,j=b[0]==='R'?0:1,[me,them]=pair;
@@ -63,3 +77,5 @@ module.exports.wrap=.75;
 // Your shin is wedged between their calf and hamstring, and both give. Without this the fold squeezes your shin out of the
 // knee pocket, 10 cm down their calf from where the library has it. 4 is the most test.js allows at a step.
 module.exports.soft={'Ls/Ls':4,'Ls/Lt':4};
+// Frames to reach each library frame. The opening is slow, because you roll, let go and change hands in it.
+module.exports.pace=[28,28,28,13,13,20];
