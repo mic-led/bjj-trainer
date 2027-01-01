@@ -28,7 +28,7 @@ const clean=(S,n,want)=>{for(let i=0;i<n;i++){S.forEach(b=>lengths(r,b));r.hits(
 const toward=(S,G,w)=>S.forEach((b,j)=>{const g=G[j];b.h.lerp(g.h,w*.6);b.q.slerp(g.q,w*.6);b.spine.slerp(g.spine,w*.6);b.J.forEach((v,i)=>v.lerp(g.J[i],w));b.E.forEach((v,i)=>v.lerp(g.E[i],w));b.feet=g.feet.map(v=>v.clone())});
 // keep a toe from dipping through the mat
 const clear=S=>S.forEach(b=>b.feet.forEach((t,i)=>{const low=Math.min(.95,Math.max(-1,(4.6-b.E[i+2].y)/11));if(t.y<low)t.setY(0).setLength(Math.sqrt(1-low*low)).setY(low)}));
-function solve(raw){r.setLoose(false);r.setSoft({});const F=[];let S=null,last=null;
+function solve(raw,soft){r.setLoose(false);r.setSoft(soft);const F=[];let S=null,last=null;
   // Which side of each other two limbs are on comes from the library pose, so a push never sends one out the wrong way.
   const side=raw.map(g=>{r.reset();r.remember(g);return r.sides()});let at=-1;
   for(const g of raw){const G=g.map(copy);r.sides(side[++at]);
@@ -85,13 +85,16 @@ function build(id,p){
   for(let k=0;k<f.length;k++){at.push(raw.length);raw.push(f[k]);if(k<f.length-1){const n=Math.max(2,Math.ceil(move(f[k],f[k+1])/6)),A=f[Math.max(0,k-1)],D=f[Math.min(f.length-1,k+2)];for(let i=1;i<n;i++){const t=i/n;raw.push(f[k].map((q,j)=>q.map((v,m)=>V(...['x','y','z'].map(c=>cat(A[j][m][c],v[c],f[k+1][j][m][c],D[j][m][c],t))))))}}}
   const c=V(0,0,0);f[0].flat().forEach(v=>c.add(v));c.divideScalar(46);
   const G=raw.map(x=>x.map(q=>body(q.map(v=>V(v.x-c.x,v.y-low+.02,v.z-c.z)))));G.forEach(x=>x.forEach(b=>all(b).forEach(v=>v.x+=200)));
-  const F=solve(G);if(F.length>3&&F.length%2===0)F.push(F.at(-1).map(copy));const idx=st.map(s=>{const k=Math.floor(s);return Math.round(k>=f.length-1?F.length-1:at[k]+(at[k+1]-at[k])*(s-k))});
+  // a made move can let flesh give where it's squeezed (soft, as in rig.soft), fix its grips after the fit (hold) and say
+  // which contacts each step has (touch)
+  const own=p.made?require('./made/'+p.made):{},F=solve(G,own.soft);if(own.hold)own.hold(F,at,r);
+  if(F.length>3&&F.length%2===0)F.push(F.at(-1).map(copy));const idx=st.map(s=>{const k=Math.floor(s);return Math.round(k>=f.length-1?F.length-1:at[k]+(at[k+1]-at[k])*(s-k))});
   // a step never stops while a limb is slipping past another: move it to the nearest frame that is clean
   for(let i=1;i<idx.length-1;i++)for(let d=0;d<16;d++){const k=[idx[i]-d,idx[i]+d].find(k=>k>idx[i-1]&&k<idx[i+1]&&-r.pen(F[k])[0]<1.5);if(k!=null){idx[i]=k;break}}
   if(F.length===1){F.push(F[0]);idx.push(1)}
   let jump=0;F.forEach((x,k)=>k&&x.forEach((b,j)=>[...b.E,...b.J].forEach((v,i)=>jump=Math.max(jump,v.distanceTo([...F[k-1][j].E,...F[k-1][j].J][i])))));
   const off=F.flatMap((x,k)=>x.flatMap((b,j)=>b.E.map((v,i)=>v.distanceTo((G[k]||G[0])[j].E[i])))),worst=-Math.min(...F.map(x=>r.pen(x)[0]));
-  const clip=pack(F,idx,{v:p.v||look(idx.map(k=>F[k])),lib:1,...(p.made?{made:1}:{})});
+  const clip=pack(F,idx,{v:p.v||look(idx.map(k=>F[k])),lib:1,...(p.made?{made:1}:{}),...(own.touch?{c:own.touch(idx.map(k=>F[k]),r)}:{}),...(own.wrap?{wrap:own.wrap}:{})});
   console.log(id.padEnd(9),String(F.length).padStart(4),'frames','steps',idx.join(','),'| joins',errs.join(',')||'-','| overlap',worst.toFixed(1),'jump',jump.toFixed(0),'hands off',(off.reduce((a,b)=>a+b)/off.length).toFixed(1),'| at steps',idx.map(k=>(-r.pen(F[k])[0]).toFixed(0)+(r.pen(F[k])[0]<-3?r.pen(F[k])[1]:'')).join(' '),'| over 4:',Math.round(F.filter(x=>r.pen(x)[0]<-4).length/F.length*100)+'%');
   return clip}
 module.exports={build,chain,M,vec,trade,fit};

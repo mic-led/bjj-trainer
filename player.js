@@ -515,7 +515,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       o.body.push([at(k*5.5,2,0),at(k*5.5,20,0),10.5,10,'W'],[up(k*7,4,0),up(k*7,18,0),10.5,10,'C']);});
     o.head=[[up(0,30,1),up(0,40,1),6,6,'N'],[up(0,47,.5),up(0,53,.5),9.3,9.3,'H']];return o}
   function grips(all,m){
-    const D=window.PERSON;if(!D)return;
+    const D=window.PERSON,wrap=m.wrap||0;if(!D)return;
     // every other frame is enough, the ones between are blended
     const F=all.filter((_,f)=>f%2===0||f===all.length-1);
     // the contacts marked on a move say what a hand is there for, so near those steps it prefers that body part
@@ -541,7 +541,10 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       let q=old.clone();if(on)q.slerp(lock.q,on);
       if(hold>0){
         const y0=Y.clone().applyQuaternion(old),z0=V(0,0,1).applyQuaternion(old);
-        let y=flat(w,n);const thin=y.length();y.addScaledVector(flat(y0,n).add(flat(z0,n).multiplyScalar(-.35)),(1-T.MathUtils.smoothstep(thin,.15,.5))*.6).normalize();
+        let y=flat(w,n);
+        // a move can ask for hands that wrap across the limb they hold, so the fingers hook over it (wrap, 0 to 1)
+        if(wrap&&job){const c=job.c[1].clone().sub(job.c[0]).cross(n).normalize();if(c.dot(w)<0)c.negate();y.normalize().lerp(c,wrap*T.MathUtils.smoothstep(want[job.who+job.c[4]]||0,.45,.9))}
+        const thin=y.length();y.addScaledVector(flat(y0,n).add(flat(z0,n).multiplyScalar(-.35)),(1-T.MathUtils.smoothstep(thin,.15,.5))*.6).normalize();
         const bend=w.angleTo(y),most=y.dot(n)<0?1.1:1.15;if(bend>most)y=w.clone().lerp(y,0).applyAxisAngle(w.clone().cross(y).normalize(),most);
         let z=flat(n,y).normalize(),x=y.clone().cross(z);
         const m=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));q.slerp(m,hold)}
