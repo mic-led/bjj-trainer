@@ -1,6 +1,6 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 22 moves.
+A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 119 moves and pictures of most positions.
 
 ## Files
 
@@ -9,7 +9,8 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree that opens 
 - `person.js`: generated. The one-piece body in a gi, which is the main one, made from MakeHuman's base body (CC0) by `animation-source/person/build.py`. It reads the same poses as the simple bodies, so new moves work with it by themselves. Its hands are worked out in `grips()` in `player.js`: they go for the contacts marked on each step, so mark a contact (`Rh` on `Ls`, for example) when a hand should hold something. The **Simple** button on the study page brings back the old bodies.
 - `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
 - `study.js`: the detailed notes for study mode, two details and one common mistake per step. The format is at the top of the file.
-- `moves.js`: 121 moves without 3D (b87 to b207): steps, details, mistakes, why they work and what to do when they're countered. They join the drills, tree, flow and study pages by themselves. The format is at the top of the file.
+- `poses2.js`: generated. 50 position pictures and 97 moves brought in from [GrappleMap](https://github.com/Eelis/GrappleMap), a public domain grappling library by Eelis van der Weegen and contributors. `animation-source/library/import.js` writes it. A move with its own file in `moves/` always wins over the library one.
+- `moves.js`: 121 moves with written steps (b87 to b207): steps, details, mistakes, why they work and what to do when they're countered. They join the drills, tree, flow and study pages by themselves. The format is at the top of the file.
 - `setups.js`: 72 ties, grips, guards and versions of positions. A new one also needs its id in `FAMILY`, `ONTOP` or `STUCK` in `index.html` to show on the tree (ties are added by themselves). It covers how each position works (Russian tie, De La Riva, S-mount and so on), and step details for moves that aren't in 3D yet.
 - `forces.js`: how each move works. Leverage, timing and the force arrows for each step of the 3D moves, and a short reason for the rest. The arrows use the same body part codes as `study.js`.
 - `openers.js`: small adjustments that make a stable partner react, what each reaction opens, and arrows for the 3D view. Closed guard so far.
@@ -28,19 +29,29 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree that opens 
 
 Always name the moves you changed (`node build.js b21,b1`). The others stay as they are. Building everything at once can shift moves that already look right.
 
+## Bring in library moves
+
+    cd animation-source
+    node library/import.js            # everything, about 8 minutes on one core
+    node library/import.js b26,dlr    # only these
+
+`library/picks.js` says which GrappleMap positions and transitions make up each picture and move, who is you, and where the five steps fall. `T(...)` means you are the library's first person, `B(...)` the second. A minus sign plays a transition backwards, and `at(0,.2,.5,.8,1)` moves the steps. `import.js` lines the transitions up, fits them to our bodies, fills in frames and pushes bodies apart. It uses the library pose to know which side of each other two limbs belong on, works out what each hand is holding, and picks a camera side. It prints the overlap, the biggest jump and how far the hands moved from the library, so look at those first.
+
+These clips are not checked by hand. When one needs a real fix, make `moves/<id>.js` for it as usual and build it, and the new one takes over. Free flow joins (`links.js`) use them too.
+
 ## Who is doing what
 
-**Still to animate:** b3 elbow-knee escape, b5 underhook escape, b6 half guard sweep, b7 knee shield, b8 scissor sweep. Make a new file in `animation-source/moves/` for each. For move-only work, only touch your move files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
+**Still to animate:** b7 knee shield and b8 scissor sweep, then any move not in `poses.js` or `poses2.js`. Make a new file in `animation-source/moves/` for each. For move-only work, only touch your move files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
 
 **Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break, b129 S-mount armbar, b133 high mount climb.
 
-Cards b26 to b86 (there is no b40) have written steps but no animation yet. Good ones to do after the five above: b26 double leg, b28 arm drag, b31 front headlock guillotine, b46 kimura from side control, b51 cross collar choke from mount, b59 seatbelt from turtle, b62 kimura from guard, b71 butterfly sweep, b76 old school sweep.
+The library has no gi chokes, no americana and no body triangle, so those are the best ones to make by hand: b51 cross collar choke from mount, b127 cross collar choke, b135 body triangle, b100 anaconda, b134 kimura from mount.
 
 The written steps for every move are in the `C` array in `index.html`. Each animation has one pose per written step. `VIEW` in `player.js` sets a starting camera angle for a move.
 
 ## Move tree
 
-The tree is the `TREE` text in `index.html`, drawn by `paint()`. Bottom positions are roots, standing is the ground, top positions are the canopy, and submissions are fruit. `POSE` picks a 3D still for each position from an existing animation, and `kob.js` holds one for knee on belly. A new animation shows up by itself when its card id is on a `TREE` line. `ALSO` links a counter to a card. `STOP` in `player.js` ends a move early when its last written step is a counter.
+The tree is the `TREE` text in `index.html`, drawn by `paint()`. Bottom positions are roots, standing is the ground, top positions are the canopy, and submissions are fruit. `POSE` picks a 3D still for each position from an existing animation or the library, and `kob.js` holds one for knee on belly. A new animation shows up by itself when its card id is on a `TREE` line. `ALSO` links a counter to a card. `STOP` in `player.js` ends a move early when its last written step is a counter.
 
 ## Free flow
 
