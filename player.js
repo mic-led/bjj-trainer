@@ -20,7 +20,7 @@ const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],
 // starting camera (turn, height) for moves that are blocked from the usual side
 // moves where the camera turns between steps, so each step's detail faces you
 const TURN={b21:[[1.5,.45],[1.5,.45],[1.9,.45],[3.15,.45],[3.15,.45]],b9:[[-2.5,.5],[-2.5,.55],[-1.5,.4],[-1.1,.5],[-1.1,.5]],b10:[[-2.6,.36],[-2.5,.4],[-1.95,.6],[-1.5,.95],[-1.5,.95]]};
-const VIEW={b9:[-1.1,.5],b4:[-1.7,.6],b16:[-1.7,.6],b18:[-2.15,.55],b20:[-1.7,.6],b133:[-1.05,.45],b129:[-1.9,.6]};
+const VIEW={b134:[3.1,.45],b127:[2.9,.45],b135:[1.1,.4],b9:[-1.1,.5],b4:[-1.7,.6],b16:[-1.7,.6],b18:[-2.15,.55],b20:[-1.7,.6],b133:[-1.05,.45],b129:[-1.9,.6]};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const anim=id=>A[id]?`<div class="anim" data-anim="${id}"><div class="stage"><button data-load>Show in 3D</button></div><div class="ctl"><button data-p="-1" aria-label="Previous step">Back</button><button data-p="0">Pause</button><button data-p="1" aria-label="Next step">Next</button></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div>${A[id].pressure?'<button style="width:100%;margin-top:8px" data-force aria-pressed="false">Show pressure</button><p class="soft" data-key hidden>Estimated contact load · Cyan to orange shows increasing pressure. Arrows show force from blue on red.</p>':''}<p class="soft">Drag sideways to spin. Yellow lights up the contact that matters at each step.</p></div>`:'';
 
