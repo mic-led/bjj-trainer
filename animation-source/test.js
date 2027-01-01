@@ -328,3 +328,13 @@ test('anatomy diagnostics identify rotation between stops and missing support',(
     }
   });
 }
+
+test('every takedown from standing has a grip that opens it',()=>{
+  const w={};new Function('window',fs.readFileSync(__dirname+'/../setups.js','utf8'))(w);new Function('window',fs.readFileSync(__dirname+'/../moves.js','utf8'))(w);
+  const {mine,first,defend}=w.TIEUP,opens=new Set(mine.flatMap(t=>w.SETUPS[t].open.map(o=>o[0])));
+  const page=fs.readFileSync(__dirname+'/../index.html','utf8'),drills=[...page.matchAll(/^\['(b\d+)','stand'/gm)].map(m=>m[1]);
+  for(const id of [...drills,...w.MOVES.filter(m=>m.p==='stand').map(m=>m.id)])assert.ok(opens.has(id)||defend.includes(id),id+' needs a grip');
+  // and you can get to every grip from the ones you start with
+  const seen=new Set(first);for(let n=-1;n!==seen.size;){n=seen.size;for(const t of [...seen])for(const [to] of w.SETUPS[t].go)if(mine.includes(to))seen.add(to)}
+  assert.deepEqual([...mine].filter(t=>!seen.has(t)),[]);
+});

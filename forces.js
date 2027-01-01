@@ -223,7 +223,7 @@ W As soon as their shoulders start to slide. Late, and you're holding a person w
 L You use your whole body on one leg. They have to stand on what's left.
 T First their foot, then their balance on the other one.
 W When the lead leg has weight on it, or it steps toward you.
-1 > Lh-pRf | to:C | Tug them onto the leg | A small pull makes them step. A leg with weight on it can't be pulled away quickly.
+1 > Rh-pLf | to:C | Tug them onto the leg | A small pull makes them step. A leg with weight on it can't be pulled away quickly.
 2 > W | down | Drop the hips | Bend your knees, not your back. Your power is under you.
 3 > H-pC | to:pC | Your head is a post | Head tight on the inside keeps them from squaring up or wrapping your neck.
 4 > Rh-Lh | to:C | Pull the leg in | Hug it above the knee and pinch it with your thighs. Now it belongs to you.

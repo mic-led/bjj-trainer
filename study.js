@@ -299,7 +299,7 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 5 | Lh-Rh | Let go in time | Release the seatbelt as they face you and post your hands.
 5 ! Holding on to the back when it's already gone.
 @b23 | You control one leg and take away its foot, so they have to balance on the other. Then you remove that balance too. | Your head is up against their ribs, and their foot is off the mat.
-1 | Lh-pRf | Hands before feet | Move their arms with your grip so they can't stop your shot.
+1 | Rh-pLf | Hands before feet | Move their arms with your grip so they can't stop your shot.
 1 | pRk | Make the leg heavy | Pull or circle until their weight lands on the leg you want.
 1 ! Shooting from too far away with no setup.
 2 | W | Bend your knees | Drop your hips under your shoulders. Don't bend at the waist.

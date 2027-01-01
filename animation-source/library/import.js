@@ -5,6 +5,18 @@ const fs=require('fs'),P=__dirname,M=require('./read'),r=require('../build'),{le
 const K=108,ROUNDS=+process.env.ROUNDS||32,OUT=process.env.POSES2_OUT||P+'/../../poses2.js';
 const SW=[1,0,3,2,5,4,7,6,9,8,11,10,13,12,15,14,17,16,19,18,20,21,22];
 const mid=(a,b)=>a.clone().lerp(b,.5),vec=f=>f.map(p=>p.map(v=>V(...v)));
+// grip: puts your hands where the grip belongs. {R:'L',L:'R'} is your right hand on their left wrist and your left on their right wrist.
+// Other places: 'neck' (back of the neck), 'collarL' and 'collarR' (their lapels), 'lock' (both hands together behind their back at the belt), 'high' (the same, mid-back). close moves them nearer first, in metres. gripTo: how many frames keep it.
+const spot=(t,w,h)=>{const sh=t[10].clone().lerp(t[11],.5),hip=t[8].clone().lerp(t[9],.5),up=sh.clone().sub(t[20]).normalize(),r=t[11].clone().sub(t[10]).normalize(),f=up.clone().cross(r).normalize(),
+    low=t[20].clone().sub(hip).normalize(),hr=t[9].clone().sub(t[8]).normalize(),back=low.clone().cross(hr).normalize().negate();
+  if(w==='L'||w==='R'){const k=w==='L'?0:1;return {on:t[14+k].clone().lerp(t[12+k],.12),off:.065}}
+  if(w==='neck'){const n=t[22].clone().sub(t[21]).normalize(),b=n.clone().cross(r).normalize().negate();return {on:t[21].clone().lerp(t[22],.3).addScaledVector(b,.075),off:.05}}
+  if(w==='lock'||w==='high')return {on:hip.clone().lerp(t[20],w==='high'?1.35:.75).addScaledVector(back,.15).addScaledVector(hr,h?-.01:.01).addScaledVector(low,h?.03:0),off:.03};
+  return {on:sh.clone().addScaledVector(up,-.1).addScaledVector(f,.1).addScaledVector(r,w==='collarR'?.07:-.07),off:.055}};
+const grips=([me,them],g,close)=>{if(close){const d=me[20].clone().sub(them[20]).setY(0).normalize().multiplyScalar(close);them=them.map(p=>p.clone().add(d))}
+  return [require('./stick').adjust(me,{hands:[0,1].map(h=>g['RL'[h]]?spot(them,g['RL'[h]],h):null),elbows:[0,1].map(h=>{const k=h?0:1;if(!/lock|high/.test(g['RL'[h]]))return me[12+k].clone().multiplyScalar(2).sub(me[10+k]).toArray();
+    // to lock around a body the elbows go wide, past their sides
+    const out=me[10+k].clone().sub(me[11-k]).normalize();return me[10+k].clone().lerp(them[20],.5).addScaledVector(out,1.2).add(V(0,-.25,0)).toArray()})}),them]};
 const flip=f=>f.map(p=>SW.map(j=>V(-p[j].x,p[j].y,p[j].z))),trade=f=>[f[1],f[0]];
 // Line a transition up with where the last one ended: it may be stored turned, moved, mirrored or with the two people traded.
 function align(prev,frames){let best=null;
@@ -75,7 +87,7 @@ const pack=(F,idx,extra)=>{const half=F.length>3;if(half){F=F.map(f=>f.map(copy)
   const x=[];for(const f of K2)for(const b of f)x.push(...b.spine.toArray().map(v=>Math.round(v*30000)),...b.feet.flatMap(v=>v.toArray().map(n=>Math.round(n*30000))));
   const s=a=>Buffer.from(new Int16Array(a).buffer).toString('base64');return {i:idx,c:idx.map(k=>holds(F[k])),d:s(buf),x:s(x),...(half?{half:1}:{}),...extra}};
 function build(id,p){const own=p.made?require('./made/'+p.made):{};
-  let {f,errs}=p.made?{f:require('./made/'+p.made)({M,vec,trade,T,V,fit}),errs:[]}:p.n!=null?{f:[vec(M[p.n].f[0])],errs:[]}:chain(p.t);if(p.you)f=f.map(trade);if(p.cut)f=f.slice(p.cut[0],p.cut[1]==null?undefined:p.cut[1]+1);if(p.hold)for(let i=0;i<p.hold;i++)f.push(f.at(-1));
+  let {f,errs}=p.made?{f:require('./made/'+p.made)({M,vec,trade,T,V,fit}),errs:[]}:p.n!=null?{f:[vec(M[p.n].f[0])],errs:[]}:chain(p.t);if(p.you)f=f.map(trade);if(p.cut)f=f.slice(p.cut[0],p.cut[1]==null?undefined:p.cut[1]+1);if(p.grip)f=f.map((x,i)=>i<=(p.gripTo||0)?grips(x,p.grip,(p.close||0)*(1-i/((p.gripTo||0)+1))):x);if(p.hold)for(let i=0;i<p.hold;i++)f.push(f.at(-1));
   const low=Math.min(...f.flatMap(x=>x.flat().map(v=>v.y)));const move=(a,b)=>Math.max(...a.flatMap((q,j)=>[4,5,6,7,8,9,12,13,14,15].map(k=>q[k].distanceTo(b[j][k]))))*K;
   // steps: evenly by how much moves, unless picks.js says where they fall
   const sum=[0];for(let k=1;k<f.length;k++)sum.push(sum[k-1]+Math.max(move(f[k-1],f[k]),1));

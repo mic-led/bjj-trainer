@@ -1,10 +1,10 @@
 // Which library items we use. n: one position. t: transitions in order, a minus sign plays one backwards.
 // you:1 makes the other person you. at: where the five steps fall, from 0 at the start to 1 at the end, when evenly spaced doesn't fit. v: camera turn and height.
 // made: poses we wrote ourselves in made/<name>.js, sometimes carried on by library frames. k: the frame each step stops at.
-// cut: keep only these library frames. Names are the ones in GrappleMap.txt.
+// cut: keep only these library frames. grip: puts your hands on the grip when the library leaves them open, see grips() in import.js. Names are the ones in GrappleMap.txt.
 const top=n=>({n}),bot=n=>({n,you:1});
 const stills={
- stand:top(94),russian:top(92),collar:top(11),underhook:bot(474),overunder:top(54),doubleunder:bot(90),whizzer:top(78),wrist:top(472),colsleeve:top(407),bodylock:bot(80),legup:top(442),
+ stand:top(94),russian:top(92),collar:top(407),underhook:bot(474),overunder:top(54),doubleunder:{...bot(80),close:.1,grip:{L:'high',R:'high'}},whizzer:top(78),wrist:{...top(94),grip:{R:'L',L:'R'}},colsleeve:{...top(94),close:.26,grip:{R:'collarL',L:'R'}},bodylock:{...bot(80),close:.14,grip:{L:'lock',R:'lock'}},legup:top(442),
  chinstrap:top(445),highelbow:bot(69),
  postureg:top(265),combat:top(7),headq:top(171),legdrag:top(40),overunderpass:top(187),crosshalf:top(460),smashhalf:top(290),tqmount:top(201),
  lowmount:top(538),techmount:top(255),standback:top(85),truck:top(269),turtseat:top(167),crucifix:top(367),
@@ -16,9 +16,9 @@ const stills={
 const T=(...t)=>({t}),B=(...t)=>({t,you:1}),at=(...s)=>m=>({...m,s});
 const moves={
  // standing
- b23:at(0,.333,.5,.606,1)(T(1048,1579,1602,1695)),b25:{made:'b25',k:[0,1,2,4,6]},
- b26:T(937,1038),b27:T(1463,1590,1597,1591),b28:T(945,946),b29:at(0,.4,.55,.75,1)(T(1463,1293)),b30:T(1052,1053,669,1751),b87:B(1622,1623),b88:at(0,.35,.5,.6,1)(B(2020,1595)),b89:B(2015,2017,1964),
- b90:at(0,.25,.5,.62,1)(T(1142,1144,1143)),b91:B(1562,1849),b92:at(0,.22,.3,.47,1)(T(935)),b93:at(0,.25,.33,.42,1)(T(1140)),b97:T(1579,1604,1601),b99:B(1596),
+ b23:at(0,.13,.36,.5,1)(B(2006,2008,1695)),b25:{made:'b25',k:[0,1,2,4,6]},
+ b26:at(0,.16,.31,.44,1)({...T(937,1038),grip:{R:'L',L:'R'}}),b27:T(1463,1590,1597,1591),b28:at(0,.13,.35,.75,1)({...T(945,946),cut:[1]}),b29:at(0,.4,.55,.75,1)(T(1463,1293)),b30:at(0,.1,.22,.33,1)({...B(669,1751),close:.14,grip:{L:'lock',R:'lock'}}),b87:at(0,.12,.33,.56,1)({...B(1622,1623),cut:[1]}),b88:at(0,.35,.5,.6,1)(B(2020,1595)),b89:B(2015,2017,1964),
+ b90:at(0,.25,.5,.62,1)(T(1142,1144,1143)),b91:B(1562,1849),b92:at(0,.22,.3,.47,1)(T(935)),b93:at(0,.25,.33,.42,1)(T(1140)),b97:at(0,.25,.36,.62,1)({...T(1579,1604,1601),grip:{L:'R'}}),b99:B(1596),
  // front headlock
  b31:T(1016,1018),b32:T(1127,1262),b33:T(1386,1376,-1148),
  // passing and top guard

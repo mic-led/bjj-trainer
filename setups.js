@@ -3,6 +3,9 @@
 //   why, bad, feel: text      how: steps split by " / "      key: name | detail
 //   they: their reaction | your answer      open: card id or - | name | how | when it's there | where it lands (last two for the Tree)
 //   go: another tie or a position | when to switch
+// Free flow from standing: you need a grip before a takedown. first: the grips you can take straight away. The rest (Russian tie, double underhooks and so on) come from those.
+// defend: the only moves from standing that need no grip of your own. Every other standing move has to be in some tie's open list.
+window.TIEUP={first:['collar','wrist','colsleeve','underhook','overunder'],defend:['b24','b25','b188','b189','b190','b191','b192'],mine:['collar','wrist','colsleeve','underhook','overunder','russian','doubleunder','whizzer','bodylock']};
 window.SETUPS=(t=>{const o={};let m;for(const l of t.trim().split('\n')){const a=l.split(' | ');if(l[0]==='@'){o[a[0].slice(1)]=m={p:a[1],n:a[2],is:a[3],key:[],they:[],open:[],go:[]};continue}
   const [k,...r]=a;if(k==='how')m.how=r[0].split(' / ');else if(m[k])m[k].push(r);else m[k]=r[0]}return o})(`
 @russian | stand | Russian tie | Both of your hands control one of their arms, with your chest tight to their shoulder. Also called a two-on-one.
@@ -22,6 +25,7 @@ open | b28 | Arm drag to the back | Pull the arm past your hip and step behind t
 open | b27 | Snap down | When they bend over to fight it, pull them the rest of the way. | They bend over to fight it
 open | - | Outside trip | Put your foot behind their near heel and drive your shoulder through theirs. | They stand up tall | side-top
 open | b88 | Fireman's carry | Pull the arm over your neck and drop under it. | They square their feet to pull away
+open | b97 | High crotch | Let go with the bottom hand, shoot past the arm you hold, and wrap the near thigh. | They turn square to you to get the arm back
 go | underhook | They pull the wrist free. Swim your top arm under and stay on that side.
 go | standback | The arm goes past you and their back is open.
 @collar | stand | Collar tie | One hand cups the back of their head, with your forearm along their collarbone.
@@ -59,6 +63,7 @@ open | b30 | Body lock | Bring your hands together behind their back and step in
 open | b23 | Single leg | Drop from the shoulder to the near knee. | They back away
 open | - | Step behind | Throw their elbow up and walk around to the back. | Their elbow is up high | back-top
 open | b99 | Knee tap | Walk them back and block the far knee. | They step back from you
+open | b97 | High crotch | Lift the underhook, then drop under it and wrap the thigh on that side. | They square up to push back into you
 open | b91 | Inside trip | Hook the near leg and drive through. | Their feet are wide
 go | doubleunder | Their other arm is loose.
 go | overunder | They get an underhook of their own.
@@ -76,6 +81,7 @@ they | They drop to a single leg | Sprawl and use the overhook as a whizzer
 open | b30 | Body lock | Swim the overhook under, and lock your hands. | You win the second underhook
 open | - | Inside trip | Hook their far heel from the inside and drive your chest through them. | Their feet are wide | guard-top
 open | b92 | Hip throw | Turn your hips under on the underhook side. | They push into you
+open | b96 | Butterfly hook throw | Pinch the overhook, sit under them and lift with your foot inside their thigh. | They bend over and hold on
 go | doubleunder | Their arm relaxes and you can swim your overhook under.
 go | whizzer | They drop to your leg and leave the arm in.
 @doubleunder | stand | Double underhooks | Both of your arms are under theirs, with your hands locked behind their back.
@@ -136,6 +142,8 @@ they | They grab the same grips | Break one of theirs before you attack
 open | b29 | Guard pull | Foot on the hip, sit close and pull them down with you. | You want to play from the bottom
 open | b27 | Snap down | Pull the collar to the mat as you step back. | They step toward you
 open | b23 | Single leg | Lift the collar hand to raise them, and then drop. | They stand up straight
+open | b90 | Outside reap | Pull the sleeve down, push the collar back over their heel, and reap that leg. | Their weight sits back on one heel
+open | b93 | Shoulder throw | Pull the sleeve up, let go of the collar and turn in under that arm. | They push with a stiff arm
 open | b94 | Foot sweep | Move them sideways and sweep as the foot lands. | They step sideways
 open | b95 | Circle throw | Foot on the belly and sit under them. | They push hard into you
 open | b98 | Collar drag | Step aside and pull the collar down. | Their weight is on their toes
