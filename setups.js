@@ -399,7 +399,6 @@ they | They turn to the side | Go to technical mount
 open | b20 | Armbar | When a hand comes up to push. | A hand comes up to push you
 open | b51 | Cross collar choke | One hand deep, then the other. | Their collar is open
 open | b53 | Arm triangle | When an arm goes across the face. | An arm crosses their face
-open | b129 | S-mount armbar | Turn onto the shoulder first. | Their elbows are glued in
 open | b130 | Mounted triangle | Lift the head and slide your shin under. | One arm is up and one is down
 go | smount | You have an arm hugged tight.
 go | techmount | They turn onto their side.
@@ -416,7 +415,6 @@ feel | The arm is stuck even with your hands off it.
 they | They lock their hands | Use a mounted triangle or break the grip with your legs
 they | They turn toward the leg | Follow and take the back
 open | b20 | Armbar | Swing the leg over the face and sit. | You have an arm hugged to your chest
-open | b129 | S-mount armbar | Leg over the face, then lie back. | Your hips are next to the shoulder
 go | highmount | The arm gets away.
 go | seatbeltb | They turn away from you.
 @techmount | mount-top | Technical mount | They're on their side. One of your knees is behind their head and the other foot is planted by their belly.
