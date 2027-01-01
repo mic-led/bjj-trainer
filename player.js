@@ -20,7 +20,7 @@ const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],
 // starting camera (turn, height) for moves that are blocked from the usual side
 // moves where the camera turns between steps, so each step's detail faces you
 const TURN={b21:[[1.5,.45],[1.5,.45],[1.9,.45],[3.15,.45],[3.15,.45]],b9:[[-2.5,.5],[-2.5,.55],[-1.5,.4],[-1.1,.5],[-1.1,.5]],b10:[[-2.6,.36],[-2.5,.4],[-1.95,.6],[-1.5,.95],[-1.5,.95]]};
-const VIEW={b9:[-1.1,.5],b4:[-1.7,.6],b16:[-1.7,.6],b18:[-1.7,.6],b20:[-1.7,.6],b133:[-1.05,.45],b129:[-1.9,.6]};
+const VIEW={b9:[-1.1,.5],b4:[-1.7,.6],b16:[-1.7,.6],b18:[-2.15,.55],b20:[-1.7,.6],b133:[-1.05,.45],b129:[-1.9,.6]};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const anim=id=>A[id]?`<div class="anim" data-anim="${id}"><div class="stage"><button data-load>Show in 3D</button></div><div class="ctl"><button data-p="-1" aria-label="Previous step">Back</button><button data-p="0">Pause</button><button data-p="1" aria-label="Next step">Next</button></div><div class="ctl"><button data-cam="side">Side</button><button data-cam="top">Above</button><button data-fade aria-pressed="false">X-ray</button></div>${A[id].pressure?'<button style="width:100%;margin-top:8px" data-force aria-pressed="false">Show pressure</button><p class="soft" data-key hidden>Estimated contact load · Cyan to orange shows increasing pressure. Arrows show force from blue on red.</p>':''}<p class="soft">Drag sideways to spin. Yellow lights up the contact that matters at each step.</p></div>`:'';
 
@@ -516,6 +516,8 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     // the contacts marked on a move say what a hand is there for, so near those steps it prefers that body part
     const wants=(f,j,hand)=>{const o={};(m.c||[]).forEach((list,k)=>{const w=1-Math.abs(f-m.i[k])/18;if(w>0)for(const c of list||[]){const own=c.o?0:1;
       if(j===0&&c.a===hand)o[own+c.b]=Math.max(o[own+c.b]||0,w);if(j===own&&c.b===hand)o['0'+c.a]=Math.max(o['0'+c.a]||0,w)}});return o};
+    // a move can ask for a palm to face the mat: how strongly, step by step
+    const down=(f,j,hand)=>{const l=j===0&&m.palm?.[hand];if(!l)return 0;let k=0;while(k<m.i.length-2&&f>m.i[k+1])k++;return l[k]+(l[k+1]-l[k])*T.MathUtils.smoothstep(f,m.i[k],m.i[k+1])};
     const rel=(s,a,b)=>{const A=D.bones[a+s],B=D.bones[b+s],d=V(B.o[0]-A.o[0],B.o[1]-A.o[1],B.o[2]-A.o[2]),m=D.bones['hand'+s].m;return V(d.dot(V(m[0],m[1],m[2])),d.dot(V(m[3],m[4],m[5])),d.dot(V(m[6],m[7],m[8])))};
     const G={R:0,L:0};for(const s of 'RL'){const g3=rel(s,'g2','g3'),t2=rel(s,'t1','t2');G[s]={g1:rel(s,'hand','g1'),g2:rel(s,'g1','g2'),g3,tip:g3.clone().multiplyScalar(.95),t1:rel(s,'hand','t1'),t2,tt:t2.clone().multiplyScalar(1.1)}}
     const X=V(1,0,0),Y=V(0,1,0),flat=(v,u)=>v.clone().addScaledVector(u,-v.dot(u)),spin=(x,a)=>new T.Quaternion().setFromAxisAngle(x,a);
@@ -530,7 +532,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
         // surfaces that are almost as close share the say, so the palm doesn't flip between them
         sum.addScaledVector(d.normalize(),Math.exp(-Math.max(-4,h.gap)/1.6))}
       if(job){goal=job.c;sum.normalize().lerp(job.d.normalize(),.8)}
-      n=sum.normalize();const post=(1-T.MathUtils.smoothstep(e.y+3*w.y,5.5,10))*T.MathUtils.smoothstep(-w.y,.15,.5),hold=(1-T.MathUtils.smoothstep(gap,3.5,10))*(1-post)*(1-on),old=p.ends[i];
+      const pd=down(frame,j,(i?'L':'R')+'h');n=sum.normalize();if(pd)n.lerp(V(0,-1,0),pd*.92).normalize();const post=(1-T.MathUtils.smoothstep(e.y+3*w.y,5.5,10))*T.MathUtils.smoothstep(-w.y,.15,.5),hold=(1-T.MathUtils.smoothstep(gap,3.5,10))*(1-post)*(1-on),old=p.ends[i];
       let q=old.clone();if(on)q.slerp(lock.q,on);
       if(hold>0){
         const y0=Y.clone().applyQuaternion(old),z0=V(0,0,1).applyQuaternion(old);
@@ -540,8 +542,10 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
         const m=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));q.slerp(m,hold)}
       // a hand posted on the mat lies flat, fingers pointing the way the arm leans
       if(post>0&&!on){const y=V(w.x,0,w.z).multiplyScalar(1.4).add(flat(Y.clone().applyQuaternion(old),UP).multiplyScalar(.6));if(y.length()<.15)y.set(0,0,1).applyQuaternion(p.q).setY(0).negate();y.normalize();
-        q.slerp(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(V(0,-1,0)),y,V(0,-1,0))),post)}
-      K.push({q,e,w,hold,on,post,solid,goal,who:job?.who,fold:job&&job.who===j&&job.c[4][1]==='u'?job.c[4][0]+'f':null,want:busy(ask)})})});
+        // on your back with the hand up by your head, the back of the hand is what rests on the mat
+        const face=V(0,0,-1).applyQuaternion(p.q).y,z=V(0,face>.6&&w.dot(UP.clone().set(0,1,0).applyQuaternion(p.q))>.3?1:-1,0);
+        q.slerp(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z),y,z)),post)}
+      K.push({q,e,w,hold,on,post,solid,goal,pd,who:job?.who,fold:job&&job.who===j&&job.c[4][1]==='u'?job.c[4][0]+'f':null,want:busy(ask)})})});
     // hold the turn to a natural speed in both directions, smooth it, then close the fingers on what is there
     for(const {K} of tracks)for(let pass=0;pass<24;pass++){const dir=pass%2?-1:1;for(let f=dir>0?1:K.length-2;f>=0&&f<K.length;f+=dir){const over=K[f-dir].q.angleTo(K[f].q)-.3;if(over>0)K[f].q.rotateTowards(K[f-dir].q,over*.6)}}
     const soft=(K,get,r)=>K.map((_,f)=>{let t=0,o=null;for(let d=-r;d<=r;d++){const v=K[f+d];if(!v)continue;const g=Math.exp(-d*d/(r*r*.4));t+=g;o=get(v,g,o)}return [o,t]});
@@ -556,6 +560,8 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
         if(!v.on){for(let t=0;t<4;t++){const g=Math.min(dist(spot(heel)),dist(spot(mid)));if(g>=1.4||d.length()>3)break;d.addScaledVector(back,1.4-g)}
           if(!d.length()&&v.hold>0){const c=spot(V(0,5,1)),h=near(c,...v.goal);d.copy(h.c).sub(c).setLength(T.MathUtils.clamp(h.gap-.4,0,4.5+6*v.want)*v.hold)}
           if(v.post)d.lerp(V(0,-T.MathUtils.clamp(o.y-2.4,-2,8.5),0),v.post)}
+        // palm down means on top of what it holds, not beside it
+        if(v.pd>.01&&v.goal&&!v.on){const c=o.clone().add(into(V(0,5,1),v.q)),h=near(c,...v.goal),r=c.distanceTo(h.c)-h.gap;d.lerp(h.c.add(V(0,r+.3,0)).sub(c).clampLength(0,9),v.pd*Math.min(1,v.want*1.5))}
         o.add(d);
         const wide=v.fold?[.6,-.6]:[0,2.3,-2.3],hit=(P,q)=>Math.min(...wide.map(x=>dist(P.clone().add(into(V(x,0,0),v.q)))));
         const reach=Math.max(v.hold,v.post),close=cap=>{let base=o.clone().add(into(g.g1,v.q)),q=v.q.clone(),felt=false;

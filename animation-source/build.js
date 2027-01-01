@@ -147,6 +147,7 @@ for(const id of only){setLoose(require('./moves/'+id).rig?.loose);setSoft(requir
   // Optional ankle tracks are unit vectors in world space, two per body.
   if(F[0][0].feet)out[id].feet=F.flatMap(pair=>pair.flatMap(b=>b.feet.flatMap(
     v=>v.toArray().map(x=>Math.round(x*30000)))));
+  if(settings?.palm)out[id].palm=settings.palm;
   if(settings) out[id].pressure=require("./dynamics").pressure(rig,F,idx);
   if(settings) out[id].spine=F.flatMap(pair=>pair.flatMap(b=>b.spine.toArray().map(x=>Math.round(x*30000))));
 }
