@@ -31,6 +31,19 @@ W When their weight is forward and a hand is near your chest or the mat. If they
 4 > W | up | Lift | Straight up first. This takes the weight off their knees so they can't dig in.
 4 o Ru | - | Roll over this shoulder | Turn over the corner, not flat to the side. Their body has to follow the arm you're holding.
 5 > C | up | Posture | You land inside their guard, so your back has to be straight before they close it.
+@b3
+L Elbow to knee is a short, strong line. It holds their thigh off you with bone, so you don't need to be strong.
+T Both knees squeezing your hips. Take one away and there's no mount.
+W When you bump them and their hands hit the mat. Their weight is on their arms, so their knees are light.
+1 < pW | down | Their weight | It sits on your hips. You don't lift it, you slide out from under it.
+1 > Re-pLt | to:pLk | The wedge | Your elbow keeps their knee down by your hip, where the mount is weakest.
+2 > W | from:pW | Turn on the hip | Your hips take up half the width on their side, so there's space under their thigh.
+3 > Lk | down | This foot drives | Push the mat away with your top foot. The shrimp is a leg push, not an arm push.
+3 > W | from:pW | Hips slide back | Your frame holds them where they are, so all of that push moves you.
+3 > Re-pLt | to:pLk | Clear the knee | Move their knee toward their feet just as yours comes up. Do both at once.
+4 > Rt-Lt | to:pLt | Pinch | Squeeze their thigh between your legs so it can't slide back over you.
+5 > W | from:pW | The second shrimp | Same push, other side. It makes the room for your second knee.
+5 > Rk-Lk | to:pW | Pull them in | Once your ankles cross, your legs hold their weight and your hands are free.
 @b4
 L Bone holds weight better than muscle. A bent forearm with the elbow close keeps them out almost for free.
 T Their chest-to-chest contact and the block at your hip. They need both to hold you.
@@ -253,7 +266,6 @@ W Right after they grab, before they pull or add a second hand.
 `);
 // why it works, for the moves that aren't in 3D yet
 window.WHY=Object.fromEntries(`
-b3|Your elbow and knee are the wall. Each small shrimp makes space on one side, and a leg fills it before they can close it. You take back guard one leg at a time instead of lifting anyone.
 b5|The underhook turns you to face them and stops them from flattening you. Once you're on your side with your head up, you aren't pinned any more. You're in a scramble on their leg.
 b6|The underhook puts your shoulder behind theirs, so they can't push back into you. Your legs hold one of theirs, so as you drive, they have no foot to step out with.
 b7|Your shin carries their weight with bone, so your arms are free. It also keeps their chest off yours, and they need chest contact to flatten you.

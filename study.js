@@ -36,6 +36,22 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 5 | Rh-pW | Land with posture | You arrive in their guard. Get your hands to their hips and back straight right away.
 5 | H | Head up | Keep your head up as you land. Falling forward gives them a choke or an armbar.
 5 ! Celebrating with your arms on the mat beside their head.
+@b3 | Your elbow and knee make one wall. Each time your hips move, a gap opens on one side, and a leg fills it before they can close it. You get your guard back one leg at a time. | You feel the mat under the side of your hip, and their knee stops climbing toward your armpit.
+1 | Re-pLt | Elbow inside the knee | Wedge it on the mat between their thigh and your ribs, just above their knee. They can't climb past it.
+1 | Rh-pW | Hand on their side | Palm flat at the belt with your forearm up along their thigh. It's a post that holds them off, not a push.
+1 ! Elbows wide. Their knees slide up under your armpits and you lose both frames.
+2 | Rs | Leg flat | Straighten the leg on your elbow side until it's flat on the mat. A bent knee catches on their thigh.
+2 | W | All the way on your hip | Stack one hip on top of the other. Half turned doesn't leave room for your knee.
+2 ! Turning before the elbow is in. That shows them your back.
+3 | Lk | The foot that drives | Push the mat with your top foot so your hips slide back. Your arms only hold the frame.
+3 | Rn-Rf | Knee meets elbow | Drag the bottom knee along the mat until it touches your elbow. Their knee is on the far side of that wall now.
+3 ! Lifting their leg with your hands. Your hips make the space, and your arms keep it.
+4 | Rt-Lt-pLt | Pinch their thigh | One leg outside, one between theirs, knees squeezed together. Now the leg is yours.
+4 | W | Don't settle here | This is the halfway point. Stay off your back and keep your hips moving.
+4 ! Letting go of the frame early. They drop their chest on you and flatten you out.
+5 | W | Hips back first | Turn to the other hip and shrimp again. That's what lets the second knee come across.
+5 | Rk-Lk | Cross your ankles | Close your legs high on their back and pull them down right away, before they can posture up.
+5 ! Reaching for closed guard without the second shrimp. Your knee gets stuck under them.
 @b4 | Frames keep their weight where it is while your hips move away. You move yourself, not them. | You feel air between your hip and theirs before you bring the knee in.
 1 | Lf-pN | Forearm across the neck | Use the bone of your forearm, elbow close to your ribs. Hands alone will fold.
 1 | Rh-pW | Block the near hip | This frame stops them from following when you shrimp. It matters as much as the neck.
