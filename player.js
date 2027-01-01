@@ -10,6 +10,8 @@
 // Study: W.study(box, id, pins) holds a move still. W.seek(frame, ms) moves through
 // it, W.focus(parts) flies the camera to body parts, W.loop(a, b) repeats a stretch.
 // (W.snap() and W.adopt(s) carry the same pose and camera from one box to another)
+// Left and right: every clip also plays as its mirror image. W.side(on, keep) turns it on, W.sided() reads it, W.even(ref) says how
+// lopsided a pose is, W.flip(ref) turns a free flow scene around. The button on the 3D view fires "side" first, so a page can handle it.
 // {link:'a>b', to:'b9:0:0'} (move to a pose) and {clip:'b9', from:0, end:3} (play a move, or part of one)
 // from wherever the bodies are. It fires "flow" events: step, land, idle.
 // 3D moves live in poses.js: solved frames where the bodies rest against each other, and the contacts to light up.
@@ -454,7 +456,13 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const ints=s=>new Int16Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
   // library clips hold every second frame: put the one between back, halfway
   const fat=(n,w)=>{const o=new Int16Array(n.length*2-w);for(let i=0;i<n.length;i+=w){o.set(n.subarray(i,i+w),i*2);if(i)for(let j=0;j<w;j++)o[i*2-w+j]=(n[i-w+j]+n[i+j])/2}return o};
-  const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id]||{d:LINKS[id],i:[],c:[]},n=m.half?fat(ints(m.d),76):ints(m.d),F=[];
+  // the other side: z flips, every right limb becomes a left one and the other way round
+  let MIR=false;try{MIR=localStorage.getItem('bjj-side')==='1'}catch{}
+  const TWIN=[0,2,1,4,3,6,5,8,7,10,9],HALF=new T.Quaternion(0,1,0,0),other=n=>n.replace(/^(p?)([RL])(?=[a-z])/,(_,p,s)=>p+(s==='R'?'L':'R'));
+  const flat3=v=>V(v.x,v.y,-v.z),spun=q=>new T.Quaternion(-q.x,-q.y,q.z,q.w).multiply(HALF);
+  const mirrored=p=>({v:TWIN.map(k=>flat3(p.v[k])),q:spun(p.q),s:p.s,spine:p.spine&&new T.Quaternion(p.spine.x,-p.spine.y,-p.spine.z,p.spine.w),ends:p.ends&&[1,0,3,2].map(i=>spun(p.ends[i])),
+    grip:p.grip&&[1,0].map(i=>({e:flat3(p.grip[i].e),q:spun(p.grip[i].q),c:p.grip[i].c})),loads:p.loads?.map(l=>({...l,pos:flat3(l.pos),dir:flat3(l.dir)}))});
+  const cache={},load=(id,mir=MIR)=>mir?cache[id+'|']||(cache[id+'|']=(({F,at,c})=>({F:F.map(f=>f.map(mirrored)),at,c:c.map(l=>l.map(c=>({...c,a:other(c.a),b:other(c.b),p:[c.p[0],c.p[1],-c.p[2]]})))}))(load(id,false))):cache[id]||(cache[id]=(()=>{const m=A[id]||{d:LINKS[id],i:[],c:[]},n=m.half?fat(ints(m.d),76):ints(m.d),F=[];
     for(let i=0;i<n.length;i+=76)F.push([0,38].map(o=>{const a=n.subarray(i+o,i+o+38);return {v:Array.from({length:11},(_,k)=>V(a[k*3]/40,a[k*3+1]/40,a[k*3+2]/40)),q:new T.Quaternion(a[33],a[34],a[35],a[36]).normalize(),s:a[37]/1000}}));
     // library clips keep the spine and foot tracks packed beside the joints
     if(m.x&&!m.spine){const t=m.half?fat(ints(m.x),20):ints(m.x);m.spine=[];m.feet=[];for(let i=0;i<t.length;i+=10){m.spine.push(...t.subarray(i,i+4));m.feet.push(...t.subarray(i+4,i+10))}}
@@ -617,7 +625,9 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     cons[cur].forEach((c,i)=>{for(const m of parts(c)){m.color.copy(m.userData.c||(m.userData.c=m.color.clone())).lerp(GLOW,.75*k);m.emissive.copy(GLOW);m.emissiveIntensity=.28*k}const h=halos[i];if(h){h.visible=true;h.position.set(...c.p);h.scale.setScalar(dist*.07*(.85+.15*k));h.material.opacity=k}});dirty=true};
   const wrap=document.createElement('div');wrap.className='gl';const cv=ren.domElement;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D animation of the steps below. Arrow keys turn it.');cv.tabIndex=0;
   const tags=['You','Partner'].map(t=>{const e=document.createElement('span');e.textContent=t;wrap.append(e);return e});wrap.prepend(cv);
-  let az=.5,el=.36,box=null,S=[],li=[],cur=0,path=[],cons=[],mv=null,swap=false,once=false,shownPose=null,t0=0,run=true,dirty=true,cx=200,cy=42,cz=0,dist=430,goal=null;
+  const sideBtn=document.createElement('button');sideBtn.type='button';sideBtn.className='flipside';sideBtn.textContent='Other side';sideBtn.setAttribute('aria-pressed',MIR);cv.after(sideBtn);
+  sideBtn.addEventListener('click',e=>{e.stopPropagation();if(box.dispatchEvent(new CustomEvent('side',{bubbles:true,cancelable:true})))W.side(!MIR,true)});
+  let az=.5,el=.36,box=null,S=[],li=[],cur=0,path=[],cons=[],mv=null,swap=false,once=false,shownPose=null,t0=0,run=true,dirty=true,cx=200,cy=42,cz=0,dist=430,goal=null,loose=false;
   let forces=false;
   const loadCanvas=document.createElement('canvas');
   loadCanvas.width=loadCanvas.height=96;
@@ -658,12 +668,13 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     dirty=true;
   };
   const put=f=>{shownPose=f;showLoads();place(you,f[swap?1:0],f[swap?0:1]);place(them,f[swap?0:1],f[swap?1:0]);dirty=true};
+  const face=v=>{const a=MIR?Math.PI-v[0]:v[0];return [a+2*Math.PI*Math.round((az-a)/(2*Math.PI)),v[1]]};
   const fin=()=>once&&STOP[box.dataset.anim]!=null?STOP[box.dataset.anim]:S.length-1;
   const btn=()=>box.querySelector('[data-p="0"]');
   const mark=()=>{[...li].forEach((e,j)=>e.classList.toggle('on',j===cur));const p=btn();if(p)p.textContent=run?'Pause':'Play'};
   const stepTo=n=>{const m=S.length,cut=n>=m||n<0||calm.matches;n=(n+m)%m;t0=performance.now();litOn=false;dim();
-    if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();const v=TURN[box.dataset.anim]?.[n];if(v)goal=[...v];if(cut)flash()};
-  const render=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;const z=ren.getSize(new T.Vector2());if(z.x!==w||z.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+    if(cut){path=[];put(S[n]);flash()}else{const a=mv.at[cur],b=mv.at[n],F=mv.F.slice(Math.min(a,b),Math.max(a,b)+1);if(b<a)F.reverse();F[0]=shownPose;path=F}cur=n;mark();const v=TURN[box.dataset.anim]?.[n];if(v)goal=face(v);if(cut)flash()};
+  const render=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;sideBtn.hidden=w<220;const z=ren.getSize(new T.Vector2());if(z.x!==w||z.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
     const d=dist*Math.max(1,(FL.on||ST.on?.95:1.25)/cam.aspect);cam.position.set(cx+d*Math.sin(az)*Math.cos(el),cy+d*Math.sin(el),cz+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);cam.lookAt(cx,cy-(FL.on?16:0),cz);ren.render(sc,cam);if(ST.on)ST.pins.forEach(({el,at})=>{const v=spots(at).project(cam);el.style.transform=`translate(${Math.max(20,Math.min(w-20,(v.x+1)/2*w))}px,${Math.max(20,Math.min(h-20,(1-v.y)/2*h))}px) translate(-50%,-50%)`});
     if(ST.on&&ST.draw)ST.draw(ST.marks.map(m=>{const c=spots(m.at),[t,k]=(m.to||'-').split(':'),d=t==='up'?V(0,1,0):t==='down'?V(0,-1,0):k?spot(k).sub(c).multiplyScalar(t==='from'?-1:1):V(0,0,0),n=d.length();if(n)d.multiplyScalar(46/n);const a=t==='down'?c.clone().sub(d):c,b=a.clone().add(d);return [a,b,c].flatMap(v=>{v=v.clone().project(cam);return [(v.x+1)/2*w,(1-v.y)/2*h]})}),w,h);
     const q=[you,them].map(b=>{const v=b.head.clone().project(cam);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h}}),near=Math.abs(q[0].x-q[1].x)<58&&Math.abs(q[0].y-q[1].y)<34,l=q[0].x<=q[1].x?0:1;
@@ -671,7 +682,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   // ---- free flow
   const FL={on:false,q:[],seg:null,rate:1,last:0};
   const say=(type,x)=>box.dispatchEvent(new CustomEvent('flow',{bubbles:true,detail:{type,...x}}));
-  const poseOf=ref=>{const [id,i,sw]=ref.split(':'),m=load(id),f=m.F[m.at[Math.min(+i,m.at.length-1)]];return sw==='1'?[f[1],f[0]]:f};
+  const poseOf=(ref,mir)=>{const [id,i,sw]=ref.split(':'),m=load(id,mir),f=m.F[m.at[Math.min(+i,m.at.length-1)]];return sw==='1'?[f[1],f[0]]:f};
   const KP=[0,3,4,7,8,9,10],pointsOf=f=>f.flatMap(p=>KP.map(k=>p.v[k]));
   // turn and slide b on the mat so it lines up with a
   const fit=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b),mid=X=>X.reduce((t,v)=>t.add(v),V(0,0,0)).divideScalar(X.length),p=mid(P),q=mid(Q);let c=0,x=0;P.forEach((u,i)=>{const ax=u.x-p.x,az=u.z-p.z,bx=Q[i].x-q.x,bz=Q[i].z-q.z;c+=ax*bx+az*bz;x+=ax*bz-az*bx});
@@ -680,13 +691,13 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const flat=f=>f.map(p=>p.spine?p:{...p,spine:new T.Quaternion()});
   const apart=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b);return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
   const expand=it=>{const out=[];
-    if(it.clip){const m=load(it.clip),s=it.from||0,end=Math.min(it.end??9,m.at.length-1),a=m.F[m.at[s]],X=fit(shownPose,a);
+    if(it.clip){const m=load(it.clip,it.m),s=it.from||0,end=Math.min(it.end??9,m.at.length-1),a=m.F[m.at[s]],X=fit(shownPose,a);
       for(let i=s;i<=end;i++){const f=i>s?m.F.slice(m.at[i-1],m.at[i]+1).map(g=>shift(g,X)):[shift(a,X)];out.push({f,ms:i>s?Math.max(850,Math.min(2200,f.length*42)):450,step:i,id:it.clip,cons:m.c[i].map(c=>({...c,p:V(...c.p).applyQuaternion(X.R).add(X.t).toArray()})),hold:650})}}
-    else{const L=window.LINKS?.[it.link];if(L){const F=load(it.link).F,X=fit(shownPose,F[0]);out.push({f:F.map(g=>shift(g,X)),ms:1500})}
-      out.push({to:it.to,ms:420});}
+    else{const L=window.LINKS?.[it.link];if(L){const F=load(it.link,it.m).F,X=fit(shownPose,F[0]);out.push({f:F.map(g=>shift(g,X)),ms:1500})}
+      out.push({to:it.to,m:it.m,ms:420});}
     if(it.land)out[out.length-1].land=it.land;return out};
   const begin=now=>{while(!FL.seg&&FL.q.length){const n=FL.q.shift();if(!n.ms){FL.q.unshift(...expand(n));continue}
-      const s=FL.seg=n;if(s.to)s.f=[shift(poseOf(s.to),fit(shownPose,poseOf(s.to)))];
+      const s=FL.seg=n;if(s.to){const g=poseOf(s.to,s.m);s.f=[shift(g,fit(shownPose,g))]}
       const gap=apart(shownPose,s.f[0]);if(gap>.5||s.f.length===1)s.f=[shownPose,...s.f];s.lead=s.f.length>2&&gap>4?Math.min(500,gap*18):0;s.f=s.f.some(g=>g.some(p=>p.spine))?s.f.map(flat):s.f;s.t=0;litOn=false;dim();if(s.id)say('step',{id:s.id,step:s.step})}};
   const flowTick=now=>{const dt=Math.min(60,now-FL.last)*FL.rate;FL.last=now;if(!FL.seg&&FL.q.length)begin(now);const s=FL.seg;
     if(s){s.t+=dt;const n=s.f.length-1,total=s.lead+s.ms;
@@ -699,11 +710,11 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     ground.position.set(cx-615,0,cz);sun.position.set(cx-80,320,cz+200);sun.target.position.set(cx,0,cz);lines.forEach((l,i)=>{l.position.x=Math.round(cx/120)*120+(i-1)*120;l.position.z=cz});if(Math.abs(cx+cy+cz+dist-was)>.02)dirty=true};
   // ---- study: one move, frame by frame, with the camera on a detail
   const ST={marks:[],draw:null,on:false,x:0,go:null,loop:null,foc:null,pins:[],last:0,view:null,rate:1};
-  const spot=code=>{const b=code[0]==='p'?1:0,k=b?code.slice(1):code,p=shownPose[b],v=p.v,q=p.q,up=y=>V(0,y,0).applyQuaternion(q).add(v[0]),mid=(a,c)=>a.clone().lerp(c,.5),i=k[0]==='L'?1:0;
+  const spot=code=>{if(MIR)code=other(code);const b=code[0]==='p'?1:0,k=b?code.slice(1):code,p=shownPose[b],v=p.v,q=p.q,up=y=>V(0,y,0).applyQuaternion(q).add(v[0]),mid=(a,c)=>a.clone().lerp(c,.5),i=k[0]==='L'?1:0;
     const at={h:()=>v[5+i],k:()=>v[7+i],e:()=>v[1+i],n:()=>v[3+i],f:()=>mid(v[1+i],v[5+i]),u:()=>mid(v[9+i],v[1+i]),t:()=>mid(v[0],v[3+i]),s:()=>mid(v[3+i],v[7+i])};
     return k.length===2?at[k[1]]().clone():k==='W'?up(5):k==='C'?up(38):k==='N'?up(56):up(73)};
   const spots=c=>c.map(spot).reduce((a,v)=>a.add(v),V(0,0,0)).divideScalar(c.length);
-  const litParts=c=>c.flatMap(k=>{const b=k[0]==='p'?them:you,n=k.replace('p','');return b.part[n]||b.part[n[0]+(n[1]==='e'?'f':'s')]||[]});
+  const litParts=c=>c.flatMap(k=>{if(MIR)k=other(k);const b=k[0]==='p'?them:you,n=k.replace('p','');return b.part[n]||b.part[n[0]+(n[1]==='e'?'f':'s')]||[]});
   // look for the nearest camera angle where nothing hides the spot
   const ray=new T.Raycaster(),clearView=p=>{you.g.updateMatrixWorld(true);them.g.updateMatrixWorld(true);let best=null;for(let i=0;i<12;i++)for(const e of [.35,.85,.08]){const a=az+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/6,d=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));ray.set(p.clone().addScaledVector(d,300),d.clone().negate());const h=ray.intersectObjects([you.g,them.g],true)[0],hid=h?Math.max(0,300-h.distance-16):0,s=hid*.05+Math.ceil(i/2)*.16+Math.abs(e-.35)*.3;if(!best||s<best.s)best={s,a,e}}return best};
   // library moves travel, so frame the two people as they are now, not the whole trip
@@ -732,7 +743,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   requestAnimationFrame(tick);
   W={
     study(b,id){b.dataset.anim=id;if(box===b){box=null;b.querySelector('.stage').classList.remove('live')}this.open(b);ST.on=true;run=false;path=[];litOn=false;dim();ST.x=0;ST.go=ST.loop=ST.foc=ST.view=null;ST.pins=[];ST.draw=null;ST.wide=dist*1.04;ST.last=performance.now();return mv.at},
-    turn(i){const v=TURN[box?.dataset.anim]?.[i];if(v&&ST.on)ST.view={a:v[0],e:v[1]}},
+    turn(i){const t=TURN[box?.dataset.anim]?.[i],v=t&&face(t);if(v&&ST.on)ST.view={a:v[0],e:v[1]}},
     pins(l){ST.pins=l;dirty=true},
     // force arrows: [{at:[parts], to:'up'|'down'|'to:PART'|'from:PART'}], draw gets screen points [from, to, part] for each
     marks(l,draw){ST.marks=l;ST.draw=draw;dirty=true},seek(x,ms){if(ms){ST.go={a:ST.x,b:x,ms,t:0};ST.loop=null}else{ST.go=ST.loop=null;ST.x=x;ST.dirty=true}},
@@ -740,18 +751,28 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     focus(c){dim();ST.foc=c;if(c)ST.view=clearView(spots(c));dirty=true},
     // the exact pose and camera on screen, to carry into another box
     snap:()=>({f:(swap?[shownPose[1],shownPose[0]]:shownPose),az,el,cx,cy,cz,dist,flowing:FL.on}),
-    adopt(s){swap=false;put(s.f);S=[s.f];cons=[[]];cur=0;path=[];run=false;({az,el,cx,cy,cz,dist}=s);if(s.flowing){ground.position.set(cx-615,0,cz);ground.scale.set(3,1,3);sun.position.set(cx-80,320,cz+200);sun.target.position.set(cx,0,cz);lines.forEach((l,i)=>{l.scale.z=3;l.position.set(Math.round(cx/120)*120+(i-1)*120,.1,cz)})}render()},
+    adopt(s){swap=false;loose=true;put(s.f);S=[s.f];cons=[[]];cur=0;path=[];run=false;({az,el,cx,cy,cz,dist}=s);if(s.flowing){ground.position.set(cx-615,0,cz);ground.scale.set(3,1,3);sun.position.set(cx-80,320,cz+200);sun.target.position.set(cx,0,cz);lines.forEach((l,i)=>{l.scale.z=3;l.position.set(Math.round(cx/120)*120+(i-1)*120,.1,cz)})}render()},
     flow(b,ref,snap){this.open(b);FL.on=true;FL.q=[];FL.seg=null;FL.last=performance.now();swap=false;run=false;path=[];S=[poseOf(ref)];cons=[[]];cur=0;put(S[0]);lines.forEach(l=>l.scale.z=3);ground.scale.set(3,1,3);ground.position.set(cx-615,0,cz);if(snap){this.adopt(snap);if(apart(snap.f,shift(poseOf(ref),fit(snap.f,poseOf(ref))))>1)FL.q.push({to:ref})}render()},
-    go(list){FL.q.push(...list)},stop(){FL.q=[];if(FL.seg)FL.seg.hold=0},rate(r){FL.rate=r},busy:()=>!!(FL.seg||FL.q.length),
+    // each step keeps the side it was queued with
+    go(list){FL.q.push(...list.map(x=>({...x,m:x.m??MIR})))},
+    sided:()=>MIR,
+    even(ref){const a=poseOf(ref,false),b=poseOf(ref,true);return apart(a,shift(b,fit(a,b)))},
+    side(on,keep){on=!!on;if(keep)try{localStorage.setItem('bjj-side',on?1:0)}catch{}if(on===MIR)return;MIR=on;sideBtn.setAttribute('aria-pressed',on);if(!box||FL.on)return;
+      // the same moment, seen from the same spot
+      if(ST.on){mv=load(box.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);path=[];az=Math.PI-az;if(ST.view)ST.view.a=Math.PI-ST.view.a;cz=-cz;ST.dirty=true;dim();dirty=true;return}
+      const b=box,was=loose?null:[Math.PI-az,el],at=cur,on0=run;box=null;b.querySelector('.stage').classList.remove('live');this.open(b);if(was)[az,el]=was;if(b.dataset.anim&&at){cur=at;put(S[at]);mark();flash()}run=on0;mark();dirty=true},
+    // free flow: fade the scene out and back in on the other side, where nobody could really switch in place
+    flip(ref){const g=shownPose.map(p=>mirrored(p)),turn=new T.Quaternion().setFromAxisAngle(UP,2*az-Math.PI),c=V(cx,0,cz),G=g.map(p=>({v:p.v.map(v=>V(v.x,v.y,v.z+2*cz).sub(c).applyQuaternion(turn).add(c))}));
+      MIR=!MIR;sideBtn.setAttribute('aria-pressed',MIR);const f=poseOf(ref),to=()=>{cv.style.opacity=1;if(!FL.on)return;put(shift(f,fit(G,f)));S=[shownPose];cons=[[]];cur=0;dim()};if(calm.matches)return to();cv.style.transition='opacity .22s';cv.style.opacity=0;setTimeout(to,230)},stop(){FL.q=[];if(FL.seg)FL.seg.hold=0},rate(r){FL.rate=r},busy:()=>!!(FL.seg||FL.q.length),
     open(b){if(box===b)return;ST.on=false;ST.foc=null;dim();FL.on=false;FL.q=[];FL.seg=null;cz=0;ground.position.set(0,0,0);ground.scale.set(1,1,1);sun.position.set(120,320,200);sun.target.position.set(200,0,0);lines.forEach((l,i)=>{l.scale.z=1;l.position.set(85+i*120,.1,0)});box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
       box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol')?.children||[];
       const still=b.dataset.still?.split(':');swap=still?.[2]==='1';once='once' in b.dataset;mv=load(still?still[0]:b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);if(still){S=[S[+still[1]]||S[S.length-1]];cons=[[]]}
-      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;const own=A[still?still[0]:b.dataset.anim];if(own?.lib){const zs=pts.map(p=>p.z);const z=still?.82:1;dist=z*Math.max(300,Math.hypot(hi-lo,Math.max(...zs)-Math.min(...zs))*1.5+60,top*2.2+130)}[az,el]=(still?SVIEW[still[0]]:VIEW[b.dataset.anim])||own?.v||[.5,.36];goal=null;t0=performance.now();put(S[0]);
+      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;const own=A[still?still[0]:b.dataset.anim];if(own?.lib){const zs=pts.map(p=>p.z);const z=still?.82:1;dist=z*Math.max(300,Math.hypot(hi-lo,Math.max(...zs)-Math.min(...zs))*1.5+60,top*2.2+130)}az=0;[az,el]=face((still?SVIEW[still[0]]:VIEW[b.dataset.anim])||own?.v||[.5,.36]);goal=null;loose=false;t0=performance.now();put(S[0]);
       const control=box.querySelector('[data-force]');
       if(control)control.onclick=()=>this.force(!forces);
       this.force(false);this.fade(false);mark();flash()},
     play(d){if(d){run=false;stepTo(cur+d)}else{run=!run;if(run&&once&&cur>=fin())stepTo(0);t0=performance.now()-(run?1100:0);mark()}},
-    cam(v){const a=v==='top'?[0,1.5]:[0,.12];az=Math.atan2(Math.sin(az),Math.cos(az));goal=a;if(calm.matches){[az,el]=a;goal=null;dirty=true}},
+    cam(v){az=Math.atan2(Math.sin(az),Math.cos(az));const a=face(v==='top'?[0,1.5]:[0,.12]);goal=a;if(calm.matches){[az,el]=a;goal=null;dirty=true}},
     force(on){
       const button=box.querySelector('[data-force]');
       forces=!!button&&on;

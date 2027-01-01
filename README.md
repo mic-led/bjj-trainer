@@ -68,6 +68,14 @@ The written steps for every move are in the `C` array in `index.html`. Each anim
 
 The tree is the `TREE` text in `index.html`, drawn by `paint()`. Bottom positions are roots, standing is the ground, top positions are the canopy, and submissions are fruit. `POSE` picks a 3D still for each position from an existing animation or the library, and `kob.js` holds one for knee on belly. A new animation shows up by itself when its card id is on a `TREE` line. `ALSO` links a counter to a card. `STOP` in `player.js` ends a move early when its last written step is a counter.
 
+## Left and right
+
+Every clip is written for one side and the player can show its mirror image, so **don't make a second file for the other side**. `load(id, true)` in `player.js` reflects the finished frames: z flips, every right limb becomes a left one, and hands, feet, contacts and pressure go with it. Pins and arrows in `study.js` and `forces.js` keep their usual codes (`Rf` is still written as `Rf`), the player swaps them. Camera angles in `VIEW`, `SVIEW`, `TURN` and `v` are written for the first side and turned around the same way.
+
+Keep the written text free of "left" and "right". Say near, far, or "that side", so it reads the same both ways.
+
+The **Other side** button on the 3D view works on every screen and the choice is remembered. In free flow, a position that is nearly the same on both sides (`W.even(ref)` under 15, such as mount or closed guard) lets the next move go either way without a cut. Lopsided ones, such as side control and half guard, fade out and back in on the other side, because nobody can switch in place. Auto roll picks sides at random, and each new round from standing can start on either one.
+
 ## Free flow
 
 Free flow keeps one scene going. Each move is turned to line up with wherever the bodies already are, plays through, then settles into the next position. `links.js` holds solved paths for joins that don't line up on their own. Those are simple paths, not techniques. When a tree move gets its own animation, that animation is used instead.
