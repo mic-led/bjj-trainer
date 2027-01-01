@@ -515,11 +515,13 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       o.body.push([at(k*5.5,2,0),at(k*5.5,20,0),10.5,10,'W'],[up(k*7,4,0),up(k*7,18,0),10.5,10,'C']);});
     o.head=[[up(0,30,1),up(0,40,1),6,6,'N'],[up(0,47,.5),up(0,53,.5),9.3,9.3,'H']];return o}
   function grips(all,m){
-    const D=window.PERSON;if(!D)return;
+    const D=window.PERSON,wrap=m.wrap||0;if(!D)return;
     // every other frame is enough, the ones between are blended
     const F=all.filter((_,f)=>f%2===0||f===all.length-1);
     // the contacts marked on a move say what a hand is there for, so near those steps it prefers that body part
-    const wants=(f,j,hand)=>{const o={};(m.c||[]).forEach((list,k)=>{const w=1-Math.abs(f-m.i[k])/18;if(w>0)for(const c of list||[]){if(c.w){if(j===1&&c.a===hand)o['1'+c.b]=Math.max(o['1'+c.b]||0,w);continue}const own=c.o?0:1;
+    const wants=(f,j,hand)=>{const o={};(m.c||[]).forEach((list,k)=>{const close=1-Math.abs(f-m.i[k])/(wrap&&f>m.i[k]?9:18);for(const c of list||[]){
+      // with wrap on, a grip that two steps in a row share stays closed all the way between them, and one that ends lets go promptly
+      const w=wrap&&f>m.i[k]&&f<m.i[k+1]&&m.c[k+1]?.some(x=>x.a===c.a&&x.b===c.b&&x.o===c.o)?1:close;if(w<=0)continue;if(c.w){if(j===1&&c.a===hand)o['1'+c.b]=Math.max(o['1'+c.b]||0,w);continue}const own=c.o?0:1;
       if(j===0&&c.a===hand)o[own+c.b]=Math.max(o[own+c.b]||0,w);if(j===own&&c.b===hand)o['0'+c.a]=Math.max(o['0'+c.a]||0,w)}});return o};
     // a move can ask for a palm to face the mat: how strongly, step by step
     const down=(f,j,hand)=>{const l=j===0&&m.palm?.[hand];if(!l)return 0;let k=0;while(k<m.i.length-2&&f>m.i[k+1])k++;return l[k]+(l[k+1]-l[k])*T.MathUtils.smoothstep(f,m.i[k],m.i[k+1])};
@@ -541,7 +543,10 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       let q=old.clone();if(on)q.slerp(lock.q,on);
       if(hold>0){
         const y0=Y.clone().applyQuaternion(old),z0=V(0,0,1).applyQuaternion(old);
-        let y=flat(w,n);const thin=y.length();y.addScaledVector(flat(y0,n).add(flat(z0,n).multiplyScalar(-.35)),(1-T.MathUtils.smoothstep(thin,.15,.5))*.6).normalize();
+        let y=flat(w,n);
+        // a move can ask for hands that wrap across the limb they hold, so the fingers hook over it (wrap, 0 to 1)
+        if(wrap&&job){const c=job.c[1].clone().sub(job.c[0]).cross(n).normalize();if(c.dot(w)<0)c.negate();y.normalize().lerp(c,wrap*T.MathUtils.smoothstep(want[job.who+job.c[4]]||0,.45,.9))}
+        const thin=y.length();y.addScaledVector(flat(y0,n).add(flat(z0,n).multiplyScalar(-.35)),(1-T.MathUtils.smoothstep(thin,.15,.5))*.6).normalize();
         const bend=w.angleTo(y),most=y.dot(n)<0?1.1:1.15;if(bend>most)y=w.clone().lerp(y,0).applyAxisAngle(w.clone().cross(y).normalize(),most);
         let z=flat(n,y).normalize(),x=y.clone().cross(z);
         const m=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));q.slerp(m,hold)}
@@ -551,6 +556,10 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
         const face=V(0,0,-1).applyQuaternion(p.q).y,z=V(0,face>.6&&w.dot(UP.clone().set(0,1,0).applyQuaternion(p.q))>.3?1:-1,0);
         q.slerp(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z),y,z)),post)}
       K.push({q,e,w,hold,on,post,solid,goal,pd,who:job?.who,fold:job&&job.who===j&&job.c[4][1]==='u'?job.c[4][0]+'f':null,want:busy(ask)})})});
+    // with wrap on, a hand of yours that lets go travels straight to its next grip, keeping its angle to the forearm
+    if(wrap)for(const {j,K} of tracks)for(let a=0;!j&&a<K.length;a++)if(K[a].want<.45){let b=a;while(b<K.length&&K[b].want<.45)b++;const A=K[a-1],B=K[b];
+      if(A&&B)for(let f=a;f<b;f++){const v=K[f],from=u=>new T.Quaternion().setFromUnitVectors(u.w,v.w).multiply(u.q);v.q=from(A).slerp(from(B),T.MathUtils.smoothstep(f,a-1,b));v.hold=0}
+      a=b}
     // hold the turn to a natural speed in both directions, smooth it, then close the fingers on what is there
     for(const {K} of tracks)for(let pass=0;pass<24;pass++){const dir=pass%2?-1:1;for(let f=dir>0?1:K.length-2;f>=0&&f<K.length;f+=dir){const over=K[f-dir].q.angleTo(K[f].q)-.3;if(over>0)K[f].q.rotateTowards(K[f-dir].q,over*.6)}}
     const soft=(K,get,r)=>K.map((_,f)=>{let t=0,o=null;for(let d=-r;d<=r;d++){const v=K[f+d];if(!v)continue;const g=Math.exp(-d*d/(r*r*.4));t+=g;o=get(v,g,o)}return [o,t]});
