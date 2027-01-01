@@ -429,7 +429,7 @@ tip Elbow up first, then turn.
 why Reaching for your foot takes the elbow away from the ribs. Everything a kimura needs is already done.
 - They grab their belt > Use the grip to take the back > back-top
 - They straighten the arm > Step over for the armbar > tap
-@b130 | mount-top | Mounted triangle | They push you with one arm and keep the other in | tap
+@b130 | highmount | Mounted triangle | They push you with one arm and keep the other in | tap
 Pin one wrist to the mat and climb high | One arm stays inside your legs, the other goes out. ! Trying it from low mount.
 Slide your knee over the pinned arm | Your shin goes behind their head. ! Putting your weight back on their belly.
 Lift their head and slide the shin under | Hold the back of the head with your hand. ! Forcing the foot under without lifting.
@@ -458,8 +458,8 @@ Lift your wrists and push your hips down | The two go opposite ways. ! Pulling o
 tip Take the head when they offer it. Don't go looking for it.
 why They bring the neck up to you, and mount stops them from backing out.
 - They push your hips back > Keep the grip and finish from guard > tap
-- They hide the chin and lie flat > Go back to high mount > mount-top
-@b133 | mount-top | High mount climb | They lie flat and hold your hips | mount-top
+- They hide the chin and lie flat > Go back to high mount > highmount
+@b133 | mount-top | High mount climb | They lie flat and hold your hips | highmount
 Post your hands and get light on your knees | Hands above their head, weight forward. ! Sitting on their belt and arguing with their hands.
 Crawl your fingers up under their elbows | Their arms go up as you go up. ! Jumping past the elbows. They trap a leg.
 Walk your knees to their armpits | One knee at a time, squeezing in. ! Knees wide.
@@ -478,7 +478,7 @@ Turn the hand up behind their back slowly | Or use the grip to sit to the back. 
 tip The kimura and the back are one attack. Take what they leave.
 why On their side, the top arm has nothing behind it. They have to pick between the arm and the back.
 - They grab their gi > Sit back and take the back > back-top
-- They roll flat > Settle in high mount > mount-top
+- They roll flat > Settle in high mount > highmount
 @b135 | back-top | Body triangle | They keep kicking your hooks off | back-top
 Get a tight seatbelt and slide to one side | The side of the leg you'll lock across. ! Locking it from straight behind.
 Bring one shin across their belly | High on the waist, under the ribs. ! Across the hips. It slides off.
@@ -1217,4 +1217,34 @@ why Your shin is a wedge. Folding their leg over it squeezes the calf and stretc
 warn It can hurt the knee as well as the calf. Go slowly, and check that your gym allows it.
 - They push your lock off > Go to the back with hooks > back-top
 - They sit up and turn > Ride them to the seatbelt > back-top
+@b208 | highmount | Ride the bridge | They bridge hard to throw you forward | highmount
+Sit tall with your knees tight in their armpits | Squeeze your knees together. They keep you on, not your hands. ! Loose knees. Their elbows drop back inside when they land.
+Let the bridge lift you | Your hips go up with theirs, and your weight goes toward your hands. ! Trying to press them back down. Stiff and tall is easy to throw.
+Post both hands on the mat past their head | Wide, with your fingers out. ! Posting on their chest. They trap that arm and roll you.
+Come down with them and stay low for a breath | Your hips land when theirs do. ! Sitting up while they're still moving. The second bridge gets you.
+Walk your knees back up and sit tall again | Take the elbows with you, the same way you climbed the first time. ! Staying low because it feels safe. The elbows come back in.
+tip Hands out front, knees tight. Then climb again while they rest.
+why You sit above their hips up here, so a bridge tips you forward over their head. Two hands on the mat past the head are all it takes to stop that.
+- They trap an arm as you post > Settle back to mount > mount-top
+- They turn onto their side as they land > Go to technical mount > back-top
+@b209 | highmount | Slide to S-mount | You hug one arm tight to your chest | smount
+Hug one arm tight to your chest | Both forearms wrap theirs, with their hand up by your neck. ! Holding only the wrist. They pull the elbow down and out.
+Slide your hips toward that shoulder and take the knee around it | Your knee goes around the outside of the shoulder, along the mat. ! Lifting off their chest to step over. They turn or sit up into the space.
+Bring that knee all the way up to their ear | It touches. Your shin folds in behind their shoulder. ! Stopping at the shoulder. That gap is where the arm gets out.
+Step your other foot in under the far armpit | Their free arm reaches over to help, and that's what opens the space. ! Planting the foot out wide or down by their hip.
+Sit on the shoulder and squeeze everything in | Heel to the ribs, knees pinched on the arm, chest over it. ! Sitting on the belly. You feel balanced, but the shoulder is free to turn.
+tip Knee to the ear, heel to the ribs, seat on the shoulder.
+why Your legs close around one shoulder and the head, so they can't turn either way. Your hips are already where the armbar needs them, so there's no gap left to escape through.
+- They pull the arm out as you slide > Stay in high mount and catch it again > highmount
+- They turn away from you > Take the back > back-top
+@b210 | highmount | Settle back to mount | They get an elbow back inside your knee | mount-top
+Post both hands out past their head | It keeps you on top while your legs move. ! Grabbing at the elbow with both hands. Nothing is left to post with.
+Let the elbow go and stay over them | You're giving up a little height, not the mount. ! Fighting for it until their knee comes in too.
+Slide your knees back down along their ribs | Keep them tight the whole way. ! Lifting your knees off. That gap is half guard.
+Bring your hips down onto theirs | It covers the hips they need to shrimp with. ! Stopping on the belly, where you're easiest to roll.
+Tuck your feet in and get heavy again | Your feet stay tight to their legs. ! Resting with your feet out wide. They catch one.
+tip Go down early, while it's your choice.
+why One elbow inside is the start of their elbow-knee escape. If your hips get back on theirs first, the knee has nowhere to go.
+- They get the knee in first > Flatten them and pass half guard > half-top
+- They go flat to rest > Climb back to high mount > highmount
 `);

@@ -8,6 +8,7 @@ const open=require('./library/clip'),A={};for(const [k,m] of Object.entries({...
 const page=fs.readFileSync(__dirname+'/../index.html','utf8'),part=(a,b)=>{const i=page.indexOf(a);return page.slice(i,page.indexOf(b,i))};
 const POSE=new Function(part('const POSE=','// counters')+';return POSE')();
 const ALSO=new Function(part('const ALSO=','const tn=')+';return ALSO')();
+const LATE=new Function(part('const LATE=','// counters')+';return LATE')(),start=(k,id)=>LATE[k+'>'+id]||0;
 const tree=page.match(/const TREE=`([\s\S]*?)`;/)[1].trim().split('\n');
 const STOP=new Function(fs.readFileSync(__dirname+'/../player.js','utf8').match(/const STOP=\{.*?\};/)[0]+';return STOP')();
 // node links.js sides: only the switches between types of side control, kept beside the rest
@@ -15,10 +16,10 @@ const STOP=new Function(fs.readFileSync(__dirname+'/../player.js','utf8').match(
 const ARG=process.argv[2],ONLY=ARG==='sides',ONE=ARG&&!ONLY?ARG.split(','):null,sideWindow={};new Function('window',fs.readFileSync(__dirname+'/../sides.js','utf8'))(sideWindow);
 const sidePairs=Object.values(sideWindow.SIDES).flatMap(m=>m.sw.map(([to])=>m.ref+'>'+sideWindow.SIDES[to].ref));
 const pairs=new Set(),joins=new Set();let from;
-for(const l of tree){if(l[0]==='@'){from=l.slice(1);continue}const a=l.replace(/^- /,'').split(' > '),id=l[0]==='-'?ALSO[a[1]]:a[3];if(A[id]){joins.add(from+'>'+id+':0:0');if(a[2]!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2])}else if(a[2]!=='tap'&&a[2]!==from)pairs.add(from+'>'+a[2])}
+for(const l of tree){if(l[0]==='@'){from=l.slice(1);continue}const a=l.replace(/^- /,'').split(' > '),id=l[0]==='-'?ALSO[a[1]]:a[3];if(A[id]){joins.add(from+'>'+id+':'+start(from,id)+':0');if(a[2]!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2])}else if(a[2]!=='tap'&&a[2]!==from)pairs.add(from+'>'+a[2])}
 // moves.js holds the rest of the moves, which join the same way once they have an animation
 const extra={};new Function('window',fs.readFileSync(__dirname+'/../moves.js','utf8'))(extra);
-for(const {id,p,to} of extra.MOVES)if(A[id]){joins.add(p+'>'+id+':0:0');if(to!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+to)}
+for(const {id,p,to} of extra.MOVES)if(A[id]){joins.add(p+'>'+id+':'+start(p,id)+':0');if(to!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+to)}
 const body=p=>{const b={h:p.points[0].clone(),J:p.points.slice(1,5).map(v=>v.clone()),E:p.points.slice(5,9).map(v=>v.clone()),q:p.q.clone(),s:p.s,spine:p.spine?.clone(),sh:[0,1,2,3].map(()=>V(0,0,0))};
   for(const j of [0,1]){const d=p.points[9+j].clone().sub(anchor(b,j)).applyQuaternion(b.q.clone().invert());if(b.spine)d.applyQuaternion(b.spine.clone().invert());b.sh[j]=d}return b};
 const still=r=>{const [id,i,sw]=r.split(':'),m=A[id],f=decode(m)[m.i[Math.min(+i,m.i.length-1)]].map(body);return sw==='1'?[f[1],f[0]]:f};

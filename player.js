@@ -10,7 +10,7 @@
 // Study: W.study(box, id, pins) holds a move still. W.seek(frame, ms) moves through
 // it, W.focus(parts) flies the camera to body parts, W.loop(a, b) repeats a stretch.
 // (W.snap() and W.adopt(s) carry the same pose and camera from one box to another)
-// {link:'a>b', to:'b9:0:0'} (move to a pose) and {clip:'b9', end:3} (play a move)
+// {link:'a>b', to:'b9:0:0'} (move to a pose) and {clip:'b9', from:0, end:3} (play a move, or part of one)
 // from wherever the bodies are. It fires "flow" events: step, land, idle.
 // 3D moves live in poses.js: solved frames where the bodies rest against each other, and the contacts to light up.
 const A=window.POSES||{};
@@ -671,8 +671,8 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const flat=f=>f.map(p=>p.spine?p:{...p,spine:new T.Quaternion()});
   const apart=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b);return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
   const expand=it=>{const out=[];
-    if(it.clip){const m=load(it.clip),end=Math.min(it.end??9,m.at.length-1),X=fit(shownPose,m.F[0]);
-      for(let i=0;i<=end;i++){const f=i?m.F.slice(m.at[i-1],m.at[i]+1).map(g=>shift(g,X)):[m.F[0]].map(g=>shift(g,X));out.push({f,ms:i?Math.max(850,Math.min(2200,f.length*42)):450,step:i,id:it.clip,cons:m.c[i].map(c=>({...c,p:V(...c.p).applyQuaternion(X.R).add(X.t).toArray()})),hold:650})}}
+    if(it.clip){const m=load(it.clip),s=it.from||0,end=Math.min(it.end??9,m.at.length-1),a=m.F[m.at[s]],X=fit(shownPose,a);
+      for(let i=s;i<=end;i++){const f=i>s?m.F.slice(m.at[i-1],m.at[i]+1).map(g=>shift(g,X)):[shift(a,X)];out.push({f,ms:i>s?Math.max(850,Math.min(2200,f.length*42)):450,step:i,id:it.clip,cons:m.c[i].map(c=>({...c,p:V(...c.p).applyQuaternion(X.R).add(X.t).toArray()})),hold:650})}}
     else{const L=window.LINKS?.[it.link];if(L){const F=load(it.link).F,X=fit(shownPose,F[0]);out.push({f:F.map(g=>shift(g,X)),ms:1500})}
       out.push({to:it.to,ms:420});}
     if(it.land)out[out.length-1].land=it.land;return out};
