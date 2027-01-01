@@ -1,5 +1,6 @@
 // Which library items we use. n: one position. t: transitions in order, a minus sign plays one backwards.
 // you:1 makes the other person you. at: where the five steps fall, from 0 at the start to 1 at the end, when evenly spaced doesn't fit. v: camera turn and height.
+// made: poses we wrote ourselves in made/<name>.js, sometimes carried on by library frames. k: the frame each step stops at.
 // cut: keep only these library frames. Names are the ones in GrappleMap.txt.
 const top=n=>({n}),bot=n=>({n,you:1});
 const stills={
@@ -29,7 +30,7 @@ const moves={
  // back and turtle
  b57:B(-650,648,649,826),b58:T(1736),b207:T(612),b59:at(0,.55,.78,.9,1)(B(805,806)),b61:T(887),b139:B(1336,1334),b142:B(638,635,1833),
  // closed guard
- b62:at(0,.4,.6,.78,1)(B(1451,1455,703)),b63:at(0,.75,.85,.93,1)(B(698)),b65:B(1024,1028,889,898),b66:T(1444),b68:B(690,691),
+ b8:{made:'b8',k:[0,1,2,3,8]},b62:at(0,.4,.6,.78,1)(B(1451,1455,703)),b63:at(0,.75,.85,.93,1)(B(698)),b65:B(1024,1028,889,898),b66:T(1444),b68:B(690,691),
  // open guard and legs
  b71:T(771,778),b72:B(1549,1468),b74:B(990),b149:B(2043),b150:B(1118,1119,1860),b151:B(1162,1164,1666),b152:B(939),b153:B(1446,1204,1102),b158:B(1550,2066,1572,1574),b160:B(902,889,898),
  b184:B(927),b182:B(1193,1390),b203:B(717),b204:T(1544),b205:B(1284,931),
