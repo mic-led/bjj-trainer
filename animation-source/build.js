@@ -129,12 +129,14 @@ for(const id of only){setLoose(require('./moves/'+id).rig?.loose);setSoft(requir
     smooth(rig,F,idx,settings);
     sweepFrames(rig,F,idx);
     if(settings.finish){
-      const holds=steps.filter(s=>!s.pose.startsWith('~')).map(s=>patt(s.grips));
+      // base: leg holds that only the finish pass needs, before the hooks take over
+      const holds=steps.filter(s=>!s.pose.startsWith('~')).map(s=>patt([s.grips,s.base].filter(Boolean).join(' ')));
       settings.finish(rig,F,idx,holds,require('./polish').lengths);
       sweepFrames(rig,F,idx);
       // Report errors on the completed hold, not the approach.
       steps.forEach((s,k)=>att[k]=patt(s.grips));
     }
+    if(settings.hooks){require('./hooks').apply(rig,F,idx,settings.hooks,require('./polish').lengths,settings.soft);sweepFrames(rig,F,idx)}
   }
   const ps=F.map(pen),bad=ps.map((p,i)=>[i,+p[0].toFixed(1),p[1]]).sort((a,b)=>a[1]-b[1]).slice(0,3);let jump=0,len=0;F.forEach((f,i)=>f.forEach((b,j)=>{if(i)[...b.E,...b.J].forEach((v,t)=>jump=Math.max(jump,v.distanceTo([...F[i-1][j].E,...F[i-1][j].J][t])));b.J.forEach((v,t)=>{len=Math.max(len,Math.abs(v.distanceTo(anchor(b,t))-LEN[t]),Math.abs(v.distanceTo(b.E[t])-LEN[t]))})}));
   const cts=con.map((C,i)=>C.map(c=>{const S=F[idx[i]],X=pick(S[0],c.a);let p,g=0;if(!c.b){p=S[0].h.clone()}else if(c.b==='mat'){const x=X[0];p=(x.a.y<x.z.y?x.a:x.z).clone();g=p.y-x.r1;p.y=1}else{const o=best(X,pick(S[c.own?0:1],c.b));g=o.g;const n=o.m.v.length()||1;p=o.m.q.clone().addScaledVector(o.m.v,(o.y.r1+o.y.r2)/2/n)}return {a:c.a,b:c.b||'',o:c.own?1:0,p:p.toArray().map(Math.round),g:+g.toFixed(1)}}));

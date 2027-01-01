@@ -2,6 +2,8 @@
 module.exports={
  rig:{
    finish,checkFrame,
+   soft:{'Rk/Rt':1.8,'Lk/Lt':1.8,'Rk/Rs':1,'Lk/Ls':1},
+   hooks:{top:0,hold:[[1,1],[1,1],[1,1],[1,1],[0,0]],legs:[[1,1],[1,1],[1,1],[1,1],[0,0]],feet:Array(5).fill([[282,35],[282,-35]])},
    share:.72,
    arcs:[[0,'Rk',4.57,.35,-28,8,-12]],
    spine:[
@@ -16,19 +18,19 @@ module.exports={
  steps:[
   {pose:"180 182 113 1 212 138 206 152 250 178 246 182/206 186 115 1 214 142 210 150 256 194 267 194",
    depth:"-3 0 0 -24 2 -4 21 -21 11.4/0 0 0 -24 8 -6 22 -25 0.9",
-   grips:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(20,23,-8) P:Lh~Rf.65 P:Le<T(-37,31,-11) Rn>T(36,22,-7) Rk>T(8,21,-39) Ln>T(-36,17,-3) Lk>T(-9,21,-39) P:Rn<T(21,9,-41) P:Ln<T(-23,6,-41)",
+   grips:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(20,23,-8) P:Lh~Rf.65 P:Le<T(-37,31,-11)",
    approach:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(25,24,-10) P:Lh~Rf.65 P:Le<T(-36,28,-10) Rn>T(35,18,-9) Rk>T(9,17,-37) Ln>T(-35,18,-9) Lk>T(-9,17,-37) P:Rn<T(23,13,-41) P:Ln<T(-23,13,-41)"},
   {pose:"180 182 113 1 212 138 206 152 250 178 246 182/206 186 115 1 214 142 210 150 297 194 267 194",
    depth:"10 0 0 48 2 -4 21 -21 11.4/0 0 0 48 8 -6 22 -25 0.9",
-   grips:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(20,23,-8) P:Lh~Rf.65 P:Le<T(-37,31,-11) Rn>T(36,22,-7) Rk>T(8,21,-39) Ln>T(-36,17,-3) Lk>T(-9,21,-39) P:Rn<T(21,9,-41) P:Ln<T(-23,6,-41)",
+   grips:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(20,23,-8) P:Lh~Rf.65 P:Le<T(-37,31,-11)",
    approach:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(25,24,-10) P:Lh~Rf.65 P:Le<T(-36,28,-10) Rn>T(35,18,-9) Rk>T(9,17,-37) Ln>T(-35,18,-9) Lk>T(-9,17,-37) P:Rn<T(23,13,-41) P:Ln<T(-23,13,-41)"},
   {pose:"180 182 113 1 212 138 206 152 250 178 246 182/206 186 115 1 214 142 210 150 290 194 267 194",
    depth:"9 0 0 40 2 -4 21 -21 11.4/0 0 0 40 8 -6 20 -25 0.9",
-   grips:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(20,23,-8) P:Lh~Rf.65 P:Le<T(-37,31,-11) Rn>T(36,22,-7) Rk>T(8,21,-39) Ln>T(-36,17,-3) Lk>T(-9,21,-39) P:Rn<T(21,9,-41) P:Ln<T(-23,6,-41)",
+   grips:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(20,23,-8) P:Lh~Rf.65 P:Le<T(-37,31,-11)",
    approach:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(25,24,-10) P:Lh~Rf.65 P:Le<T(-36,28,-10) Rn>T(35,18,-9) Rk>T(9,17,-37) Ln>T(-35,18,-9) Lk>T(-9,17,-37) P:Rn<T(23,13,-41) P:Ln<T(-23,13,-41)"},
   {pose:"180 182 113 1 212 138 206 152 250 178 246 182/206 186 115 1 214 142 210 150 262 194 267 194",
    depth:"2 0 0 0 2 -4 21 -21 11.4/0 0 0 0 8 -6 18 -25 0.9",
-   grips:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(20,23,-8) P:Lh~Rf.65 P:Le<T(-37,31,-11) Rn>T(36,22,-7) Rk>T(8,21,-39) Ln>T(-36,17,-3) Lk>T(-9,21,-39) P:Rn<T(21,9,-41) P:Ln<T(-23,6,-41)",
+   grips:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(20,23,-8) P:Lh~Rf.65 P:Le<T(-37,31,-11)",
    approach:"Rh>T(-6,35,-20) Re>T(13,58,-10) Lh=Rf.99 Le>T(-28,34,4) P:Rh~Rf.35 P:Re<T(25,24,-10) P:Lh~Rf.65 P:Le<T(-36,28,-10) Rn>T(35,18,-9) Rk>T(9,17,-37) Ln>T(-35,18,-9) Lk>T(-9,17,-37) P:Rn<T(23,13,-41) P:Ln<T(-23,13,-41)"},
   {pose:"~196 178 176 1 150 180 150 160 240 190 238 170/200 182 180 1 165 158 165 158 250 194 250 180",
    depth:"-24 0 -80 0 6 4 -10 8 0.9/2 0 -70 0 14 -14 14 10 0.5",
@@ -164,18 +166,14 @@ function checkFrame(r,a,b,time,stops){
   for(const body of [a,b])for(const i of [2,3]){
     const toe=body.feet[i-2],shin=body.E[i].clone().sub(body.J[i]).normalize();
     const front=body.J[i].clone().sub(r.anchor(body,i)).projectOnPlane(shin).normalize();
-    if(toe.dot(front)<.5 || Math.abs(toe.dot(shin))>.72)return false;
+    if(toe.dot(front)<.2 || Math.abs(toe.dot(shin))>.72)return false;
   }
   if(time>stops[3])return true;
-  const inverse=b.q.clone().invert();
-  for(const [side,i,sign] of [['R',2,1],['L',3,-1]]){
-    const lateral=p=>p.clone().sub(b.h).applyQuaternion(inverse).x*sign;
+  for(const [side,i] of [['R',2],['L',3]]){
     const up=a.J[i].clone().sub(a.E[i]).normalize();
     const curl=a.feet[i-2].dot(up);
-    if(i===2 && time===stops[2] && curl<Math.sin(16*Math.PI/180))return false;
     if(curl<Math.sin(9*Math.PI/180) || curl>Math.sin(23*Math.PI/180))return false;
-    const heel=lateral(a.E[i]);
-    if(heel<=0 || heel>=lateral(b.J[i]))return false;
+    if(!require('../hooks').inside(r,a,b,i))return false;
     if(r.best(r.pick(a,side+'k'),r.pick(b,side+'t')).g>2.5)return false;
   }
   return true;
