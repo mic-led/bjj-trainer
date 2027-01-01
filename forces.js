@@ -223,13 +223,13 @@ W As soon as their shoulders start to slide. Late, and you're holding a person w
 L You use your whole body on one leg. They have to stand on what's left.
 T First their foot, then their balance on the other one.
 W When the lead leg has weight on it, or it steps toward you.
-1 > Rh-pLf | to:C | Tug them onto the leg | A small pull makes them step. A leg with weight on it can't be pulled away quickly.
+1 > Lh-pRf | to:C | Tug them onto the leg | A small pull makes them step. A leg with weight on it can't be pulled away quickly.
 2 > W | down | Drop the hips | Bend your knees, not your back. Your power is under you.
 3 > H-pC | to:pC | Your head is a post | Head tight on the inside keeps them from squaring up or wrapping your neck.
 4 > Rh-Lh | to:C | Pull the leg in | Hug it above the knee and pinch it with your thighs. Now it belongs to you.
 4 < pW | down | All their weight on one foot | They have one leg to stand on and no way to step.
 5 > C | down | Shoulder on the thigh | Lower your chest and turn as you step back. The weight goes down onto the leg you hold.
-5 o pRk | - | They fall around this foot | It's the only thing on the mat, so any pull across it takes them down.
+5 o pLk | - | They fall around this foot | It's the only thing on the mat, so any pull across it takes them down.
 @b24
 L Your hips are heavy and far away. Their arms have to hold you up from their weakest position.
 T Your legs. They can't lift what they can't reach.
@@ -245,11 +245,11 @@ L Your body weight against four fingers and a thumb. The thumb side is the gap.
 T Their first grip. Most attacks need one to start.
 W Right after they grab, before they pull or add a second hand.
 1 < pLh-C | from:C | They pull | A grip is a leash. Your stance keeps the pull from moving your feet.
-2 > Lh-pLf | to:pLf | Lock the wrist first | If the arm can follow you, the grip never breaks.
+2 > Rh-pLf | to:pLf | Lock the wrist first | If the arm can follow you, the grip never breaks.
 3 > Rh-Lh | to:pLh | Aim at the thumb | Fingers are strong together, and the thumb is alone.
 4 > W | from:pW | Hips go back | Your body leaves and your hands stay firm. That's more force than any arm pull.
 4 > Rh-Lh | to:pC | Hands push away | You push the grip off as your body pulls the cloth out. The two directions together break it.
-5 > Rh-pC | to:pC | Your grip goes in | They are empty-handed for a moment. Take what you want now.
+5 > Lh-pC | to:pC | Your grip goes in | They are empty-handed for a moment. Take what you want now.
 `);
 // why it works, for the moves that aren't in 3D yet
 window.WHY=Object.fromEntries(`

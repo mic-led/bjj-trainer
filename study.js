@@ -299,20 +299,20 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 5 | Lh-Rh | Let go in time | Release the seatbelt as they face you and post your hands.
 5 ! Holding on to the back when it's already gone.
 @b23 | You control one leg and take away its foot, so they have to balance on the other. Then you remove that balance too. | Your head is up against their ribs, and their foot is off the mat.
-1 | Rh-pLf | Hands before feet | Move their arms with your grip so they can't stop your shot.
-1 | Rk-Lk | Make the leg heavy | Pull or circle until their weight lands on the leg you want.
+1 | Lh-pRf | Hands before feet | Move their arms with your grip so they can't stop your shot.
+1 | pRk | Make the leg heavy | Pull or circle until their weight lands on the leg you want.
 1 ! Shooting from too far away with no setup.
 2 | W | Bend your knees | Drop your hips under your shoulders. Don't bend at the waist.
 2 | H | Eyes forward | Look at their chest as you go in.
 2 ! Reaching for the leg with your back bent.
 3 | H-pC | Head on the inside | Press your temple to their ribs. It steers them and protects your neck.
-3 | Rh-pLs | Hands behind the knee | Clasp your hands behind the knee, elbows tight.
+3 | Rh-Lh-pRs | Hands behind the knee | Clasp your hands behind the knee, elbows tight.
 3 ! Head down or on the outside. That's a guillotine.
-4 | Rh-Lh | Pinch the leg | Pull the leg to your chest and squeeze it between your knees.
+4 | Rt-Lt-pRs | Pinch the leg | Pull the leg to your chest and squeeze it between your knees.
 4 | C | Stand tall | Bring your chest up so the leg comes off the mat.
 4 ! Staying low and tugging while they balance on two feet.
-5 | C-pLt | Shoulder down | Step back and drop your shoulder onto their thigh as you turn.
-5 | Rh-pLs | Keep the leg | Hold it all the way to the mat and start passing.
+5 | C-pRt | Shoulder down | Step back and drop your shoulder onto their thigh as you turn.
+5 | Lh-pRs | Keep the leg | Hold it all the way to the mat and start passing.
 5 ! Pushing straight ahead. Turn the corner.
 @b24 | A shot needs your hips. Move them away and drop your weight, and there's nothing left to lift. | Your hips are on the mat side of their shoulders and they feel stuck under you.
 1 | Lh-pRu | Hands to shoulders | Your hands or forearms meet their shoulders first and slow them down.
@@ -334,16 +334,16 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 1 | C-pLh | Know what they hold | Feel the grip and stay balanced. A collar grip controls your posture.
 1 | Rk-Lk | Stay in your stance | Break grips from a solid base or you get taken down doing it.
 1 ! Ignoring a strong grip and trying to work anyway.
-2 | Lh-pLf | Hold the sleeve or wrist | Get one hand near the end of the sleeve where you have leverage.
-2 | Rh-pLf | Second hand joins | Put it right beside the first so both push the same way.
+2 | Rh-pLf | Hold the sleeve or wrist | Get one hand near the end of the sleeve where you have leverage.
+2 | Lh-pLf | Second hand joins | Put it right beside the first so both push the same way.
 2 ! Trying to peel fingers one at a time.
-3 | Lh-pLh | Toward the thumb | Aim the force at the gap between their thumb and fingers.
+3 | Rh-pLh | Toward the thumb | Aim the force at the gap between their thumb and fingers.
 3 | Rf-Lf | Elbows close | Keep your elbows in so your back does the work.
 3 ! Pulling straight against their fingers.
 4 | W | Hips go back | Push the hand away as you move your hips and chest back.
-4 | Lh-pLf | One sharp move | Do it as one quick motion, not a slow tug.
+4 | Rh-pLf | One sharp move | Do it as one quick motion, not a slow tug.
 4 ! Using only your arms and standing still.
-5 | Rh-pC | Grip first | Take your own collar grip before they get theirs back.
-5 | Lh-pRf | Keep the hand down | Hold the sleeve you just broke so it can't return.
+5 | Lh-pC | Grip first | Take your own collar grip before they get theirs back.
+5 | Rh-pLf | Keep the hand down | Hold the sleeve you just broke so it can't return.
 5 ! Letting go and starting over from zero.
 `);
