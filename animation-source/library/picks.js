@@ -6,7 +6,7 @@ const top=n=>({n}),bot=n=>({n,you:1});
 const stills={
  // the two main half guards: crossface and underhook on top, up on the elbow with a deep underhook on the bottom
  halftop:{...top(156),v:[1.9,.7]},halfbot:{...bot(551),v:[3.6,.55]},
- russian:top(92),collar:top(11),underhook:bot(474),overunder:top(54),doubleunder:bot(90),whizzer:top(78),wrist:top(472),colsleeve:top(407),bodylock:bot(80),legup:top(442),
+ stand:top(94),russian:top(92),collar:top(11),underhook:bot(474),overunder:top(54),doubleunder:bot(90),whizzer:top(78),wrist:top(472),colsleeve:top(407),bodylock:bot(80),legup:top(442),
  chinstrap:top(445),highelbow:bot(69),
  postureg:top(265),combat:top(7),headq:top(171),legdrag:top(40),overunderpass:top(187),crosshalf:top(460),smashhalf:top(290),tqmount:top(201),
  lowmount:top(538),techmount:top(255),standback:top(85),truck:top(269),turtseat:top(167),crucifix:top(367),
@@ -18,6 +18,7 @@ const stills={
 const T=(...t)=>({t}),B=(...t)=>({t,you:1}),at=(...s)=>m=>({...m,s});
 const moves={
  // standing
+ b23:at(0,.333,.5,.606,1)(T(1048,1579,1602,1695)),b25:{made:'b25',k:[0,1,2,4,6]},
  b26:T(937,1038),b27:T(1463,1590,1597,1591),b28:T(945,946),b29:at(0,.4,.55,.75,1)(T(1463,1293)),b30:T(1052,1053,669,1751),b87:B(1622,1623),b88:at(0,.35,.5,.6,1)(B(2020,1595)),b89:B(2015,2017,1964),
  b90:at(0,.25,.5,.62,1)(T(1142,1144,1143)),b91:B(1562,1849),b92:at(0,.22,.3,.47,1)(T(935)),b93:at(0,.25,.33,.42,1)(T(1140)),b97:T(1579,1604,1601),b99:B(1596),
  // front headlock
