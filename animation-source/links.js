@@ -26,6 +26,8 @@ const extra={};new Function('window',fs.readFileSync(__dirname+'/../moves.js','u
 for(const {id,p,to} of extra.MOVES){LAND[id]??=to;if(!A[id])continue;if(p!=='stand'||TIE.defend.includes(id))joins.add(p+'>'+id+':'+start(p,id)+':0');if(to!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+to)}
 // standing grips: into each one, from one to the next, and into the takedowns it opens
 for(const t of TIE.first)joins.add('stand>'+t);
+// leg attacks shot with no grip
+for(const [id,{clip}] of Object.entries(TIE.open)){joins.add('stand>'+clip+':0:0');joins.add(clip+':'+(A[clip].i.length-1)+':0>'+LAND[id])}
 for(const t of TIE.mine){joins.add(t+'>stand');for(const [id,,,,to] of SET[t].open)joins.add(t+'>'+(A[id]?id+':0:0':to||LAND[id]));for(const [g] of SET[t].go)joins.add(t+'>'+(TIE.mine.includes(g)||!SET[g]?g:SET[g].p))}
 const body=p=>{const b={h:p.points[0].clone(),J:p.points.slice(1,5).map(v=>v.clone()),E:p.points.slice(5,9).map(v=>v.clone()),q:p.q.clone(),s:p.s,spine:p.spine?.clone(),sh:[0,1,2,3].map(()=>V(0,0,0))};
   for(const j of [0,1]){const d=p.points[9+j].clone().sub(anchor(b,j)).applyQuaternion(b.q.clone().invert());if(b.spine)d.applyQuaternion(b.spine.clone().invert());b.sh[j]=d}return b};

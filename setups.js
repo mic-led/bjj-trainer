@@ -3,9 +3,10 @@
 //   why, bad, feel: text      how: steps split by " / "      key: name | detail
 //   they: their reaction | your answer      open: card id or - | name | how | when it's there | where it lands (last two for the Tree)
 //   go: another tie or a position | when to switch
-// Free flow from standing: you need a grip before a takedown. first: the grips you can take straight away. The rest (Russian tie, double underhooks and so on) come from those.
-// defend: the only moves from standing that need no grip of your own. Every other standing move has to be in some tie's open list.
-window.TIEUP={first:['collar','wrist','colsleeve','underhook','overunder'],defend:['b24','b25','b188','b189','b190','b191','b192'],mine:['collar','wrist','colsleeve','underhook','overunder','russian','doubleunder','whizzer','bodylock']};
+// Free flow from standing: most takedowns need a grip first. first: the grips you can take straight away. The rest (Russian tie, double underhooks and so on) come from those.
+// defend: moves from standing that need no grip of your own. Every other standing move has to be in some tie's open list.
+// open: leg attacks you can also shoot from open space. clip is the version with no grip, and first replaces the words for step 1, which talk about a grip.
+window.TIEUP={open:{b26:{clip:'b26o',first:'No grip. Fake high so their hands come up'},b23:{clip:'b23o',first:'No grip. Circle until their lead leg is close, or wait for them to reach'},b97:{clip:'b97o',first:'No grip. Wait for them to reach, or fake high'}},first:['collar','wrist','colsleeve','underhook','overunder'],defend:['b24','b25','b188','b189','b190','b191','b192'],mine:['collar','wrist','colsleeve','underhook','overunder','russian','doubleunder','whizzer','bodylock']};
 window.SETUPS=(t=>{const o={};let m;for(const l of t.trim().split('\n')){const a=l.split(' | ');if(l[0]==='@'){o[a[0].slice(1)]=m={p:a[1],n:a[2],is:a[3],key:[],they:[],open:[],go:[]};continue}
   const [k,...r]=a;if(k==='how')m.how=r[0].split(' / ');else if(m[k])m[k].push(r);else m[k]=r[0]}return o})(`
 @russian | stand | Russian tie | Both of your hands control one of their arms, with your chest tight to their shoulder. Also called a two-on-one.
