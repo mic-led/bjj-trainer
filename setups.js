@@ -402,7 +402,8 @@ key | Toes together | Feet close behind their back or by the ribs, so they can't
 key | Lean forward, hands ready | Stay ready to post, because it's easier to be bridged up here.
 bad | Climbing while they're bridging. Wait until they land.
 feel | Their elbows are up by their ears.
-they | They bridge hard | Post out in front and stay high
+they | They bridge hard | Post past their head, ride it, then climb back up
+they | They get an elbow back inside | Settle back to mount before the knee follows
 they | They turn to the side | Go to technical mount
 open | b20 | Armbar | When a hand comes up to push. | A hand comes up to push you
 open | b51 | Cross collar choke | One hand deep, then the other. | Their collar is open
@@ -412,12 +413,15 @@ go | smount | You have an arm hugged tight.
 go | techmount | They turn onto their side.
 go | lowmount | They bridge hard and you need your base back.
 go | giftwrap | They turn away with an arm by their neck.
-@smount | mount-top | S-mount | From high mount, one knee is by their head and the other shin curves across under the armpit.
+@smount | highmount | S-mount | You sit on one shoulder, with that side's knee at their ear and your other foot tucked under the far armpit.
 why | You sit right on the shoulder, so the armbar has almost no distance left to travel.
-how | Hug the arm you want / Slide one knee up beside their head / Turn the other foot in under the far armpit / Sit your weight onto the chest and shoulder
+how | Hug one arm to your chest / Slide that knee around the shoulder and up to their ear / Step your other foot in under the far armpit / Sit down on the shoulder and squeeze
+key | Knee to the ear | Touching it, with your shin folded behind the shoulder. A gap there is where the arm gets out.
+key | Heel to the ribs | Your far foot is flat on the mat right under the armpit, and your shin presses on them.
+key | Chest over the arm | Both forearms wrap theirs. There's no space between their arm and your chest.
 key | Heavy on the shoulder | Your seat stays on them the whole time. Rising up lets the elbow out.
 key | Knees pinch | The knees squeeze the arm between them.
-key | Lean to the head | Your weight leans toward the head side, so the other leg is free to move.
+key | Lean before you swing | For the armbar, lean toward their far knee. That takes the weight off the leg by their head.
 bad | Sitting back too early. You lose the top position and the arm.
 feel | The arm is stuck even with your hands off it.
 they | They lock their hands | Use a mounted triangle or break the grip with your legs
@@ -1156,6 +1160,8 @@ side-top|Hold them flat until they make a mistake, then mount or submit.|Through
 kob|Make them push, and attack what they push with.|All on the shin across their belly. Other foot wide.|To push your knee off and get to their side.|Shin across / Post wide / Pull up on the grips / Attack the push|Sitting your weight back on the floor foot.
 turt-top|Take the back or flatten them.|On their upper back, through your chest.|To stand, roll or get back to guard.|Chest on / Seatbelt / Break one corner / Hooks in|Riding too high over their shoulders.
 mount-top|Stay on top, climb, then attack the arms and neck.|On their hips when they move, on their chest when they rest.|To trap an arm and bridge, or get a knee inside.|Ride the bridge / Climb past the elbows / Isolate an arm or the neck / Attack twice|Leaning forward on straight arms.
+highmount|Keep their elbows above your knees and attack what sticks up.|On their chest, not their belly. Hands ready to post.|To bridge you forward, or slip an elbow back inside your knee.|Sit tall / Squeeze your knees in / Wait for a hand or an elbow / Attack it|Climbing or attacking while they're bridging. Wait until they land.
+smount|Hold one shoulder and the head so they can't turn, then take the arm.|Straight down through your seat onto their shoulder.|To pull the hugged arm out, or turn away from you.|Hug the arm / Knee to the ear / Heel to the ribs / Squeeze, then attack|Sitting on their belly, or leaving a gap at the head.
 back-top|Keep chest contact and win the neck.|Pulled toward your chest. They rest on you.|Both shoulders on the mat, facing you.|Seatbelt / Hooks / Win the hand fight / Choke|Going for the choke while the hooks are loose.
 guard-bot|Break their posture, make an angle, attack.|On your shoulders, with your hips light and moving.|To sit up straight and open your legs.|Break posture / Control an arm / Angle your hips / Attack, then switch|Lying flat and square, holding on.
 open-bot|Keep your feet or grips on them, then off balance them.|On your side or seat, with your hips free.|To pin your legs and go around.|Get grips / Feet on / Move them / Sweep or stand up|Letting go of every grip at once.

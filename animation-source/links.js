@@ -8,6 +8,7 @@ const open=require('./library/clip'),A={};for(const [k,m] of Object.entries({...
 const page=fs.readFileSync(__dirname+'/../index.html','utf8'),part=(a,b)=>{const i=page.indexOf(a);return page.slice(i,page.indexOf(b,i))};
 const POSE=new Function(part('const POSE=','// counters')+';return POSE')();
 const ALSO=new Function(part('const ALSO=','const tn=')+';return ALSO')();
+const LATE=new Function(part('const LATE=','// counters')+';return LATE')(),start=(k,id)=>LATE[k+'>'+id]||0;
 const tree=page.match(/const TREE=`([\s\S]*?)`;/)[1].trim().split('\n');
 const STOP=new Function(fs.readFileSync(__dirname+'/../player.js','utf8').match(/const STOP=\{.*?\};/)[0]+';return STOP')();
 // node links.js sides: only the switches between types of side control, kept beside the rest
@@ -19,10 +20,10 @@ const {SETUPS:SET,TIEUP:TIE}=tied;
 for(const l of tree){if(l[0]==='@'){from=l.slice(1);continue}const a=l.replace(/^- /,'').split(' > '),id=l[0]==='-'?ALSO[a[1]]:a[3];if(l[0]!=='-'){main=id;if(id)LAND[id]??=a[2]}
   // from standing, only the moves that need no grip start straight from the neutral stance
   if(from==='stand'&&!TIE.defend.includes(main)){if(l[0]!=='-'&&A[id])joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2]);continue}
-  if(A[id]){joins.add(from+'>'+id+':0:0');if(a[2]!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2])}else if(a[2]!=='tap'&&a[2]!==from)pairs.add(from+'>'+a[2])}
+  if(A[id]){joins.add(from+'>'+id+':'+start(from,id)+':0');if(a[2]!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2])}else if(a[2]!=='tap'&&a[2]!==from)pairs.add(from+'>'+a[2])}
 // moves.js holds the rest of the moves, which join the same way once they have an animation
 const extra={};new Function('window',fs.readFileSync(__dirname+'/../moves.js','utf8'))(extra);
-for(const {id,p,to} of extra.MOVES){LAND[id]??=to;if(!A[id])continue;if(p!=='stand'||TIE.defend.includes(id))joins.add(p+'>'+id+':0:0');if(to!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+to)}
+for(const {id,p,to} of extra.MOVES){LAND[id]??=to;if(!A[id])continue;if(p!=='stand'||TIE.defend.includes(id))joins.add(p+'>'+id+':'+start(p,id)+':0');if(to!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+to)}
 // standing grips: into each one, from one to the next, and into the takedowns it opens
 for(const t of TIE.first)joins.add('stand>'+t);
 for(const t of TIE.mine){joins.add(t+'>stand');for(const [id,,,,to] of SET[t].open)joins.add(t+'>'+(A[id]?id+':0:0':to||LAND[id]));for(const [g] of SET[t].go)joins.add(t+'>'+(TIE.mine.includes(g)||!SET[g]?g:SET[g].p))}
