@@ -1,6 +1,6 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 118 moves and pictures of most positions.
+A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 124 moves and pictures of most positions.
 
 ## Files
 
@@ -41,11 +41,11 @@ These clips are not checked by hand. When one needs a real fix, make `moves/<id>
 
 ## Who is doing what
 
-**Still to animate:** b7 knee shield and b8 scissor sweep, then any move not in `poses.js` or `poses2.js`. Make a new file in `animation-source/moves/` for each. For move-only work, only touch your move files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
+**Still to animate:** b51 cross collar choke from mount (`moves/b51.js` is started, but its head rises at step 3 where the step says to lower it, so it is not in `poses.js` yet), then any move not in `poses.js` or `poses2.js`. Make a new file in `animation-source/moves/` for each. For move-only work, only touch your move files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
 
-**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break, b129 S-mount armbar, b133 high mount climb.
+**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break, b129 S-mount armbar, b133 high mount climb, b7 knee shield, b8 scissor sweep, b100 anaconda, b127 cross collar choke, b134 kimura from mount, b135 body triangle.
 
-The library has no gi chokes, no americana and no body triangle, so those are the best ones to make by hand: b51 cross collar choke from mount, b127 cross collar choke, b135 body triangle, b100 anaconda, b134 kimura from mount.
+The library has no gi chokes, lasso or K-guard, so those are the best ones to make by hand.
 
 The written steps for every move are in the `C` array in `index.html`. Each animation has one pose per written step. `VIEW` in `player.js` sets a starting camera angle for a move.
 
