@@ -80,7 +80,7 @@ re They do nothing | b64 | Cross collar choke | Second hand goes over the first 
 re One hand comes up to fight the grip | b11 | Armbar | That elbow just left their ribs.
 re Both hands grab your arm | b8 | Scissor sweep | No hands left to post with.
 # Tip them side to side | Their knee gets light, but doesn't leave the mat
-do Squeeze your knees on their ribs / Roll your hips a little to the left, and pull that way / Let them settle, and then roll right / Speed up on the third one
+do Squeeze your knees on their ribs / Roll your hips a little to one side, and pull that way / Let them settle, and then roll the other way / Speed up on the third one
 why They brace against each tip, and the brace is always one beat late. By the third, they're pushing the way you're about to go.
 f > Rn | to:Ln | Hips and knees steer | Both knees move together, like turning a wheel.
 f o pLk | - | This knee takes the weight | The other one is light for a moment. That's the side that lifts.
