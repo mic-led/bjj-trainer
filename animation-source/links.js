@@ -57,6 +57,30 @@ function link(a,b0,way=0){
   let jump=0,worst=0;F.forEach((f,i)=>{worst=Math.min(worst,pen(f)[0]);if(i)f.forEach((x,j)=>[...x.E,...x.J].forEach((v,t)=>jump=Math.max(jump,v.distanceTo([...F[i-1][j].E,...F[i-1][j].J][t]))))});
   return {F,miss,jump,worst};
 }
+// Lead-ins worth a slower, steadier take, and how many frames they get. The path stays the one link() found.
+// behind: this arm of yours (0 right, 1 left) goes round behind their back, never through them.
+const GLIDE={'back-top>b207:0:0':{count:125,behind:1}};
+// Spread a path out so nothing moves faster than it has to: frames go where the most movement is, then corners are rounded
+// off and any contact that opens up is cleared. A limb that had to hurry round the other person now has the time.
+function glide(r,{count,behind}){
+  const far=(f,g)=>Math.max(...f.flatMap((x,j)=>[...x.E,...x.J,x.h].map((v,i)=>v.distanceTo([...g[j].E,...g[j].J,g[j].h][i]))));
+  const mixed=(A,B,t)=>A.map((x,j)=>{const y=B[j],m=(a,b)=>a.map((v,i)=>v.clone().lerp(b[i],t));return {...x,h:x.h.clone().lerp(y.h,t),q:x.q.clone().slerp(y.q,t),E:m(x.E,y.E),J:m(x.J,y.J),sh:m(x.sh,y.sh),s:x.s+(y.s-x.s)*t}});
+  const spread=src=>{const cum=[0],F=[];for(let i=1;i<src.length;i++)cum.push(cum[i-1]+Math.max(.6,far(src[i],src[i-1])));
+    for(let n=0,k=0;n<count;n++){const d=cum.at(-1)*n/(count-1);while(k<src.length-2&&cum[k+1]<d)k++;F.push(mixed(src[k],src[k+1],Math.min(1,(d-cum[k])/(cum[k+1]-cum[k]))))}return F};
+  let F=spread(r.F.map(f=>f.map(copy)));
+  // keep an arm that passes behind their back outside their ribs, always on the back side
+  const skirt=()=>{if(behind==null)return;for(const [me,them] of F)for(const [L,room] of [['J',17.5],['E',17]]){const v=me[L][behind],l=local(them,v);if(l.y<-8||l.y>52||l.z<-9)continue;const x=Math.max(-6,Math.min(6,l.x)),d=V(l.x-x,0,l.z+5),n=Math.hypot(l.x-x,l.z);if(n>=room)continue;
+      const edge=Math.min(1,(l.y+8)/8,(52-l.y)/8,(l.z+9)/7);d.normalize().multiplyScalar((room-n)*edge);v.add(d.applyQuaternion(them.q))}};
+  const soften=W=>{const O=F.map(f=>f.map(copy)),n=F.length,at=k=>O[Math.max(0,Math.min(n-1,k))];for(let k=1;k<n-1;k++){const w=Math.min(W,k,n-1-k);F[k].forEach((x,j)=>{let t=0;const z=()=>V(0,0,0),h=z(),E=x.E.map(z),J=x.J.map(z),sh=x.sh.map(z),q=[0,0,0,0];
+    for(let d=-w;d<=w;d++){const y=at(k+d)[j],g=Math.exp(-d*d/(w*w*.35+.01)),c=y.q.dot(x.q)<0?-g:g;t+=g;h.addScaledVector(y.h,g);y.E.forEach((v,i)=>E[i].addScaledVector(v,g));y.J.forEach((v,i)=>J[i].addScaledVector(v,g));y.sh.forEach((v,i)=>sh[i].addScaledVector(v,g));q[0]+=y.q.x*c;q[1]+=y.q.y*c;q[2]+=y.q.z*c;q[3]+=y.q.w*c}
+    x.h=h.multiplyScalar(1/t);x.E=E.map(v=>v.multiplyScalar(1/t));x.J=J.map(v=>v.multiplyScalar(1/t));x.sh=sh.map(v=>v.multiplyScalar(1/t));x.q.set(...q).normalize()})}};
+  for(const W of [9,8,7,6,5,4]){skirt();soften(W);reset();remember(F[0]);for(let k=1;k<F.length-1;k++){for(let i=0;i<14;i++){lens(F[k]);hits(F[k]);floor(F[k])}for(let i=0;i<4;i++)lens(F[k]);remember(F[k])}}
+  soften(4);
+  // ease into the last pose, which doesn't move, then even out the pace once more
+  const EASE=12,Z=F.at(-1).map(copy);for(let k=F.length-1-EASE;k<F.length-1;k++){const e=(F.length-1-k)/EASE;F[k]=mixed(Z,F[k],e*(2-e))}
+  for(const W of [3,2]){soften(W);reset();remember(F[0]);for(let k=1;k<F.length-1;k++){for(let i=0;i<3;i++){lens(F[k]);hits(F[k]);floor(F[k])}for(let i=0;i<4;i++)lens(F[k]);remember(F[k])}}
+  F=spread(F);soften(3);for(let k=1;k<F.length-1;k++)for(let i=0;i<8;i++)lens(F[k]);
+  let jump=0,worst=0;F.forEach((f,i)=>{worst=Math.min(worst,pen(f)[0]);if(i)jump=Math.max(jump,far(f,F[i-1]))});return {...r,F,jump,worst}}
 const soft=id=>fs.existsSync(__dirname+'/moves/'+id+'.js')?require('./moves/'+id).rig?.soft:null;
 const ref=k=>POSE[k]||k,gap=(a,b0)=>{const P=pts(a),Q=pts(fit(a,b0));return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
 for(const p of joins){const [x,y]=p.split('>');if(gap(still(ref(x)),still(ref(y)))>14)pairs.add(p)}
@@ -68,7 +92,7 @@ if(process.argv[3]==='list'||process.argv[4]==='list'){console.log([...pairs].jo
 const out=MISS?had.LINKS:{};if(ONLY||ONE){const old={};new Function('window',fs.readFileSync(__dirname+'/../links.js','utf8'))(old);Object.assign(out,old.LINKS)}
 let rows=[];
 for(const p of pairs){const [x,y]=p.split('>'),tries=[];rig.setSoft(Object.assign({},...[x,y].map(r=>soft(ref(r).split(':')[0]))));for(const way of [0,1,2,3]){tries.push(link(still(ref(x)),still(ref(y)),way));const back=link(still(ref(y)),still(ref(x)),way);back.F.reverse();back.back=1;tries.push(back)}
-  const score=t=>t.miss+t.jump*.5-t.worst*5,r=tries.sort((a,b)=>score(a)-score(b))[0];rows.push([p,r.miss,r.jump,r.worst]);
+  const score=t=>t.miss+t.jump*.5-t.worst*5,best=tries.sort((a,b)=>score(a)-score(b))[0],r=GLIDE[p]?glide(best,GLIDE[p]):best;rows.push([p,r.miss,r.jump,r.worst]);
   if(r.miss<30){const keep=r.F.filter((_,i)=>i%2===0||i===r.F.length-1),buf=[];for(const f of keep)for(const b of f){for(const v of [b.h,...b.J,...b.E,anchor(b,0),anchor(b,1)])buf.push(...v.toArray().map(n=>Math.round(n*40)));buf.push(...b.q.toArray().map(n=>Math.round(n*30000)),Math.round(b.s*1000))}
     out[p]=Buffer.from(new Int16Array(buf).buffer).toString('base64')}}
 rows.sort((a,b)=>b[1]-a[1]).forEach(r=>console.log(r[0].padEnd(24),'misses by',r[1].toFixed(0).padStart(3),'jump',r[2].toFixed(0).padStart(3),'overlap',(-r[3]).toFixed(1)));
