@@ -1206,7 +1206,7 @@ tip If they sit, you stand.
 why All they can do is defend their foot. They gave you the top to save it.
 - They come up at the same time > Pull the leg and tip them back over > open-top
 - They pull the foot free > Get your grips and stay on top > open-top
-@b207 | back-top | Calf slicer | You have the truck and their leg is folded over your shin | tap | Leg locks
+@b207 | back-top | Calf slicer | They're on their knees and you've laced one of their legs between yours | tap | Leg locks
 Lock your legs around the leg you have | Your shin sits right behind their knee. ! Having your shin down at the ankle.
 Roll to your side with them | Their back is to you and their hips can't turn. ! Rolling before the lock.
 Reach for their foot with both hands | Hold it by the toes or the instep. ! Reaching for their arm.

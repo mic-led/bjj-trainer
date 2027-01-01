@@ -21,7 +21,7 @@ const extra={};new Function('window',fs.readFileSync(__dirname+'/../moves.js','u
 for(const {id,p,to} of extra.MOVES)if(A[id]){joins.add(p+'>'+id+':0:0');if(to!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+to)}
 const body=p=>{const b={h:p.points[0].clone(),J:p.points.slice(1,5).map(v=>v.clone()),E:p.points.slice(5,9).map(v=>v.clone()),q:p.q.clone(),s:p.s,spine:p.spine?.clone(),sh:[0,1,2,3].map(()=>V(0,0,0))};
   for(const j of [0,1]){const d=p.points[9+j].clone().sub(anchor(b,j)).applyQuaternion(b.q.clone().invert());if(b.spine)d.applyQuaternion(b.spine.clone().invert());b.sh[j]=d}return b};
-const still=r=>{const [id,i,sw]=r.split(':'),m=A[id],f=decode(m)[m.i[Math.min(+i,m.i.length-1)]].map(body);return sw==='1'?[f[1],f[0]]:f};
+const still=r=>{const [id,i,sw]=r.split(':'),m=A[id],f=decode(m)[+i?m.i[Math.min(+i,m.i.length-1)]:0].map(body);return sw==='1'?[f[1],f[0]]:f};
 const pts=S=>S.flatMap(b=>[b.h,...b.J.slice(2),...b.E.slice(2),anchor(b,0),anchor(b,1)]);
 const turn=(S,q,t)=>S.map(b=>{const m=v=>v.clone().applyQuaternion(q).add(t);return {...b,h:m(b.h),J:b.J.map(m),E:b.E.map(m),q:q.clone().multiply(b.q),sh:b.sh.map(v=>v.clone())}});
 const fit=(a,b)=>{const P=pts(a),Q=pts(b),c=X=>X.reduce((t,v)=>t.add(v),V(0,0,0)).divideScalar(X.length),p=c(P),q=c(Q);let d=0,x=0;P.forEach((u,i)=>{const ax=u.x-p.x,az=u.z-p.z,bx=Q[i].x-q.x,bz=Q[i].z-q.z;d+=ax*bx+az*bz;x+=ax*bz-az*bx});
