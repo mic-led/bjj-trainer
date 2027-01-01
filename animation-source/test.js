@@ -308,3 +308,23 @@ test('anatomy diagnostics identify rotation between stops and missing support',(
   for(const b of air)for(const v of [b.h,...b.J,...b.E])v.y+=300;
   assert.equal(mobility.balance(rig,air),null);
 });
+
+// Clips brought in from GrappleMap: they open, move without snapping, keep limb lengths and don't sink into each other at a step.
+{
+  const lib={},fs=require('fs'),open=require('./library/clip'),picks=require('./library/picks');
+  new Function('window',fs.readFileSync(__dirname+'/../poses2.js','utf8').replace(/^for\(.*$/m,''))(lib);
+  test('every library pick has a clip and no hand-made move is replaced',()=>{
+    assert.deepEqual(Object.keys(lib.POSES2).sort(),[...Object.keys(picks.stills),...Object.keys(picks.moves)].sort());
+    for(const id of Object.keys(picks.moves))assert.ok(!w.POSES[id],id+' already has its own animation');
+  });
+  test('library clips play smoothly with whole limbs',()=>{
+    for(const [id,m] of Object.entries(lib.POSES2)){
+      const F=decode(open(m)),far=(a,b)=>a.distanceTo(b);
+      F.forEach((pair,k)=>pair.forEach((p,j)=>{
+        for(let i=1;i<9;i++){const jump=k?far(p.points[i],F[k-1][j].points[i]):0;assert.ok(jump<13,id+' jumps '+jump.toFixed(1)+' at '+k)}
+        for(const [e,h] of [[1,5],[2,6],[3,7],[4,8]]){const want=e<3?31:44,L=far(p.points[e],p.points[h]);assert.ok(Math.abs(L-want)<3,id+' limb '+L.toFixed(1)+' at '+k)}
+      }));
+      for(const k of m.i){const pair=F[k].map(p=>sample(p,p,0)),gap=-rig.pen(pair)[0];assert.ok(gap<4.5,id+' overlaps '+gap.toFixed(1)+' '+rig.pen(pair)[1]+' at '+k)}
+    }
+  });
+}

@@ -91,7 +91,7 @@ const solve=(S,G,C,n,m,AL=[])=>{HELD=[new Set(),new Set()];AL.forEach(([t,w])=>{
   for(let i=0;i<m;i++){for(const b of S)for(let k=0;k<4;k++)if(!HELD[S.indexOf(b)].has('J'+k))b.J[k].lerp(ideal(b,k),.02);if(i<m*.8)attach(S,AL.map(([t,w])=>[t,w*.8]));if(i<m*.6)C.forEach(([c,w])=>pull(S,c,.25*w));lens(S);hits(S);floor(S);if(i>8&&i>m*.6&&pen(S)[0]>-.35)break}lens(S)};
 const copy=b=>({pin:b.pin,sh:b.sh.map(v=>v.clone()),h:b.h.clone(),q:b.q.clone(),s:b.s,E:b.E.map(v=>v.clone()),J:b.J.map(v=>v.clone())});
 const rig={T,V,toe,seat,loc,anchor,caps,pick,best,near,selfOK,selfK,SELF,pen,LEN,parse,patt,localPoint,
-  lens,hits,floor,remember,pull,attach,reset:()=>{SIDE=new Map()}};
+  lens,hits,floor,remember,pull,attach,reset:()=>{SIDE=new Map()},sides:m=>m?SIDE=m:SIDE};
 {const j=require('./joints');rig.twist=(b,i)=>j.twist(rig,b,i);rig.ease=(b,i,k)=>LOOSE?0:j.ease(rig,b,i,k)}
 rig.setLoose=setLoose;rig.setSoft=setSoft;rig.give=give;
 module.exports=rig;

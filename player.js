@@ -451,8 +451,13 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     return T.MathUtils.clamp(turn,-1,1);
   }
   // unpack a move: per body 11 points (hip, 2 elbows, 2 knees, 2 hands, 2 feet, 2 shoulders), a rotation and the knee spread
-  const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id]||{d:LINKS[id],i:[],c:[]},b=Uint8Array.from(atob(m.d),c=>c.charCodeAt(0)),n=new Int16Array(b.buffer),F=[];
+  const ints=s=>new Int16Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+  // library clips hold every second frame: put the one between back, halfway
+  const fat=(n,w)=>{const o=new Int16Array(n.length*2-w);for(let i=0;i<n.length;i+=w){o.set(n.subarray(i,i+w),i*2);if(i)for(let j=0;j<w;j++)o[i*2-w+j]=(n[i-w+j]+n[i+j])/2}return o};
+  const cache={},load=id=>cache[id]||(cache[id]=(()=>{const m=A[id]||{d:LINKS[id],i:[],c:[]},n=m.half?fat(ints(m.d),76):ints(m.d),F=[];
     for(let i=0;i<n.length;i+=76)F.push([0,38].map(o=>{const a=n.subarray(i+o,i+o+38);return {v:Array.from({length:11},(_,k)=>V(a[k*3]/40,a[k*3+1]/40,a[k*3+2]/40)),q:new T.Quaternion(a[33],a[34],a[35],a[36]).normalize(),s:a[37]/1000}}));
+    // library clips keep the spine and foot tracks packed beside the joints
+    if(m.x&&!m.spine){const t=m.half?fat(ints(m.x),20):ints(m.x);m.spine=[];m.feet=[];for(let i=0;i<t.length;i+=10){m.spine.push(...t.subarray(i,i+4));m.feet.push(...t.subarray(i+4,i+10))}}
     if(m.spine) F.forEach((pair,k)=>pair.forEach((p,j)=>{
       p.spine=new T.Quaternion().fromArray(m.spine,8*k+4*j).normalize();
     }));
@@ -496,7 +501,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
       }
     }
     grips(F,m);
-    return {F,at:m.i,c:m.c}})());
+    return {F,at:m.i,c:m.c.map(l=>l.filter(c=>!c.q))}})());
   // How each hand holds on, for the one-piece bodies: turn the palm to the nearest surface within reach, on either
   // person, then close the fingers and thumb until they touch it. Smoothed over time so nothing pops.
   const near=(P,a,b,ra,rb)=>{const d=b.clone().sub(a),t=T.MathUtils.clamp(P.clone().sub(a).dot(d)/(d.lengthSq()||1),0,1),c=a.clone().addScaledVector(d,t);return {gap:P.distanceTo(c)-(ra+(rb-ra)*t),c}};
@@ -514,7 +519,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     // every other frame is enough, the ones between are blended
     const F=all.filter((_,f)=>f%2===0||f===all.length-1);
     // the contacts marked on a move say what a hand is there for, so near those steps it prefers that body part
-    const wants=(f,j,hand)=>{const o={};(m.c||[]).forEach((list,k)=>{const w=1-Math.abs(f-m.i[k])/18;if(w>0)for(const c of list||[]){const own=c.o?0:1;
+    const wants=(f,j,hand)=>{const o={};(m.c||[]).forEach((list,k)=>{const w=1-Math.abs(f-m.i[k])/18;if(w>0)for(const c of list||[]){if(c.w){if(j===1&&c.a===hand)o['1'+c.b]=Math.max(o['1'+c.b]||0,w);continue}const own=c.o?0:1;
       if(j===0&&c.a===hand)o[own+c.b]=Math.max(o[own+c.b]||0,w);if(j===own&&c.b===hand)o['0'+c.a]=Math.max(o['0'+c.a]||0,w)}});return o};
     // a move can ask for a palm to face the mat: how strongly, step by step
     const down=(f,j,hand)=>{const l=j===0&&m.palm?.[hand];if(!l)return 0;let k=0;while(k<m.i.length-2&&f>m.i[k+1])k++;return l[k]+(l[k+1]-l[k])*T.MathUtils.smoothstep(f,m.i[k],m.i[k+1])};
@@ -692,11 +697,13 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const litParts=c=>c.flatMap(k=>{const b=k[0]==='p'?them:you,n=k.replace('p','');return b.part[n]||b.part[n[0]+(n[1]==='e'?'f':'s')]||[]});
   // look for the nearest camera angle where nothing hides the spot
   const ray=new T.Raycaster(),clearView=p=>{you.g.updateMatrixWorld(true);them.g.updateMatrixWorld(true);let best=null;for(let i=0;i<12;i++)for(const e of [.35,.85,.08]){const a=az+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/6,d=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));ray.set(p.clone().addScaledVector(d,300),d.clone().negate());const h=ray.intersectObjects([you.g,them.g],true)[0],hid=h?Math.max(0,300-h.distance-16):0,s=hid*.05+Math.ceil(i/2)*.16+Math.abs(e-.35)*.3;if(!best||s<best.s)best={s,a,e}}return best};
+  // library moves travel, so frame the two people as they are now, not the whole trip
+  const snug=(f,p)=>Math.max(290,Math.min(520,(Math.max(...f.flatMap(b=>[...b.v,V(0,62,0).applyQuaternion(b.spine||new T.Quaternion()).applyQuaternion(b.q).add(b.v[0])]).map(v=>v.distanceTo(p)))+16)*3.05));
   const studyTick=now=>{const dt=Math.min(60,now-ST.last);ST.last=now;const F=mv.F,n=F.length-1;
     if(ST.go){const g=ST.go;g.t+=dt;const u=calm.matches?1:Math.min(1,g.t/g.ms),e=u*u*(3-2*u);ST.x=g.a+(g.b-g.a)*e;if(u>=1)ST.go=null;ST.dirty=true;box.dispatchEvent(new CustomEvent('study',{bubbles:true,detail:{x:ST.x}}))}
     else if(ST.loop){const l=ST.loop;l.t+=dt;const T1=Math.max(1700,(l.b-l.a)*85),t=l.t%(T1+1300),u=Math.max(0,Math.min(1,(t-500)/T1)),e=u*u*(3-2*u);ST.x=l.a+(l.b-l.a)*e;ST.dirty=true;box.dispatchEvent(new CustomEvent('study',{bubbles:true,detail:{x:ST.x,loop:1}}))}
     if(ST.dirty){const k=Math.min(n-1,Math.floor(ST.x));put(F[k].map((p,i)=>mix(p,F[k+1][i],ST.x-k)));ST.dirty=false}
-    const c=ST.foc,H=shownPose.map(p=>p.v[0]),p=c?spots(c):V((H[0].x+H[1].x)/2,Math.max(34,Math.max(...shownPose.map(p=>spotTop(p)))*.45),(H[0].z+H[1].z)/2),D=c?205:ST.wide,k=calm.matches?1:1-Math.pow(.0022,dt/1000),was=cx+cy+cz+dist+az+el;
+    const c=ST.foc,H=shownPose.map(p=>p.v[0]),p=c?spots(c):V((H[0].x+H[1].x)/2,Math.max(34,Math.max(...shownPose.map(p=>spotTop(p)))*.45),(H[0].z+H[1].z)/2),D=c?205:A[box.dataset.anim]?.lib?snug(shownPose,p):ST.wide,k=calm.matches?1:1-Math.pow(.0022,dt/1000),was=cx+cy+cz+dist+az+el;
     cx+=(p.x-cx)*k;cy+=(p.y-cy)*k;cz+=(p.z-cz)*k;dist+=(D-dist)*k;if(ST.view){az+=(ST.view.a-az)*k;el+=(ST.view.e-el)*k;if(Math.abs(ST.view.a-az)+Math.abs(ST.view.e-el)<.01)ST.view=null}
     if(Math.abs(cx+cy+cz+dist+az+el-was)>.01)dirty=true;
     if(c){const g=.62+.38*Math.sin(now/260);for(const m of litParts(c)){m.color.copy(m.userData.c||(m.userData.c=m.color.clone())).lerp(GLOW,.5*g+.15);m.emissive.copy(GLOW);m.emissiveIntensity=.22*g}dirty=true}};
@@ -730,7 +737,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
     open(b){if(box===b)return;ST.on=false;ST.foc=null;dim();FL.on=false;FL.q=[];FL.seg=null;cz=0;ground.position.set(0,0,0);ground.scale.set(1,1,1);sun.position.set(120,320,200);sun.target.position.set(200,0,0);lines.forEach((l,i)=>{l.scale.z=1;l.position.set(85+i*120,.1,0)});box?.querySelector('.stage')?.classList.remove('live');if(box)[...li].forEach(e=>e.classList.remove('on'));
       box=b;const st=b.querySelector('.stage');st.append(wrap);st.classList.add('live');li=b.parentElement.querySelector('ol')?.children||[];
       const still=b.dataset.still?.split(':');swap=still?.[2]==='1';once='once' in b.dataset;mv=load(still?still[0]:b.dataset.anim);cons=mv.c;S=mv.at.map(i=>mv.F[i]);if(still){S=[S[+still[1]]||S[S.length-1]];cons=[[]]}
-      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;[az,el]=still?(SVIEW[still[0]]||[.5,.36]):VIEW[b.dataset.anim]||[.5,.36];goal=null;t0=performance.now();put(S[0]);
+      const pts=S.flatMap(s=>s.flatMap(p=>[p.v[0],p.v[0].clone().add(V(0,62,0).applyQuaternion(p.spine||new T.Quaternion()).addScaledVector(UP,23).applyQuaternion(p.q)),p.v[7],p.v[8]])),xs=pts.map(p=>p.x),top=Math.max(...pts.map(p=>p.y)),lo=Math.min(...xs),hi=Math.max(...xs);cx=(lo+hi)/2;cy=top*.46;dist=Math.max(330,(hi-lo)*1.75+60,top*2.35+130);cur=0;path=[];run=!calm.matches&&!still;const own=A[still?still[0]:b.dataset.anim];if(own?.lib){const zs=pts.map(p=>p.z);const z=still?.82:1;dist=z*Math.max(300,Math.hypot(hi-lo,Math.max(...zs)-Math.min(...zs))*1.5+60,top*2.2+130)}[az,el]=(still?SVIEW[still[0]]:VIEW[b.dataset.anim])||own?.v||[.5,.36];goal=null;t0=performance.now();put(S[0]);
       const control=box.querySelector('[data-force]');
       if(control)control.onclick=()=>this.force(!forces);
       this.force(false);this.fade(false);mark();flash()},
