@@ -266,23 +266,6 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 5 | W-pC | Sit on the chest | Your seat is on their chest, not their belly. They feel it every time they breathe in.
 5 | C | Tall, hands free | Sit up with your hands ready to post. You're higher now, so a bridge moves you more.
 5 ! Sliding back down to the belly. Their elbows come right back in.
-@b129 | From the S your hips are already on their shoulder. When you lie back there's no gap for the elbow to slip through. | The arm stays stuck to you even if you let go with your hands.
-1 | Lh-pRu | Lift one elbow | Get your hand under the elbow and bring it up off the ribs. You need it above your knee.
-1 | W | Stay high | Sit high on the chest. From down on the belly your knee can't reach their head.
-1 ! Prying the arm with one hand from low mount.
-2 | Ls-pRu | Shin behind the shoulder | Slide that knee up beside their head. Your shin sits behind the shoulder and holds it off the mat.
-2 | Rh-pRf | Keep the arm | Hold the forearm to your chest as you climb, so the elbow can't drop back.
-2 ! Leaving the knee down by their hip. There's no S without it.
-3 | Rk | Foot under the far armpit | Plant your other foot tight against the far ribs, right under the armpit. That's the second curve of the S.
-3 | W-pRu | Turn and sit | Turn your hips toward the far side and sit your weight down through the shoulder.
-3 ! Sitting on the belly. You feel balanced but the shoulder is free to turn.
-4 | Rh-Lh-pRf | Hug, don't hold | Wrap both arms around the forearm and squeeze it to your chest.
-4 | H | Lean over the head | Put your weight toward the head side. That takes the weight off the leg you're about to move.
-4 ! Leaning back before the leg goes over. They sit up into you.
-5 | Lk-pH | Around the head | The foot goes up and over the top of the head, then down on the far side. Clear the face, don't kick it.
-5 | W-pRu | Seat stays on | Your hips turn on the shoulder and never leave it. Lie back only once the leg is down.
-5 | Rn-Ln | Knees pinched | Close your knees on the arm before you lift your hips.
-5 ! Falling back with loose knees. The elbow slides out and you're on the bottom.
 @b21 | Your upper arm closes one side of the neck and your forearm closes the other. No pressure goes on the throat. | Your elbow is under their chin, and your chest is stuck to their back.
 1 | Rh-Lh | Hands clasped | The over arm and the under arm meet on their chest and lock. That clasp is the seatbelt.
 1 | Rk-pRt | Hooks inside | Heels inside the thighs, feet apart. Never cross your ankles.
