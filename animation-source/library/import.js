@@ -15,6 +15,9 @@ function align(prev,frames){let best=null;
     const err=Math.sqrt(a.reduce((t,v,i)=>t+put(v).distanceToSquared(b[i]),0)/a.length);if(!best||err<best.err)best={err,f:frames.map(f=>g(f).map(p=>p.map(put)))}}
   return best}
 function chain(t){let out=[],errs=[];for(const x of t){const back=x<0||Object.is(x,-0),n=Math.abs(x);let f=M[n].f.map(vec);if(back)f.reverse();if(!out.length){out=f;continue}const a=align(out.at(-1),f);errs.push(+(a.err*100).toFixed(0));out.push(...a.f.slice(1))}return {f:out,errs}}
+// the turn and slide that lay frame b over frame a, as a function for any frame of b's clip
+const fit=(a,b)=>{const P=a.flat(),Q=b.flat(),mean=X=>X.reduce((t,v)=>t.add(v),V(0,0,0)).divideScalar(X.length),p=mean(P),q=mean(Q);let s=0,c=0;P.forEach((u,i)=>{const X=u.x-p.x,Z=u.z-p.z,x=Q[i].x-q.x,z=Q[i].z-q.z;c+=x*X+z*Z;s+=z*X-x*Z});
+  const R=new T.Quaternion().setFromAxisAngle(V(0,1,0),Math.atan2(s,c));return f=>f.map(o=>o.map(v=>{const w=v.clone().sub(q).applyQuaternion(R).add(p);w.y=v.y;return w}))};
 const frame=(R,U)=>{const u=U.clone().normalize(),x=R.clone().addScaledVector(u,-R.dot(u)).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,u,x.clone().cross(u)))};
 const body=p=>{const q0=p.map(v=>v.clone().multiplyScalar(K)),hip=mid(q0[8],q0[9]),sh=mid(q0[10],q0[11]),core=q0[20];
   const q=frame(q0[9].clone().sub(q0[8]),core.clone().sub(hip).normalize().add(sh.clone().sub(hip).normalize())),up=frame(q0[11].clone().sub(q0[10]),sh.clone().sub(core));
@@ -72,11 +75,11 @@ const pack=(F,idx,extra)=>{const half=F.length>3;if(half){F=F.map(f=>f.map(copy)
   const x=[];for(const f of K2)for(const b of f)x.push(...b.spine.toArray().map(v=>Math.round(v*30000)),...b.feet.flatMap(v=>v.toArray().map(n=>Math.round(n*30000))));
   const s=a=>Buffer.from(new Int16Array(a).buffer).toString('base64');return {i:idx,c:idx.map(k=>holds(F[k])),d:s(buf),x:s(x),...(half?{half:1}:{}),...extra}};
 function build(id,p){
-  let {f,errs}=p.n!=null?{f:[vec(M[p.n].f[0])],errs:[]}:chain(p.t);if(p.you)f=f.map(trade);if(p.cut)f=f.slice(p.cut[0],p.cut[1]==null?undefined:p.cut[1]+1);if(p.hold)for(let i=0;i<p.hold;i++)f.push(f.at(-1));
+  let {f,errs}=p.made?{f:require('./made/'+p.made)({M,vec,trade,T,V,fit}),errs:[]}:p.n!=null?{f:[vec(M[p.n].f[0])],errs:[]}:chain(p.t);if(p.you)f=f.map(trade);if(p.cut)f=f.slice(p.cut[0],p.cut[1]==null?undefined:p.cut[1]+1);if(p.hold)for(let i=0;i<p.hold;i++)f.push(f.at(-1));
   const low=Math.min(...f.flatMap(x=>x.flat().map(v=>v.y)));const move=(a,b)=>Math.max(...a.flatMap((q,j)=>[4,5,6,7,8,9,12,13,14,15].map(k=>q[k].distanceTo(b[j][k]))))*K;
   // steps: evenly by how much moves, unless picks.js says where they fall
   const sum=[0];for(let k=1;k<f.length;k++)sum.push(sum[k-1]+Math.max(move(f[k-1],f[k]),1));
-  let st=f.length===1?[0]:(p.s||[0,.25,.5,.75,1]).map(s=>s*sum.at(-1)).map(d=>{let k=0;while(k<f.length-2&&sum[k+1]<d)k++;return +(k+(d-sum[k])/(sum[k+1]-sum[k])).toFixed(2)});
+  let st=f.length===1?[0]:p.k||(p.s||[0,.25,.5,.75,1]).map(s=>s*sum.at(-1)).map(d=>{let k=0;while(k<f.length-2&&sum[k+1]<d)k++;return +(k+(d-sum[k])/(sum[k+1]-sum[k])).toFixed(2)});
   // fill in between so nothing jumps, easing through each library pose
   const raw=[],at=[],cat=(a,b,c,d,t)=>a==null?0:.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
   for(let k=0;k<f.length;k++){at.push(raw.length);raw.push(f[k]);if(k<f.length-1){const n=Math.max(2,Math.ceil(move(f[k],f[k+1])/6)),A=f[Math.max(0,k-1)],D=f[Math.min(f.length-1,k+2)];for(let i=1;i<n;i++){const t=i/n;raw.push(f[k].map((q,j)=>q.map((v,m)=>V(...['x','y','z'].map(c=>cat(A[j][m][c],v[c],f[k+1][j][m][c],D[j][m][c],t))))))}}}
@@ -88,10 +91,10 @@ function build(id,p){
   if(F.length===1){F.push(F[0]);idx.push(1)}
   let jump=0;F.forEach((x,k)=>k&&x.forEach((b,j)=>[...b.E,...b.J].forEach((v,i)=>jump=Math.max(jump,v.distanceTo([...F[k-1][j].E,...F[k-1][j].J][i])))));
   const off=F.flatMap((x,k)=>x.flatMap((b,j)=>b.E.map((v,i)=>v.distanceTo((G[k]||G[0])[j].E[i])))),worst=-Math.min(...F.map(x=>r.pen(x)[0]));
-  const clip=pack(F,idx,{v:p.v||look(idx.map(k=>F[k])),lib:1});
+  const clip=pack(F,idx,{v:p.v||look(idx.map(k=>F[k])),lib:1,...(p.made?{made:1}:{})});
   console.log(id.padEnd(9),String(F.length).padStart(4),'frames','steps',idx.join(','),'| joins',errs.join(',')||'-','| overlap',worst.toFixed(1),'jump',jump.toFixed(0),'hands off',(off.reduce((a,b)=>a+b)/off.length).toFixed(1),'| at steps',idx.map(k=>(-r.pen(F[k])[0]).toFixed(0)+(r.pen(F[k])[0]<-3?r.pen(F[k])[1]:'')).join(' '),'| over 4:',Math.round(F.filter(x=>r.pen(x)[0]<-4).length/F.length*100)+'%');
   return clip}
-module.exports={build,chain,M};
+module.exports={build,chain,M,vec,trade,fit};
 if(require.main===module){const {moves,stills}=require('./picks'),only=process.argv[2]?.split(','),w={};try{new Function('window',fs.readFileSync(OUT,'utf8'))(w)}catch{}
   const old=w.POSES2||{},out={};for(const [id,p] of Object.entries({...Object.fromEntries(Object.entries(stills).map(([k,v])=>[k,typeof v==='number'?{n:v}:v])),...moves})){if(only&&!only.includes(id)){if(old[id])out[id]=old[id];continue}try{out[id]=build(id,p)}catch(e){console.log(id,'FAILED',e.message)}}
   fs.writeFileSync(OUT,'// Poses brought in from GrappleMap (public domain) by animation-source/library/import.js. Do not edit by hand.\nwindow.POSES2={\n'+Object.entries(out).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n};\nfor(const k in POSES2)(window.POSES||={})[k]??=POSES2[k];\n')}

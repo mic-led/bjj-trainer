@@ -9,9 +9,9 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree that opens 
 - `person.js`: generated. The one-piece body in a gi, which is the main one, made from MakeHuman's base body (CC0) by `animation-source/person/build.py`. It reads the same poses as the simple bodies, so new moves work with it by themselves. Its hands are worked out in `grips()` in `player.js`: they go for the contacts marked on each step, so mark a contact (`Rh` on `Ls`, for example) when a hand should hold something. The **Simple** button on the study page brings back the old bodies.
 - `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
 - `study.js`: the detailed notes for study mode, two details and one common mistake per step. The format is at the top of the file.
-- `poses2.js`: generated. 50 position pictures and 96 moves brought in from [GrappleMap](https://github.com/Eelis/GrappleMap), a public domain grappling library by Eelis van der Weegen and contributors. `animation-source/library/import.js` writes it. A move with its own file in `moves/` always wins over the library one.
+- `poses2.js`: generated. 50 position pictures and 97 moves brought in from [GrappleMap](https://github.com/Eelis/GrappleMap), a public domain grappling library by Eelis van der Weegen and contributors. `animation-source/library/import.js` writes it. A move with its own file in `moves/` always wins over the library one.
 - `moves.js`: 121 moves with written steps (b87 to b207): steps, details, mistakes, why they work and what to do when they're countered. They join the drills, tree, flow and study pages by themselves. The format is at the top of the file.
-- `setups.js`: 72 ties, grips, guards and versions of positions. A new one also needs its id in `FAMILY`, `ONTOP` or `STUCK` in `index.html` to show on the tree (ties are added by themselves). It covers how each position works (Russian tie, De La Riva, S-mount and so on), and step details for moves that aren't in 3D yet.
+- `setups.js`: 72 ties, grips, guards and versions of positions. A new one also needs its id in `FAMILY`, `ONTOP` or `STUCK` in `index.html` to show on the tree (ties are added by themselves). It covers how each position works (Russian tie, De La Riva, S-mount and so on), and step details for the moves with no pinned notes in `study.js`.
 - `forces.js`: how each move works. Leverage, timing and the force arrows for each step of the 3D moves, and a short reason for the rest. The arrows use the same body part codes as `study.js`.
 - `openers.js`: small adjustments that make a stable partner react, what each reaction opens, and arrows for the 3D view. Closed guard so far.
 - `sides.js`: the eight types of side control with advantages, disadvantages and switches. The poses are stills in `animation-source/moves/sc*.js`. `node links.js sides` rebuilds only the motion between them, and `node links.js b9` only the motion into and out of one move.
@@ -37,13 +37,27 @@ Always name the moves you changed (`node build.js b21,b1`). The others stay as t
 
 `library/picks.js` says which GrappleMap positions and transitions make up each picture and move, who is you, and where the five steps fall. `T(...)` means you are the library's first person, `B(...)` the second. A minus sign plays a transition backwards, and `at(0,.2,.5,.8,1)` moves the steps. `import.js` lines the transitions up, fits them to our bodies, fills in frames and pushes bodies apart. It uses the library pose to know which side of each other two limbs belong on, works out what each hand is holding, and picks a camera side. It prints the overlap, the biggest jump and how far the hands moved from the library, so look at those first.
 
+When the library doesn't have a move, write the missing poses in `library/made/<id>.js` and use `{made:'<id>',k:[...]}` in `picks.js`, where `k` is the frame each step stops at. `library/stick.js` builds a pose from hips, hands, feet and a few directions, with GrappleMap's limb lengths. A made move can carry on with real library frames, and the top of the file says which frames are ours. `made/b8.js` (scissor sweep) is the example: our setup, then the roll from transition 1361.
+
 These clips are not checked by hand. When one needs a real fix, make `moves/<id>.js` for it as usual and build it, and the new one takes over. Free flow joins (`links.js`) use them too.
+
+`python3 library/view.py b8` draws the five steps with their text. `b8 all` shows the whole motion, `b8:3` shows one step from five sides, and `b8 sticks` shows the raw poses of a made move. Look at all of them before calling a move done.
+
+## Working at the same time
+
+More than one chat can add moves, each with its own list and its own branch.
+
+- Commit only `library/made/<id>.js` and your line in `library/picks.js`. `import.js` also rewrites `poses2.js`, so run `git checkout -- ../poses2.js` before you commit. Don't run or commit `links.js`.
+- One chat merges, rebuilds `poses2.js` and `links.js`, runs the tests and updates the app.
+- In the pull request, list what each pose is based on, every detail you added and anything you're unsure of. No coach has checked these, so don't guess. Say so.
+
+What has gone wrong before, so check for it: you flat on your back when the move is on your hip, a shin beside the body instead of across it, hands that stop short of the grip, the head going up when the step says down, and the wrong person drawn as you.
 
 ## Who is doing what
 
 **Still to animate:** b51 cross collar choke from mount (`moves/b51.js` is started, but its head rises at step 3 where the step says to lower it, so it is not in `poses.js` yet), then any move not in `poses.js` or `poses2.js`. Make a new file in `animation-source/moves/` for each. For move-only work, only touch your move files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
 
-**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break, b129 S-mount armbar, b133 high mount climb, b7 knee shield, b8 scissor sweep, b100 anaconda, b127 cross collar choke, b134 kimura from mount, b135 body triangle.
+**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break, b129 S-mount armbar, b133 high mount climb, b7 knee shield, b100 anaconda, b127 cross collar choke, b134 kimura from mount, b135 body triangle.
 
 The library has no gi chokes, lasso or K-guard, so those are the best ones to make by hand.
 
