@@ -196,7 +196,7 @@ W When they push your hips with straight arms, or right after a bridge lands.
 3 > W | to:pH | Hips follow the knees | Move your seat up with you, or your weight stays on the belly.
 4 > Rt | to:Lt | Squeeze in | Your thighs hold the ribs and the arms at the same time.
 5 > W | down | Heavy on the chest | The ribs have to lift you on every breath.
-5 < pW | up | Their bridge | From here it only lifts their hips. Your weight is too far up for it to tip you.
+5 < pW | up | Their bridge | You sit above their hips, so it pushes you forward and not to the side. Your hands catch it.
 @b21
 L Your arm closes like a nutcracker around the neck, and your back closes it.
 T The hand that is defending. There are two of their hands and you only have to beat one at a time.

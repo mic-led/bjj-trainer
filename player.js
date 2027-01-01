@@ -10,13 +10,13 @@
 // Study: W.study(box, id, pins) holds a move still. W.seek(frame, ms) moves through
 // it, W.focus(parts) flies the camera to body parts, W.loop(a, b) repeats a stretch.
 // (W.snap() and W.adopt(s) carry the same pose and camera from one box to another)
-// {link:'a>b', to:'b9:0:0'} (move to a pose) and {clip:'b9', end:3} (play a move)
+// {link:'a>b', to:'b9:0:0'} (move to a pose) and {clip:'b9', from:0, end:3} (play a move, or part of one)
 // from wherever the bodies are. It fires "flow" events: step, land, idle.
 // 3D moves live in poses.js: solved frames where the bodies rest against each other, and the contacts to light up.
 const A=window.POSES||{};
 // in the tree, stop here instead of the last step when that step is a counter or lands somewhere else
 const STOP={b16:2,b22:3,b24:3};
-const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],scns:[-1.7,.6],schip:[-1.7,.6],b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3],b133:[-1.05,.45],b129:[-1.9,.6]};
+const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],scns:[-1.7,.6],schip:[-1.7,.6],b16:[-1.7,.6],kob:[-.25,.3],b133:[-1.05,.45],b129:[-1.9,.6]};
 // starting camera (turn, height) for moves that are blocked from the usual side
 // moves where the camera turns between steps, so each step's detail faces you
 const TURN={b21:[[1.5,.45],[1.5,.45],[1.9,.45],[3.15,.45],[3.15,.45]],b9:[[-2.5,.5],[-2.5,.55],[-1.5,.4],[-1.1,.5],[-1.1,.5]],b10:[[-2.6,.36],[-2.5,.4],[-1.95,.6],[-1.5,.95],[-1.5,.95]]};
@@ -680,8 +680,8 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const flat=f=>f.map(p=>p.spine?p:{...p,spine:new T.Quaternion()});
   const apart=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b);return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
   const expand=it=>{const out=[];
-    if(it.clip){const m=load(it.clip),end=Math.min(it.end??9,m.at.length-1),X=fit(shownPose,m.F[0]);
-      for(let i=0;i<=end;i++){const f=i?m.F.slice(m.at[i-1],m.at[i]+1).map(g=>shift(g,X)):[m.F[0]].map(g=>shift(g,X));out.push({f,ms:i?Math.max(850,Math.min(2200,f.length*42)):450,step:i,id:it.clip,cons:m.c[i].map(c=>({...c,p:V(...c.p).applyQuaternion(X.R).add(X.t).toArray()})),hold:650})}}
+    if(it.clip){const m=load(it.clip),s=it.from||0,end=Math.min(it.end??9,m.at.length-1),a=m.F[m.at[s]],X=fit(shownPose,a);
+      for(let i=s;i<=end;i++){const f=i>s?m.F.slice(m.at[i-1],m.at[i]+1).map(g=>shift(g,X)):[shift(a,X)];out.push({f,ms:i>s?Math.max(850,Math.min(2200,f.length*42)):450,step:i,id:it.clip,cons:m.c[i].map(c=>({...c,p:V(...c.p).applyQuaternion(X.R).add(X.t).toArray()})),hold:650})}}
     else{const L=window.LINKS?.[it.link];if(L){const F=load(it.link).F,X=fit(shownPose,F[0]);out.push({f:F.map(g=>shift(g,X)),ms:1500})}
       out.push({to:it.to,ms:420});}
     if(it.land)out[out.length-1].land=it.land;return out};

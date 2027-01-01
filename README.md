@@ -1,6 +1,6 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 123 moves and pictures of most positions.
+A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 126 moves and pictures of most positions.
 
 ## Files
 
@@ -9,8 +9,8 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree that opens 
 - `person.js`: generated. The one-piece body in a gi, which is the main one, made from MakeHuman's base body (CC0) by `animation-source/person/build.py`. It reads the same poses as the simple bodies, so new moves work with it by themselves. Its hands are worked out in `grips()` in `player.js`: they go for the contacts marked on each step, so mark a contact (`Rh` on `Ls`, for example) when a hand should hold something. The **Simple** button on the study page brings back the old bodies.
 - `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
 - `study.js`: the detailed notes for study mode, two details and one common mistake per step. The format is at the top of the file.
-- `poses2.js`: generated. 51 position pictures and 99 moves brought in from [GrappleMap](https://github.com/Eelis/GrappleMap), a public domain grappling library by Eelis van der Weegen and contributors. `animation-source/library/import.js` writes it. A move with its own file in `moves/` always wins over the library one.
-- `moves.js`: 120 moves with written steps (b87 to b207, no b129): steps, details, mistakes, why they work and what to do when they're countered. They join the drills, tree, flow and study pages by themselves. The format is at the top of the file.
+- `poses2.js`: generated. 53 position pictures and 103 moves brought in from [GrappleMap](https://github.com/Eelis/GrappleMap), a public domain grappling library by Eelis van der Weegen and contributors. `animation-source/library/import.js` writes it. A move with its own file in `moves/` always wins over the library one.
+- `moves.js`: 123 moves with written steps (b87 to b210, no b129): steps, details, mistakes, why they work and what to do when they're countered. They join the drills, tree, flow and study pages by themselves. The format is at the top of the file.
 - `setups.js`: 72 ties, grips, guards and versions of positions. `TIEUP` in it holds the grip rule: from standing, free flow only offers a takedown once you hold a tie whose `open` list has it. Every new standing move needs a tie that opens it, or a place in `TIEUP.defend`. A test checks this. A new one also needs its id in `FAMILY`, `ONTOP` or `STUCK` in `index.html` to show on the tree (ties are added by themselves). It covers how each position works (Russian tie, De La Riva, S-mount and so on), and step details for the moves with no pinned notes in `study.js`.
 - `forces.js`: how each move works. Leverage, timing and the force arrows for each step of the 3D moves, and a short reason for the rest. The arrows use the same body part codes as `study.js`.
 - `openers.js`: small adjustments that make a stable partner react, what each reaction opens, and arrows for the 3D view. Closed guard so far.
@@ -58,7 +58,7 @@ What has gone wrong before, so check for it: you flat on your back when the move
 
 **Still to animate:** b51 cross collar choke from mount (`moves/b51.js` is started, but its head rises at step 3 where the step says to lower it, so it is not in `poses.js` yet), then any move not in `poses.js` or `poses2.js`. Make a new file in `animation-source/moves/` for each. For move-only work, only touch your move files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
 
-**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b24 sprawl, b129 (the S-mount picture only, it is not a move in the app), b133 high mount climb, b7 knee shield, b100 anaconda, b127 cross collar choke, b134 kimura from mount, b135 body triangle.
+**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b24 sprawl, b129 (the S-mount picture only, it is not a move in the app), b133 high mount climb, b7 knee shield, b100 anaconda, b127 cross collar choke, b134 kimura from mount, b135 body triangle.
 
 The library has no gi chokes, lasso or K-guard, so those are the best ones to make by hand.
 
@@ -133,7 +133,7 @@ Back hooks are shared: `rig.hooks` (see the top of `hooks.js`) puts the same hoo
 
 Optional `rig.palm`, e.g. `{Lh:[1,1,1,1,1],Rh:[0,0,1,1,1]}`, turns your palm to the mat at each step and puts that hand on top of what it holds (used in b18).
 
-Moves with `loose: true` in `rig` were tuned before those checks existed and still build the old way. To bring one up to date, remove the line, rebuild, and retune the grips until `validate.js --strict` and `check.js` are both clean. b9 has been brought up to date and is a good example. Worst first: b1, b15, b17, b24, b21, b10.
+Moves with `loose: true` in `rig` were tuned before those checks existed and still build the old way. To bring one up to date, remove the line, rebuild, and retune the grips until `validate.js --strict` and `check.js` are both clean. b9 has been brought up to date and is a good example. Worst first: b1, b17, b24, b21, b10.
 
 Stills (`still: true`) are poses that never play, such as the types of side control. They go through the same refinement as a move, and only their last pose is checked.
 

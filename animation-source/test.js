@@ -273,7 +273,7 @@ test('knee rotation allowance changes with flexion, mirrored on both sides',()=>
 });
 
 test('compensation reduces strain without dragging wrists, ankles or the chest',()=>{
-  for(const id of ['b1','b15','b17','b24']){
+  for(const id of ['b1','b17','b24']){
     let before=0,after=0;
     for(const pair of decode(w.POSES[id]))for(const p of pair){
       const b=sample(p,p,0),head=rig.loc(b,0,73,0);
@@ -316,6 +316,19 @@ test('anatomy diagnostics identify rotation between stops and missing support',(
   test('every library pick has a clip and no hand-made move is replaced',()=>{
     assert.deepEqual(Object.keys(lib.POSES2).sort(),[...Object.keys(picks.stills),...Object.keys(picks.moves)].sort());
     for(const id of Object.keys(picks.moves))assert.ok(!w.POSES[id],id+' already has its own animation');
+  });
+  // Half guard means one leg of the top person is between both legs of the bottom person, and the other leg is outside.
+  // Stretch a sheet between the bottom person's legs, hip to foot, and count which of the top person's legs go through it.
+  test('half guard traps exactly one leg',()=>{
+    const legs=b=>[2,3].map(i=>[rig.anchor(b,i),b.J[i],b.E[i]]),along=(l,t)=>t<.5?l[0].clone().lerp(l[1],t*2):l[1].clone().lerp(l[2],t*2-1);
+    const cross=(p,q,a,b,c)=>{const d=q.clone().sub(p),e=b.clone().sub(a),f=c.clone().sub(a),h=d.clone().cross(f),k=e.dot(h);if(Math.abs(k)<1e-9)return 0;
+      const s=p.clone().sub(a),u=s.dot(h)/k,g=s.cross(e),v=d.dot(g)/k,t=f.dot(g)/k;return u>=0&&u<=1&&v>=0&&u+v<=1&&t>=0&&t<=1?Math.sign(k):0};
+    const trapped=(top,bottom)=>{const [A,B]=legs(bottom);return legs(top).map(l=>{let n=0;for(const [p,q] of [[l[0],l[1]],[l[1],l[2]]])for(let i=0;i<12;i++){
+      const a=along(A,i/12),b=along(A,(i+1)/12),c=along(B,i/12),d=along(B,(i+1)/12);n+=cross(p,q,a,b,c)+cross(p,q,b,d,c)}return n!==0})};
+    const at=(id,step,top)=>{const m=lib.POSES2[id],pair=decode(open(m))[m.i[step]].map(p=>sample(p,p,0));return trapped(pair[top],pair[1-top]).filter(Boolean).length};
+    for(const [id,step,top] of [['halftop',0,0],['halfbot',0,1],['b15',0,0],['b15',1,0],['b15',2,0],['b15',3,0],['crosshalf',0,0],['smashhalf',0,0],['kshield',0,1],['underhalf',0,1],['lockdown',0,1]])
+      assert.equal(at(id,step,top),1,id+' step '+(step+1));
+    assert.equal(at('b15',4,0),0,'b15 ends with the leg free');
   });
   test('library clips play smoothly with whole limbs',()=>{
     for(const [id,m] of Object.entries(lib.POSES2)){
