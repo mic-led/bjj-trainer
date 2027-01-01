@@ -351,3 +351,13 @@ test('every takedown from standing has a grip that opens it',()=>{
   const seen=new Set(first);for(let n=-1;n!==seen.size;){n=seen.size;for(const t of [...seen])for(const [to] of w.SETUPS[t].go)if(mine.includes(to))seen.add(to)}
   assert.deepEqual([...mine].filter(t=>!seen.has(t)),[]);
 });
+
+test('no-grip shots start from the plain stance and finish like the move they belong to',()=>{
+  const w={};new Function('window',fs.readFileSync(__dirname+'/../setups.js','utf8'))(w);const P={};new Function('window','POSES2',fs.readFileSync(__dirname+'/../poses2.js','utf8').replace(/^for\(.*$/m,''))(P);
+  const open=require('./library/clip'),frame=(id,last)=>{const m=P.POSES2[id],F=decode(open(m));return F[last?m.i.at(-1):0]};
+  for(const [id,{clip}] of Object.entries(w.TIEUP.open)){
+    assert.ok(P.POSES2[clip],clip+' is missing');assert.equal(P.POSES2[clip].i.length,P.POSES2[id].i.length);
+    const a=frame(clip,false),s=frame('stand',false),gap=f=>f[0].points[0].distanceTo(f[1].points[0]);assert.ok(Math.abs(gap(a)-gap(s))<3,clip+' should start from standing');
+    assert.ok(Math.abs(gap(frame(clip,true))-gap(frame(id,true)))<3,clip+' should finish like '+id);
+  }
+});
