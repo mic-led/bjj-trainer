@@ -108,8 +108,8 @@ why A person bent forward has their weight past their feet. The hook only has to
 - They post the leg out > Sit up into the single leg on that side > open-top
 - They hold your head > Close your guard and start from there > guard-bot
 @b97 | stand | High crotch | They square up and block your single leg | open-top
-Take the shot with your head on the outside | Your ear is tight to their hip, on the far side from the leg you hold. ! Head low and loose. That's the guillotine.
-Wrap high up the thigh | Your shoulder sits in the crease of the hip. ! Holding at the knee. They kick it free.
+Hold a wrist and get close enough to shoot | You can touch their hips before you drop. ! Shooting from far away with nothing in your hands.
+Shoot with your head outside and wrap high up the thigh | Your shoulder sits in the crease of the hip, ear tight to their side. ! Head low and loose. That's the guillotine.
 Bring your trail foot up beside theirs | Your hips have to come under you before you lift or turn. ! Staying on your knees.
 Reach your outside hand to the far leg | Now you have both legs. ! Pulling on one leg with both arms while they balance.
 Turn the corner and run your feet | Cut toward the far side and finish on top. ! Pushing straight back into their sprawl.
