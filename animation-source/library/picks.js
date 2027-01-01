@@ -1,9 +1,11 @@
 // Which library items we use. n: one position. t: transitions in order, a minus sign plays one backwards.
 // you:1 makes the other person you. at: where the five steps fall, from 0 at the start to 1 at the end, when evenly spaced doesn't fit. v: camera turn and height.
 // made: poses we wrote ourselves in made/<name>.js, sometimes carried on by library frames. k: the frame each step stops at.
-// cut: keep only these library frames. Names are the ones in GrappleMap.txt.
+// cut: keep only these library frames. stay: two touching limbs, yours first, that keep the same side between these frames. Names are the ones in GrappleMap.txt.
 const top=n=>({n}),bot=n=>({n,you:1});
 const stills={
+ // the two main half guards: crossface and underhook on top, up on the elbow with a deep underhook on the bottom
+ halftop:{...top(156),v:[1.9,.7]},halfbot:{...bot(551),v:[3.6,.55]},
  russian:top(92),collar:top(11),underhook:bot(474),overunder:top(54),doubleunder:bot(90),whizzer:top(78),wrist:top(472),colsleeve:top(407),bodylock:bot(80),legup:top(442),
  chinstrap:top(445),highelbow:bot(69),
  postureg:top(265),combat:top(7),headq:top(171),legdrag:top(40),overunderpass:top(187),crosshalf:top(460),smashhalf:top(290),tqmount:top(201),
@@ -23,7 +25,8 @@ const moves={
  // passing and top guard
  b34:T(1869,1435),b35:B(673),b36:T(1871,1073,967),b37:T(1060,1886),b38:T(1215),b39:B(1585,1555),b103:T(681,1864,967),b105:T(1146),b106:T(1092,795),b107:T(1315),
  b108:T(1256,1255,951,1257),b109:T(1868,1890,1433),b112:at(0,.5,.8,.92,1)(T(1461,1484)),b200:B(1485,1486,1489),b199:T(711,712),
- // top half
+ // top half. b15: crossface only, pummel in the underhook, flatten, free the knee, side control
+ b15:{...at(0,.261,.384,.655,1)(T(-1907,-1134,1462)),cut:[0,12],v:[.6,.85],stay:{'Rf/Lu':[6,12]}},
  b114:T(1111,951,1257),b116:T(1724,620),b117:T(1396),
  // side control, knee on belly, mount
  b44:T(700),b45:T(860,1128,638),b46:T(1781,839),b47:T(621),b121:B(836,-836),b122:T(1372,1373,-1148),b48:T(1059),b53:T(1296,1297,-836),b54:B(633,634,635,1833),b130:B(720),

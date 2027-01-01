@@ -28,9 +28,12 @@ const clean=(S,n,want)=>{for(let i=0;i<n;i++){S.forEach(b=>lengths(r,b));r.hits(
 const toward=(S,G,w)=>S.forEach((b,j)=>{const g=G[j];b.h.lerp(g.h,w*.6);b.q.slerp(g.q,w*.6);b.spine.slerp(g.spine,w*.6);b.J.forEach((v,i)=>v.lerp(g.J[i],w));b.E.forEach((v,i)=>v.lerp(g.E[i],w));b.feet=g.feet.map(v=>v.clone())});
 // keep a toe from dipping through the mat
 const clear=S=>S.forEach(b=>b.feet.forEach((t,i)=>{const low=Math.min(.95,Math.max(-1,(4.6-b.E[i+2].y)/11));if(t.y<low)t.setY(0).setLength(Math.sqrt(1-low*low)).setY(low)}));
-function solve(raw){r.setLoose(false);r.setSoft({});const F=[];let S=null,last=null;
+function solve(raw,stay=[]){r.setLoose(false);r.setSoft({});const F=[];let S=null,last=null;
   // Which side of each other two limbs are on comes from the library pose, so a push never sends one out the wrong way.
   const side=raw.map(g=>{r.reset();r.remember(g);return r.sides()});let at=-1;
+  // Two limbs that touch can look like they swap sides for a moment. stay keeps the side they had at the start of a stretch of frames.
+  for(const [name,a,b] of stay){const [x,y]=name.split('/'),key=r.caps(raw[0][0]).findIndex(c=>c.n===x)*50+r.caps(raw[0][1]).findIndex(c=>c.n===y);let was=side[a].get(key);
+    for(let k=a+1;k<=b;k++){const v=side[k].get(key);if(!v||v.dot(was)<0)side[k].set(key,was);else was=v}}
   for(const g of raw){const G=g.map(copy);r.sides(side[++at]);
     if(!S){S=G.map(copy);for(let n=0;n<220;n++){toward(S,G,n<140?.25:.06);S.forEach(b=>lengths(r,b));r.hits(S);r.floor(S)}}
     else{S=S.map(copy);S.forEach((b,j)=>{const a=all(b),n=all(G[j]),o=all(last[j]);a.forEach((v,i)=>v.add(n[i]).sub(o[i]));b.q.premultiply(G[j].q.clone().multiply(last[j].q.clone().invert()))});
@@ -85,7 +88,7 @@ function build(id,p){
   for(let k=0;k<f.length;k++){at.push(raw.length);raw.push(f[k]);if(k<f.length-1){const n=Math.max(2,Math.ceil(move(f[k],f[k+1])/6)),A=f[Math.max(0,k-1)],D=f[Math.min(f.length-1,k+2)];for(let i=1;i<n;i++){const t=i/n;raw.push(f[k].map((q,j)=>q.map((v,m)=>V(...['x','y','z'].map(c=>cat(A[j][m][c],v[c],f[k+1][j][m][c],D[j][m][c],t))))))}}}
   const c=V(0,0,0);f[0].flat().forEach(v=>c.add(v));c.divideScalar(46);
   const G=raw.map(x=>x.map(q=>body(q.map(v=>V(v.x-c.x,v.y-low+.02,v.z-c.z)))));G.forEach(x=>x.forEach(b=>all(b).forEach(v=>v.x+=200)));
-  const F=solve(G);if(F.length>3&&F.length%2===0)F.push(F.at(-1).map(copy));const idx=st.map(s=>{const k=Math.floor(s);return Math.round(k>=f.length-1?F.length-1:at[k]+(at[k+1]-at[k])*(s-k))});
+  const F=solve(G,Object.entries(p.stay||{}).map(([n,[a,b]])=>[n,at[a],at[b]]));if(F.length>3&&F.length%2===0)F.push(F.at(-1).map(copy));const idx=st.map(s=>{const k=Math.floor(s);return Math.round(k>=f.length-1?F.length-1:at[k]+(at[k+1]-at[k])*(s-k))});
   // a step never stops while a limb is slipping past another: move it to the nearest frame that is clean
   for(let i=1;i<idx.length-1;i++)for(let d=0;d<16;d++){const k=[idx[i]-d,idx[i]+d].find(k=>k>idx[i-1]&&k<idx[i+1]&&-r.pen(F[k])[0]<1.5);if(k!=null){idx[i]=k;break}}
   if(F.length===1){F.push(F[0]);idx.push(1)}

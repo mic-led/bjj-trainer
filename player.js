@@ -16,7 +16,7 @@
 const A=window.POSES||{};
 // in the tree, stop here instead of the last step when that step is a counter or lands somewhere else
 const STOP={b16:2,b22:3,b24:3};
-const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],scns:[-1.7,.6],schip:[-1.7,.6],b16:[-1.7,.6],b15:[-1.2,.6],kob:[-.25,.3],b133:[-1.05,.45],b129:[-1.9,.6]};
+const SVIEW={sccross:[-1.7,.6],sckesa:[-1.7,.6],sckuz:[-1.7,.6],screv:[-1.7,.6],scns:[-1.7,.6],schip:[-1.7,.6],b16:[-1.7,.6],kob:[-.25,.3],b133:[-1.05,.45],b129:[-1.9,.6]};
 // starting camera (turn, height) for moves that are blocked from the usual side
 // moves where the camera turns between steps, so each step's detail faces you
 const TURN={b21:[[1.5,.45],[1.5,.45],[1.9,.45],[3.15,.45],[3.15,.45]],b9:[[-2.5,.5],[-2.5,.55],[-1.5,.4],[-1.1,.5],[-1.1,.5]],b10:[[-2.6,.36],[-2.5,.4],[-1.95,.6],[-1.5,.95],[-1.5,.95]]};

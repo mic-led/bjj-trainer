@@ -132,7 +132,7 @@ Back hooks are shared: `rig.hooks` (see the top of `hooks.js`) puts the same hoo
 
 Optional `rig.palm`, e.g. `{Lh:[1,1,1,1,1],Rh:[0,0,1,1,1]}`, turns your palm to the mat at each step and puts that hand on top of what it holds (used in b18).
 
-Moves with `loose: true` in `rig` were tuned before those checks existed and still build the old way. To bring one up to date, remove the line, rebuild, and retune the grips until `validate.js --strict` and `check.js` are both clean. b9 has been brought up to date and is a good example. Worst first: b1, b15, b17, b24, b21, b10.
+Moves with `loose: true` in `rig` were tuned before those checks existed and still build the old way. To bring one up to date, remove the line, rebuild, and retune the grips until `validate.js --strict` and `check.js` are both clean. b9 has been brought up to date and is a good example. Worst first: b1, b17, b24, b21, b10.
 
 Stills (`still: true`) are poses that never play, such as the types of side control. They go through the same refinement as a move, and only their last pose is checked.
 
