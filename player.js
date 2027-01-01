@@ -671,8 +671,7 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   // ---- free flow
   const FL={on:false,q:[],seg:null,rate:1,last:0};
   const say=(type,x)=>box.dispatchEvent(new CustomEvent('flow',{bubbles:true,detail:{type,...x}}));
-  // a clip can start before its first step (at[0] above 0): the way in, which plays when the move begins
-  const poseOf=ref=>{const [id,i,sw]=ref.split(':'),m=load(id),f=m.F[+i?m.at[Math.min(+i,m.at.length-1)]:0];return sw==='1'?[f[1],f[0]]:f};
+  const poseOf=ref=>{const [id,i,sw]=ref.split(':'),m=load(id),f=m.F[m.at[Math.min(+i,m.at.length-1)]];return sw==='1'?[f[1],f[0]]:f};
   const KP=[0,3,4,7,8,9,10],pointsOf=f=>f.flatMap(p=>KP.map(k=>p.v[k]));
   // turn and slide b on the mat so it lines up with a
   const fit=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b),mid=X=>X.reduce((t,v)=>t.add(v),V(0,0,0)).divideScalar(X.length),p=mid(P),q=mid(Q);let c=0,x=0;P.forEach((u,i)=>{const ax=u.x-p.x,az=u.z-p.z,bx=Q[i].x-q.x,bz=Q[i].z-q.z;c+=ax*bx+az*bz;x+=ax*bz-az*bx});
@@ -681,9 +680,9 @@ const world=()=>{if(W)return W;const T=window.THREE;if(!T)return null;
   const flat=f=>f.map(p=>p.spine?p:{...p,spine:new T.Quaternion()});
   const apart=(a,b)=>{const P=pointsOf(a),Q=pointsOf(b);return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
   const expand=it=>{const out=[];
-    if(it.clip){const m=load(it.clip),s=it.from||0,end=Math.min(it.end??9,m.at.length-1),a=m.F[s?m.at[s]:0],X=fit(shownPose,a);
-      for(let i=s;i<=end;i++){const f=i>s||!s?m.F.slice(i?m.at[i-1]:0,m.at[i]+1).map(g=>shift(g,X)):[shift(a,X)];out.push({f,ms:f.length>1?Math.max(850,Math.min(i?2200:3000,f.length*42)):450,step:i,id:it.clip,cons:m.c[i].map(c=>({...c,p:V(...c.p).applyQuaternion(X.R).add(X.t).toArray()})),hold:650})}}
-    else{const L=window.LINKS?.[it.link];if(L){const F=load(it.link).F,X=fit(shownPose,F[0]);out.push({f:F.map(g=>shift(g,X)),ms:/:0:/.test(it.to+':')&&load(it.to.split(':')[0]).at[0]?2300:1500})}
+    if(it.clip){const m=load(it.clip),s=it.from||0,end=Math.min(it.end??9,m.at.length-1),a=m.F[m.at[s]],X=fit(shownPose,a);
+      for(let i=s;i<=end;i++){const f=i>s?m.F.slice(m.at[i-1],m.at[i]+1).map(g=>shift(g,X)):[shift(a,X)];out.push({f,ms:i>s?Math.max(850,Math.min(2200,f.length*42)):450,step:i,id:it.clip,cons:m.c[i].map(c=>({...c,p:V(...c.p).applyQuaternion(X.R).add(X.t).toArray()})),hold:650})}}
+    else{const L=window.LINKS?.[it.link];if(L){const F=load(it.link).F,X=fit(shownPose,F[0]);out.push({f:F.map(g=>shift(g,X)),ms:1500})}
       out.push({to:it.to,ms:420});}
     if(it.land)out[out.length-1].land=it.land;return out};
   const begin=now=>{while(!FL.seg&&FL.q.length){const n=FL.q.shift();if(!n.ms){FL.q.unshift(...expand(n));continue}
