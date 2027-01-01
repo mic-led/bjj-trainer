@@ -1,6 +1,6 @@
 # BJJ recall trainer
 
-A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 124 moves and pictures of most positions.
+A one-page BJJ study app: flashcards, a position ladder, a move tree that opens one position at a time, a free flow mode and 3D animations of 123 moves and pictures of most positions.
 
 ## Files
 
@@ -10,7 +10,7 @@ A one-page BJJ study app: flashcards, a position ladder, a move tree that opens 
 - `links.js`: generated connecting motion for free flow. Rebuild it with `node links.js` from `animation-source` (about 6 minutes) after a position still or a move's first or last pose changes, or when a new move is added.
 - `study.js`: the detailed notes for study mode, two details and one common mistake per step. The format is at the top of the file.
 - `poses2.js`: generated. 50 position pictures and 97 moves brought in from [GrappleMap](https://github.com/Eelis/GrappleMap), a public domain grappling library by Eelis van der Weegen and contributors. `animation-source/library/import.js` writes it. A move with its own file in `moves/` always wins over the library one.
-- `moves.js`: 121 moves with written steps (b87 to b207): steps, details, mistakes, why they work and what to do when they're countered. They join the drills, tree, flow and study pages by themselves. The format is at the top of the file.
+- `moves.js`: 120 moves with written steps (b87 to b207, no b129): steps, details, mistakes, why they work and what to do when they're countered. They join the drills, tree, flow and study pages by themselves. The format is at the top of the file.
 - `setups.js`: 72 ties, grips, guards and versions of positions. A new one also needs its id in `FAMILY`, `ONTOP` or `STUCK` in `index.html` to show on the tree (ties are added by themselves). It covers how each position works (Russian tie, De La Riva, S-mount and so on), and step details for the moves with no pinned notes in `study.js`.
 - `forces.js`: how each move works. Leverage, timing and the force arrows for each step of the 3D moves, and a short reason for the rest. The arrows use the same body part codes as `study.js`.
 - `openers.js`: small adjustments that make a stable partner react, what each reaction opens, and arrows for the 3D view. Closed guard so far.
@@ -57,7 +57,7 @@ What has gone wrong before, so check for it: you flat on your back when the move
 
 **Still to animate:** b51 cross collar choke from mount (`moves/b51.js` is started, but its head rises at step 3 where the step says to lower it, so it is not in `poses.js` yet), then any move not in `poses.js` or `poses2.js`. Make a new file in `animation-source/moves/` for each. For move-only work, only touch your move files plus the generated `poses.js`, so the work can be merged. Work on the `astra/bottom-moves` branch and open a pull request into `main` instead of pushing to it.
 
-**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break, b129 S-mount armbar, b133 high mount climb, b7 knee shield, b100 anaconda, b127 cross collar choke, b134 kimura from mount, b135 body triangle.
+**Done:** b1 back escape, b2 bridge and roll, b4 frame and shrimp, b9 hip bump, b10 triangle, b11 armbar from guard, b12 open closed guard, b13 knee slice, b14 toreando, b15 half guard pass, b16 side control, b17 side to mount, b18 americana, b19 holding mount, b20 armbar from mount, b21 rear naked choke, b22 keeping the back, b23 single leg, b24 sprawl, b25 grip break, b129 (the S-mount picture only, it is not a move in the app), b133 high mount climb, b7 knee shield, b100 anaconda, b127 cross collar choke, b134 kimura from mount, b135 body triangle.
 
 The library has no gi chokes, lasso or K-guard, so those are the best ones to make by hand.
 

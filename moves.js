@@ -429,16 +429,6 @@ tip Elbow up first, then turn.
 why Reaching for your foot takes the elbow away from the ribs. Everything a kimura needs is already done.
 - They grab their belt > Use the grip to take the back > back-top
 - They straighten the arm > Step over for the armbar > tap
-@b129 | mount-top | S-mount armbar | They keep their elbows glued to their ribs | tap
-Climb to high mount and lift one elbow | Walk your fingers up the mat under the elbow. ! Prying it with one hand from low mount.
-Slide that knee up by their head | Your shin goes behind the shoulder. ! Leaving the knee at the hip.
-Turn and bring your other foot under their armpit | Your legs make an S and you sit on the shoulder. ! Sitting on the belly.
-Hug the arm and lean over their head | Your weight stays on them the whole time. ! Leaning back before the leg goes over.
-Swing the leg over the face and lie back slowly | Keep your heels close and your knees pinched. ! Falling back with loose knees.
-tip Stay heavy until the leg is over.
-why From an S your hips are already next to the shoulder, so there's no gap to escape through when you lie back.
-- They hitchhike and turn the thumb down > Follow the arm and stay tight > tap
-- They sit up into you > Switch to the mounted triangle > tap
 @b130 | mount-top | Mounted triangle | They push you with one arm and keep the other in | tap
 Pin one wrist to the mat and climb high | One arm stays inside your legs, the other goes out. ! Trying it from low mount.
 Slide your knee over the pinned arm | Your shin goes behind their head. ! Putting your weight back on their belly.

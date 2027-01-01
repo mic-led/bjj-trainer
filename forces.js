@@ -197,19 +197,6 @@ W When they push your hips with straight arms, or right after a bridge lands.
 4 > Rt | to:Lt | Squeeze in | Your thighs hold the ribs and the arms at the same time.
 5 > W | down | Heavy on the chest | The ribs have to lift you on every breath.
 5 < pW | up | Their bridge | From here it only lifts their hips. Your weight is too far up for it to tip you.
-@b129
-L Your seat holds the shoulder down and your legs hold everything around it. The arm has nowhere to go before you even lie back.
-T The elbow's path to the ribs, then the space beside the head.
-W When they keep both elbows tight to their ribs in high mount.
-1 > Lh-pRu | up | Pry with your whole body | Your hand hooks under the elbow and your chest leans it up.
-2 > Ls-pRu | to:pH | Shin wedges the shoulder | It tips them a little onto the far side, and the arm comes up.
-3 >> W-pRu | down | Sit on the shoulder | This is what makes the S-mount work. Your weight goes here, not on your feet.
-3 > Rk | to:pC | Foot hugs the far side | It stops them from turning away from you.
-4 > C-pRf | from:pC | Hug and lean | Your back pulls the arm up as you lean to the head side.
-4 < pRf | to:pC | They hide the arm | They try to lock their hands. The hug gets there first.
-5 o W | - | Turn on the shoulder | Your hips spin in place. If they slide back even a little, the elbow gets out.
-5 > Ls-pH | down | Leg pins the head | They can't sit up or roll toward you.
-5 > W | up | Lift slowly | Only after your knees are pinched. An inch at a time.
 @b21
 L Your arm closes like a nutcracker around the neck, and your back closes it.
 T The hand that is defending. There are two of their hands and you only have to beat one at a time.
