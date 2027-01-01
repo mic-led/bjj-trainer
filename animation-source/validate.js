@@ -12,7 +12,7 @@ function decode(m){
   if(!bytes.length || bytes.length%152) throw Error('Incomplete frame');
   const data=new Int16Array(bytes.buffer,bytes.byteOffset,bytes.length/2);
   const count=data.length/76;
-  if(m.i.length<2 || m.i.length!==m.c.length || m.i[0]!==0 || m.i.at(-1)!==count-1 ||
+  if(m.i.length<2 || m.i.length!==m.c.length || m.i[0]!==(m.way||0) || m.i.at(-1)!==count-1 ||
      m.i.some((n,i)=>!Number.isInteger(n)||i&&n<=m.i[i-1]) ||
      m.pressure!=null && Buffer.from(m.pressure,'base64').length!==42*count ||
      m.feet && m.feet.length!==12*count ||

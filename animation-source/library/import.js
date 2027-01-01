@@ -90,7 +90,7 @@ const pack=(F,idx,extra)=>{const half=F.length>3;if(half){F=F.map(f=>f.map(copy)
   const x=[];for(const f of K2)for(const b of f)x.push(...b.spine.toArray().map(v=>Math.round(v*30000)),...b.feet.flatMap(v=>v.toArray().map(n=>Math.round(n*30000))));
   const s=a=>Buffer.from(new Int16Array(a).buffer).toString('base64');return {i:idx,c:idx.map(k=>holds(F[k])),d:s(buf),x:s(x),...(half?{half:1}:{}),...extra}};
 function build(id,p){const own=p.made?require('./made/'+p.made):{};
-  let {f,errs}=p.made?{f:require('./made/'+p.made)({M,vec,trade,T,V,fit}),errs:[]}:p.n!=null?{f:[vec(M[p.n].f[0])],errs:[]}:chain(p.t);if(p.you)f=f.map(trade);if(p.cut)f=f.slice(p.cut[0],p.cut[1]==null?undefined:p.cut[1]+1);if(p.grip)f=f.map((x,i)=>i<=(p.gripTo||0)?grips(x,p.grip,(p.close||0)*(1-i/((p.gripTo||0)+1))):x);if(p.hold)for(let i=0;i<p.hold;i++)f.push(f.at(-1));
+  let {f,errs}=p.made?{f:require('./made/'+p.made)({M,vec,trade,T,V,fit,chain}),errs:[]}:p.n!=null?{f:[vec(M[p.n].f[0])],errs:[]}:chain(p.t);if(p.you)f=f.map(trade);if(p.cut)f=f.slice(p.cut[0],p.cut[1]==null?undefined:p.cut[1]+1);if(p.grip)f=f.map((x,i)=>i<=(p.gripTo||0)?grips(x,p.grip,(p.close||0)*(1-i/((p.gripTo||0)+1))):x);if(p.hold)for(let i=0;i<p.hold;i++)f.push(f.at(-1));
   const low=Math.min(...f.flatMap(x=>x.flat().map(v=>v.y)));const move=(a,b)=>Math.max(...a.flatMap((q,j)=>[4,5,6,7,8,9,12,13,14,15].map(k=>q[k].distanceTo(b[j][k]))))*K;
   // steps: evenly by how much moves, unless picks.js says where they fall
   const sum=[0];for(let k=1;k<f.length;k++)sum.push(sum[k-1]+Math.max(move(f[k-1],f[k]),1));
@@ -114,7 +114,7 @@ function build(id,p){const own=p.made?require('./made/'+p.made):{};
   if(F.length===1){F.push(F[0]);idx.push(1)}
   let jump=0;F.forEach((x,k)=>k&&x.forEach((b,j)=>[...b.E,...b.J].forEach((v,i)=>jump=Math.max(jump,v.distanceTo([...F[k-1][j].E,...F[k-1][j].J][i])))));
   const off=F.flatMap((x,k)=>x.flatMap((b,j)=>b.E.map((v,i)=>v.distanceTo((G[k]||G[0])[j].E[i])))),worst=-Math.min(...F.map(x=>r.pen(x)[0]));
-  const clip=pack(F,idx,{v:p.v||look(idx.map(k=>F[k])),lib:1,...(p.made?{made:1}:{}),...(own.touch?{c:own.touch(idx.map(k=>F[k]),r)}:{}),...(own.wrap?{wrap:own.wrap}:{})});
+  const clip=pack(F,idx,{v:p.v||look(idx.map(k=>F[k])),lib:1,...(p.made?{made:1}:{}),...(own.touch?{c:own.touch(idx.map(k=>F[k]),r)}:{}),...(own.wrap?{wrap:own.wrap}:{}),...(idx[0]?{way:idx[0]}:{})});
   console.log(id.padEnd(9),String(F.length).padStart(4),'frames','steps',idx.join(','),'| joins',errs.join(',')||'-','| overlap',worst.toFixed(1),'jump',jump.toFixed(0),'hands off',(off.reduce((a,b)=>a+b)/off.length).toFixed(1),'| at steps',idx.map(k=>(-r.pen(F[k])[0]).toFixed(0)+(r.pen(F[k])[0]<-3?r.pen(F[k])[1]:'')).join(' '),'| over 4:',Math.round(F.filter(x=>r.pen(x)[0]<-4).length/F.length*100)+'%');
   return clip}
 module.exports={build,chain,M,vec,trade,fit};
