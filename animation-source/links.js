@@ -8,17 +8,25 @@ const open=require('./library/clip'),A={};for(const [k,m] of Object.entries({...
 const page=fs.readFileSync(__dirname+'/../index.html','utf8'),part=(a,b)=>{const i=page.indexOf(a);return page.slice(i,page.indexOf(b,i))};
 const POSE=new Function(part('const POSE=','// counters')+';return POSE')();
 const ALSO=new Function(part('const ALSO=','const tn=')+';return ALSO')();
+const LATE=new Function(part('const LATE=','// counters')+';return LATE')(),start=(k,id)=>LATE[k+'>'+id]||0;
 const tree=page.match(/const TREE=`([\s\S]*?)`;/)[1].trim().split('\n');
 const STOP=new Function(fs.readFileSync(__dirname+'/../player.js','utf8').match(/const STOP=\{.*?\};/)[0]+';return STOP')();
 // node links.js sides: only the switches between types of side control, kept beside the rest
 // node links.js b9 or b11,guard-bot: only the motion into and out of those moves or positions
 const ARG=process.argv[2],ONLY=ARG==='sides',ONE=ARG&&!ONLY?ARG.split(','):null,sideWindow={};new Function('window',fs.readFileSync(__dirname+'/../sides.js','utf8'))(sideWindow);
 const sidePairs=Object.values(sideWindow.SIDES).flatMap(m=>m.sw.map(([to])=>m.ref+'>'+sideWindow.SIDES[to].ref));
-const pairs=new Set(),joins=new Set();let from;
-for(const l of tree){if(l[0]==='@'){from=l.slice(1);continue}const a=l.replace(/^- /,'').split(' > '),id=l[0]==='-'?ALSO[a[1]]:a[3];if(A[id]){joins.add(from+'>'+id+':0:0');if(a[2]!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2])}else if(a[2]!=='tap'&&a[2]!==from)pairs.add(from+'>'+a[2])}
+const pairs=new Set(),joins=new Set(),LAND={},tied={};let from,main;new Function('window',fs.readFileSync(__dirname+'/../setups.js','utf8'))(tied);
+const {SETUPS:SET,TIEUP:TIE}=tied;
+for(const l of tree){if(l[0]==='@'){from=l.slice(1);continue}const a=l.replace(/^- /,'').split(' > '),id=l[0]==='-'?ALSO[a[1]]:a[3];if(l[0]!=='-'){main=id;if(id)LAND[id]??=a[2]}
+  // from standing, only the moves that need no grip start straight from the neutral stance
+  if(from==='stand'&&!TIE.defend.includes(main)){if(l[0]!=='-'&&A[id])joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2]);continue}
+  if(A[id]){joins.add(from+'>'+id+':'+start(from,id)+':0');if(a[2]!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+a[2])}else if(a[2]!=='tap'&&a[2]!==from)pairs.add(from+'>'+a[2])}
 // moves.js holds the rest of the moves, which join the same way once they have an animation
 const extra={};new Function('window',fs.readFileSync(__dirname+'/../moves.js','utf8'))(extra);
-for(const {id,p,to} of extra.MOVES)if(A[id]){joins.add(p+'>'+id+':0:0');if(to!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+to)}
+for(const {id,p,to} of extra.MOVES){LAND[id]??=to;if(!A[id])continue;if(p!=='stand'||TIE.defend.includes(id))joins.add(p+'>'+id+':'+start(p,id)+':0');if(to!=='tap')joins.add(id+':'+(STOP[id]??A[id].i.length-1)+':0>'+to)}
+// standing grips: into each one, from one to the next, and into the takedowns it opens
+for(const t of TIE.first)joins.add('stand>'+t);
+for(const t of TIE.mine){joins.add(t+'>stand');for(const [id,,,,to] of SET[t].open)joins.add(t+'>'+(A[id]?id+':0:0':to||LAND[id]));for(const [g] of SET[t].go)joins.add(t+'>'+(TIE.mine.includes(g)||!SET[g]?g:SET[g].p))}
 const body=p=>{const b={h:p.points[0].clone(),J:p.points.slice(1,5).map(v=>v.clone()),E:p.points.slice(5,9).map(v=>v.clone()),q:p.q.clone(),s:p.s,spine:p.spine?.clone(),sh:[0,1,2,3].map(()=>V(0,0,0))};
   for(const j of [0,1]){const d=p.points[9+j].clone().sub(anchor(b,j)).applyQuaternion(b.q.clone().invert());if(b.spine)d.applyQuaternion(b.spine.clone().invert());b.sh[j]=d}return b};
 const still=r=>{const [id,i,sw]=r.split(':'),m=A[id],f=decode(m)[+i?m.i[Math.min(+i,m.i.length-1)]:0].map(body);return sw==='1'?[f[1],f[0]]:f};
@@ -53,8 +61,11 @@ const soft=id=>fs.existsSync(__dirname+'/moves/'+id+'.js')?require('./moves/'+id
 const ref=k=>POSE[k]||k,gap=(a,b0)=>{const P=pts(a),Q=pts(fit(a,b0));return Math.sqrt(P.reduce((t,v,i)=>t+v.distanceToSquared(Q[i]),0)/P.length)};
 for(const p of joins){const [x,y]=p.split('>');if(gap(still(ref(x)),still(ref(y)))>14)pairs.add(p)}
 if(ONLY)pairs.clear();if(ONE)for(const p of [...pairs])if(!p.split(/[>:]/).some(k=>ONE.includes(k)))pairs.delete(p);if(!ONE)for(const p of sidePairs)pairs.add(p);
-if(process.argv[3]==='list'){console.log([...pairs].join('\n'));process.exit()}
-const out={};if(ONLY||ONE){const old={};new Function('window',fs.readFileSync(__dirname+'/../links.js','utf8'))(old);Object.assign(out,old.LINKS)}
+// node links.js '' missing: only what links.js doesn't have yet, and drop what nothing uses any more
+const MISS=process.argv[3]==='missing',had={};if(MISS){new Function('window',fs.readFileSync(__dirname+'/../links.js','utf8'))(had);for(const k in had.LINKS)if(!pairs.has(k)){console.log('dropped',k);delete had.LINKS[k]}else pairs.delete(k)}
+if(process.env.PART){const [i,n]=process.env.PART.split('/').map(Number);[...pairs].forEach((p,k)=>k%n===i||pairs.delete(p))}
+if(process.argv[3]==='list'||process.argv[4]==='list'){console.log([...pairs].join('\n'));process.exit()}
+const out=MISS?had.LINKS:{};if(ONLY||ONE){const old={};new Function('window',fs.readFileSync(__dirname+'/../links.js','utf8'))(old);Object.assign(out,old.LINKS)}
 let rows=[];
 for(const p of pairs){const [x,y]=p.split('>'),tries=[];rig.setSoft(Object.assign({},...[x,y].map(r=>soft(ref(r).split(':')[0]))));for(const way of [0,1,2,3]){tries.push(link(still(ref(x)),still(ref(y)),way));const back=link(still(ref(y)),still(ref(x)),way);back.F.reverse();back.back=1;tries.push(back)}
   const score=t=>t.miss+t.jump*.5-t.worst*5,r=tries.sort((a,b)=>score(a)-score(b))[0];rows.push([p,r.miss,r.jump,r.worst]);

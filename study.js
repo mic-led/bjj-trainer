@@ -250,6 +250,23 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 5 | W-pRf | Elbow past the hips | Their elbow sits just past your hips, thumb pointing up.
 5 | Rs-pC | Heels heavy | Pull your heels down to keep them flat, then raise your hips slowly.
 5 ! Squeezing with the arms while your knees fall open.
+@b209 | Your legs close around one shoulder and the head, so there's no way to turn. Your hips are already where the armbar needs them. | You can let go with your hands for a second and the arm still doesn't come out.
+1 | Rf-Lf-pRf | Hug, don't hold | Both forearms wrap theirs and pull it to your chest. Their hand ends up beside your neck.
+1 | W-pC | Stay on the chest | Your seat stays down while you get the arm. If you rise up, the elbow drops.
+1 ! Holding only the wrist. They pull the elbow down and out.
+2 | W-pRu | Hips move first | Slide your seat toward the shoulder of the arm you hugged. Your knee follows your hips.
+2 | Ln | Around the shoulder | The knee stays on the mat and goes around the outside of their shoulder, not over the arm.
+2 ! Lifting off to step over. They turn or sit up into the space.
+3 | Ln-pH | Knee to the ear | Slide it up until it touches. Now their head can't turn toward you.
+3 | Ls-pRu | Shin behind the shoulder | Your shin folds in tight behind the shoulder, so the elbow can't go back to the mat.
+3 ! Stopping at the shoulder. That gap is where the arm gets out.
+4 | Rk-pC | Foot under the armpit | Flat on the mat, right up under the far armpit. This is the second curve of the S.
+4 | Rs-pLu | Use their reach | Their free arm comes across to help the trapped one. That's what opens the space for your foot.
+4 ! Planting the foot out wide or down by their hip. They turn into the gap.
+5 | W-pRu | Seat on the shoulder | Sit straight down through the shoulder, not on the belly.
+5 | Rs-pC | Heel to the ribs | Pull your heel in until your shin presses on their side.
+5 | Rt-Lt-pRf | Pinch the arm | Squeeze your knees toward each other, with their arm in between and your chest over the top.
+5 ! Sitting tall with space everywhere. It looks like an S-mount, but they can turn out of it.
 @b133 | Their hands push on your hips. Once your knees are above their elbows, there's nothing left for them to push on. | Their elbows are up by their ears and their arms can't reach your hips.
 1 | Lh-Rh | Hands past the head | Post both hands on the mat above their head. If they bridge now, your hands catch you.
 1 | W | Light on the knees | Shift your weight onto your hands so your knees are free to slide.
@@ -299,7 +316,7 @@ window.STUDY=(t=>{const o={};let m;for(const l of t.trim().split('\n')){if(l[0]=
 5 | Lh-Rh | Let go in time | Release the seatbelt as they face you and post your hands.
 5 ! Holding on to the back when it's already gone.
 @b23 | You control one leg and take away its foot, so they have to balance on the other. Then you remove that balance too. | Your head is up against their ribs, and their foot is off the mat.
-1 | Lh-pRf | Hands before feet | Move their arms with your grip so they can't stop your shot.
+1 | Rh-pLf | Hands before feet | Move their arms with your grip so they can't stop your shot.
 1 | pRk | Make the leg heavy | Pull or circle until their weight lands on the leg you want.
 1 ! Shooting from too far away with no setup.
 2 | W | Bend your knees | Drop your hips under your shoulders. Don't bend at the waist.
