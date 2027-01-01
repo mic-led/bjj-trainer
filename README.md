@@ -103,6 +103,8 @@ Builds require explicit move IDs and fail on any strict diagnostic by default. F
 
 `check.js` is the quick look: for each move it lists only what a viewer would notice, such as a limb through its own body or a joint rolled past its range. It always uses the full checks. Self contact now covers the neck, the upper arms and crossing thighs (`selfK` in `build.js`).
 
+Back hooks are shared: `rig.hooks` (see the top of `hooks.js`) puts the same hooks in for whoever has the back, so b1, b21 and b22 always match. `hold` and `legs` say how much each hook and each of the other person's legs is in at every step. Optional `base` in a step holds leg grips only the finish pass needs.
+
 Moves with `loose: true` in `rig` were tuned before those checks existed and still build the old way. To bring one up to date, remove the line, rebuild, and retune the grips until `validate.js --strict` and `check.js` are both clean. b9 has been brought up to date and is a good example. Worst first: b1, b15, b17, b24, b21, b10.
 
 Stills (`still: true`) are poses that never play, such as the types of side control. They go through the same refinement as a move, and only their last pose is checked.
